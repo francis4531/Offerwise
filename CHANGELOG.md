@@ -1,3 +1,14 @@
+## v5.89.352 - Undo test-run files committed in v5.89.351
+
+v5.89.351 accidentally committed three files that running the test suite
+rewrites: analysis_cache.db (36 KB -> 540 KB of test analyses), logs/ai_audit.jsonl
+and document_repo/metadata/crawler_state.json. analysis_cache.db is read by
+production from the repo root, so it shipped test cache entries. All three are
+restored to their v5.89.350 contents. No code changes.
+
+Follow-up worth doing: make the tests write these to temp paths (or stop
+tracking them in git) so a build commit can't pick them up.
+
 ## v5.89.351 - DMARC report checker
 
 Google's daily DMARC aggregate report for 2026-10-31 was clean (1 message from
