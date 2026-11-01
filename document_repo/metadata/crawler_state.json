@@ -13855,53 +13855,53 @@
     "37ee34734b8c235fafaa642eeeaaf7a1": {
       "url": "https://www.hud.gov/program_offices/housing/mfh/rems/remsinspecscores",
       "source": "public_records",
-      "failed_at": "2026-07-05T14:40:06.215300",
-      "error": "404 Client Error: Not Found for url: https://www.hud.gov/program_offices/housing/mfh/rems/remsinspecscores"
+      "failed_at": "2026-11-01T16:20:58.167130",
+      "error": "HTTPSConnectionPool(host='www.hud.gov', port=443): Max retries exceeded with url: /program_offices/housing/mfh/rems/remsinspecscores (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden')))"
     }
   },
   "last_run": {
     "courtlistener": {
-      "timestamp": "2026-07-05T14:39:23.572313",
-      "docs_found": 94,
+      "timestamp": "2026-11-01T16:20:25.202012",
+      "docs_found": 0,
       "docs_downloaded": 0
     },
     "inspector_samples": {
-      "timestamp": "2026-07-05T14:39:36.701422",
+      "timestamp": "2026-11-01T16:20:31.827509",
       "docs_found": 0,
       "docs_downloaded": 0
     },
     "state_complaints": {
-      "timestamp": "2026-07-05T14:40:05.259579",
+      "timestamp": "2026-11-01T16:20:57.478852",
       "docs_found": 0,
       "docs_downloaded": 0
     },
     "public_records": {
-      "timestamp": "2026-07-05T14:40:08.216862",
+      "timestamp": "2026-11-01T16:21:00.167410",
       "docs_found": 3,
       "docs_downloaded": 0
     },
     "open_data": {
-      "timestamp": "2026-07-05T14:40:36.174856",
-      "docs_found": 7,
-      "docs_downloaded": 7
+      "timestamp": "2026-11-01T16:21:09.112118",
+      "docs_found": 0,
+      "docs_downloaded": 0
     },
     "permit_records": {
-      "timestamp": "2026-07-05T14:39:48.094373",
+      "timestamp": "2026-11-01T16:20:40.714743",
       "docs_found": 0,
       "docs_downloaded": 0
     },
     "pest_reports": {
-      "timestamp": "2026-07-05T14:39:54.915300",
+      "timestamp": "2026-11-01T16:20:47.927242",
       "docs_found": 0,
       "docs_downloaded": 0
     },
     "specialist_reports": {
-      "timestamp": "2026-07-05T14:40:02.108237",
+      "timestamp": "2026-11-01T16:20:55.017517",
       "docs_found": 0,
       "docs_downloaded": 0
     },
     "reference_material": {
-      "timestamp": "2026-07-05T14:40:05.259527",
+      "timestamp": "2026-11-01T16:20:57.478802",
       "docs_found": 0,
       "docs_downloaded": 0
     }

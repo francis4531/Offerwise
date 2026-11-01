@@ -19,8 +19,12 @@ from models import db, User, CreditAdjustment
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     import admin_routes
+    # v5.89.351: authenticate with the real admin key instead of relying on the
+    # admin gate being disabled. These tests only used to run because
+    # test_benchmark_head_to_head leaked a disabled gate into the shared run.
+    monkeypatch.setenv('ADMIN_KEY', _ADMIN_KEY)
     saved_dec = admin_routes._api_admin_req_dec
     saved_is_admin = getattr(admin_routes, '_is_admin', None)
     admin_routes._is_admin = (lambda: True)
@@ -53,8 +57,12 @@ def _balance(email):
         return int(u.analysis_credits or 0)
 
 
+_ADMIN_KEY = 'test-admin-key-credit-adjust'
+
+
 def _post(client, payload):
-    return client.post('/api/admin/adjust-credits', json=payload)
+    return client.post('/api/admin/adjust-credits', json=payload,
+                       headers={'X-Admin-Key': _ADMIN_KEY})
 
 
 def test_delta_is_added_not_overwritten(client):

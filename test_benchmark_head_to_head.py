@@ -52,8 +52,10 @@ def test_benchmark_endpoint_returns_reasoning_side(monkeypatch):
     from flask import Flask
     import admin_routes
     monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)   # no key -> no real API call
-    admin_routes._api_admin_required = (lambda f: f)          # pass-through admin gate
-    admin_routes._is_admin = (lambda: True)
+    # monkeypatch restores both after the test. Plain assignment left the admin
+    # gate disabled for every later test in the shared run (v5.89.351).
+    monkeypatch.setattr(admin_routes, '_api_admin_required', lambda f: f)  # pass-through admin gate
+    monkeypatch.setattr(admin_routes, '_is_admin', lambda: True)
     app = Flask(__name__)
     app.add_url_rule('/api/admin/benchmark/pendleton', 'bench',
                      admin_routes.api_benchmark_pendleton, methods=['POST'])

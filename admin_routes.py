@@ -3169,6 +3169,47 @@ def admin_email_stats():
         })
 
 
+@admin_bp.route('/api/admin/dmarc-report', methods=['POST'])
+@_api_admin_req_dec
+def admin_dmarc_report():
+    """v5.89.351: summarize an uploaded DMARC aggregate report (.zip / .xml.gz / .xml).
+
+    Multipart field "file". Returns the parsed summary plus `flags` (DMARC
+    failures, quarantine/reject dispositions, unrecognized DKIM signers) and,
+    for context, how many emails EmailSendLog recorded us sending in the same
+    window — the report only counts mail delivered to that one provider.
+    """
+    from dmarc_report import DmarcReportError, parse_report
+    upload = request.files.get('file')
+    if upload is None:
+        return jsonify({'error': 'upload the report as multipart field "file"'}), 400
+    try:
+        summary = parse_report(upload.read(), filename=upload.filename or '')
+    except DmarcReportError as e:
+        return jsonify({'error': f'not a readable DMARC report: {e}'}), 400
+
+    summary['our_sends_in_window'] = None
+    summary['our_sends_to_gmail_in_window'] = None
+    try:
+        from models import EmailSendLog
+        begin = datetime.strptime(summary['begin'], '%Y-%m-%d %H:%M UTC')
+        end = datetime.strptime(summary['end'], '%Y-%m-%d %H:%M UTC') + timedelta(minutes=1)
+        sent = EmailSendLog.query.filter(
+            EmailSendLog.ts >= begin, EmailSendLog.ts < end,
+            EmailSendLog.success == True,  # noqa: E712
+        )
+        summary['our_sends_in_window'] = sent.count()
+        # Lower bound for a Google report: Workspace recipients on custom
+        # domains are counted by Google too but can't be told apart here.
+        summary['our_sends_to_gmail_in_window'] = sent.filter(
+            EmailSendLog.to_email.ilike('%@gmail.com')
+            | EmailSendLog.to_email.ilike('%@googlemail.com')
+        ).count()
+    except Exception as e:
+        logging.info(f'dmarc-report: EmailSendLog window count unavailable: {e}')
+    return jsonify(summary)
+
+
 
 @admin_bp.route('/api/admin/email-engagement')
 @_api_admin_req_dec

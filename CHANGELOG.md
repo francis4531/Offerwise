@@ -1,3 +1,37 @@
+## v5.89.351 - DMARC report checker
+
+Google's daily DMARC aggregate report for 2026-10-31 was clean (1 message from
+Resend/SES at 54.240.11.31, DKIM and SPF aligned, disposition none, p=quarantine).
+Reading these by hand is tedious, so they can now be checked automatically.
+
+ * dmarc_report.py: parses a DMARC aggregate report (.zip, .xml.gz or .xml, as
+   providers attach them) into a summary and a list of flags. A sending source
+   is flagged when DMARC fails (spoofing or an unauthorized sender), when the
+   receiver quarantined/rejected the mail, or when it passed but was signed by a
+   DKIM domain other than getofferwise.ai / send.getofferwise.ai / amazonses.com
+   (a new service sending as us). Refuses DOCTYPE/ENTITY declarations and caps
+   decompressed size, since reports come from outside.
+ * scripts/dmarc_check.py: CLI. Exit 0 = nothing flagged, 1 = flagged,
+   2 = unreadable file.
+ * POST /api/admin/dmarc-report (admin; multipart field "file"): same summary
+   as JSON, plus how many emails EmailSendLog recorded us sending in the report
+   window (our_sends_in_window, and our_sends_to_gmail_in_window as a lower
+   bound for Google reports), so delivery volume can be compared against what
+   the provider saw.
+ * test_dmarc_report.py: 13 tests (parser, CLI exit codes, endpoint auth,
+   flags, window counts, bad uploads).
+
+Test isolation fix found while adding the endpoint-auth test:
+ * test_benchmark_head_to_head disabled the admin gate (admin_routes.
+   _api_admin_required / _is_admin) by plain assignment and never restored it,
+   so in the shared CI run every admin endpoint was open for all later test
+   files and no admin-auth assertion after it meant anything. It now uses
+   monkeypatch, which restores both.
+ * test_credit_adjustment only ran because of that leak (it skips when the gate
+   is active). It now authenticates with a real X-Admin-Key, so its 6
+   money-adjacent tests run for real instead of skipping.
+ Non-e2e run: 2003 passed, 0 failed. e2e: 411 passed.
+
 ## v5.89.350 - CI green again: one test file was breaking 43 others
 
 CI has failed on every main push since at least v5.89.339 with the same 43
