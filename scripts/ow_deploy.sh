@@ -37,6 +37,11 @@ OW_REPO="${OW_REPO:-$HOME/offerwise-deploy}"
 # only if you override OW_GIT explicitly.
 OW_GIT="${OW_GIT:-git@github-offerwise:francis4531/Offerwise.git}"
 OW_GIT_USER="${OW_GIT_USER:-francis4531}"
+# v5.89.353: target branch. "staging" (default) feeds the staging service and
+# scripts/ow_promote.sh fast-forwards main afterwards. "main" deploys straight
+# to PRODUCTION; scripts/ow_ship_prod.sh is the wrapper that sets it.
+OW_BRANCH="${OW_BRANCH:-staging}"
+case "$OW_BRANCH" in staging|main) ;; *) echo "✗ OW_BRANCH must be staging or main (got '$OW_BRANCH')"; exit 1;; esac
 # Commit author for deploy commits. Always the OfferWise identity, never the
 # machine's global git email (which is the work account on a multi-account box).
 OW_GIT_EMAIL="${OW_GIT_EMAIL:-francis@getofferwise.ai}"
@@ -158,16 +163,40 @@ git config user.name "$OW_GIT_USER"
 
 git fetch origin --prune
 
-# Get onto the staging branch (create from main the first time).
-if git show-ref --verify --quiet refs/heads/staging; then
-  git checkout staging
-elif git ls-remote --exit-code --heads origin staging >/dev/null 2>&1; then
-  git checkout -B staging origin/staging
-else
+# Get onto the target branch (staging is created from main the first time).
+if git ls-remote --exit-code --heads origin "$OW_BRANCH" >/dev/null 2>&1; then
+  git checkout -B "$OW_BRANCH" "origin/$OW_BRANCH"
+  # Staging must stay a descendant of main or ow_promote.sh (fast-forward only)
+  # cannot promote. If main moved ahead (a direct-to-prod build, a cloud
+  # session), restart staging from main before layering this build on top.
+  if [ "$OW_BRANCH" = "staging" ] && git merge-base --is-ancestor origin/staging origin/main \
+     && [ "$(git rev-parse origin/staging)" != "$(git rev-parse origin/main)" ]; then
+    echo "→ main is ahead of staging; rebasing staging onto origin/main first."
+    git checkout -B staging origin/main
+  fi
+elif [ "$OW_BRANCH" = "staging" ]; then
   echo "→ No staging branch yet — creating it from main."
   git checkout -B staging origin/main
+else
+  echo "✗ origin has no '$OW_BRANCH' branch"; exit 1
 fi
-git pull --ff-only origin staging 2>/dev/null || true
+
+# ── Version-regression guard (v5.89.353) ────────────────────────────────────
+# A build is assembled from a tarball, not from the branch, so a tarball cut
+# from an older base silently REVERTS whatever landed on the branch since
+# (rsync --delete mirrors the build exactly). 2026-12-23: a v5.89.350 tarball
+# built on .349 was about to overwrite main, which was already at .352 from a
+# cloud session (DMARC checker, CI fix). Refuse unless the build's VERSION is
+# strictly newer than the branch's, and show what would be lost.
+_branch_ver="$(git show "origin/$OW_BRANCH:VERSION" 2>/dev/null || echo 0.0.0)"
+if [ "$(printf '%s\n%s\n' "$_branch_ver" "$VER" | sort -V | tail -1)" != "$VER" ] || [ "$_branch_ver" = "$VER" ]; then
+  echo "✗ ABORT — build is v$VER but origin/$OW_BRANCH is already at v$_branch_ver."
+  echo "  Deploying would roll the branch back. Commits on $OW_BRANCH since the build's base:"
+  git log --oneline -8 "origin/$OW_BRANCH" | sed 's/^/      /'
+  echo "  Rebuild on top of origin/$OW_BRANCH with a higher VERSION, then retry."
+  echo "  (Override only if you really mean to roll back:  OW_ALLOW_ROLLBACK=1)"
+  [ "${OW_ALLOW_ROLLBACK:-0}" = "1" ] || exit 1
+fi
 
 # ── Completeness guard (v5.89.190) ──────────────────────────────────────────
 # The rsync below uses --delete: it mirrors $BUILD exactly, so ANY file missing
@@ -176,7 +205,7 @@ git pull --ff-only origin staging 2>/dev/null || true
 # of live modules — this is exactly the v5.89.186 incident, where a half-finished
 # extract dropped analysis_routes.py / ml_inference.py and crash-looped staging.
 # Refuse to proceed if the build tree looks incomplete, BEFORE any --delete runs.
-_required=(VERSION app.py analysis_routes.py ml_inference.py b2b_followup.py model_config.py static/app.html static/admin.html static/sw.js requirements.txt)
+_required=(VERSION app.py analysis_routes.py ml_inference.py model_config.py db_url.py static/app.html static/admin.html static/sw.js requirements.txt)
 _missing=()
 for _f in "${_required[@]}"; do
   [ -f "$BUILD/$_f" ] || _missing+=("$_f")
@@ -253,17 +282,29 @@ rsync -a --delete --exclude='.git/' "$BUILD"/ "$OW_REPO"/
 
 git add -A
 if git diff --cached --quiet; then
-  echo "• No changes vs current staging — nothing to deploy."
+  echo "• No changes vs current $OW_BRANCH — nothing to deploy."
   exit 0
 fi
-git commit -m "v$VER (staging)"
-git push origin staging
-echo "✓ Pushed v$VER to staging → Render staging service will deploy."
-echo "  Verify on the staging URL, then:  scripts/ow_promote.sh"
-echo ""
-echo "╔══════════════════════════════════════════════════════════════╗"
-echo "║  DEPLOYMENT  v$VER"
-echo "║  ENVIRONMENT  ▶▶  STAGING   (offerwise-staging)"
-echo "║  URL          https://offerwise-staging.onrender.com"
-echo "║  NOT in production — promote with scripts/ow_promote.sh"
-echo "╚══════════════════════════════════════════════════════════════╝"
+if [ "$OW_BRANCH" = "main" ]; then
+  git commit -m "v$VER (production)"
+  git push origin main
+  echo ""
+  echo "╔══════════════════════════════════════════════════════════════╗"
+  echo "║  DEPLOYMENT  v$VER"
+  echo "║  ENVIRONMENT  ▶▶  PRODUCTION   (offerwise)"
+  echo "║  URL          https://www.getofferwise.ai"
+  echo "║  Render builds from main now; watch the dashboard for boot."
+  echo "╚══════════════════════════════════════════════════════════════╝"
+else
+  git commit -m "v$VER (staging)"
+  git push origin staging
+  echo "✓ Pushed v$VER to staging → Render staging service will deploy."
+  echo "  Verify on the staging URL, then:  scripts/ow_promote.sh"
+  echo ""
+  echo "╔══════════════════════════════════════════════════════════════╗"
+  echo "║  DEPLOYMENT  v$VER"
+  echo "║  ENVIRONMENT  ▶▶  STAGING   (offerwise-staging)"
+  echo "║  URL          https://offerwise-staging.onrender.com"
+  echo "║  NOT in production — promote with scripts/ow_promote.sh"
+  echo "╚══════════════════════════════════════════════════════════════╝"
+fi

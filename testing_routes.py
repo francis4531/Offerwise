@@ -4929,7 +4929,6 @@ def run_postgres_parity_tests():
             'test_e2e_auth_signup.py',
             'test_e2e_credits_payments.py',
             'test_e2e_analysis_core.py',
-            'test_e2e_outreach_pipeline.py',
             'test_e2e_admin_mutations.py',
             'test_e2e_onboarding_drip.py',
             'test_e2e_bug_sweep_audits.py',

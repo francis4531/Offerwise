@@ -392,14 +392,6 @@ class TestEmailValidatorAdoption(unittest.TestCase):
         self.assertEqual(r.status_code, 400,
             'auth_register must still reject @nodomain.com (v5.88.09 fix)')
 
-    def test_outreach_add_rejects_loose_invalid(self):
-        """v5.88.12 fix verified still in place."""
-        r = self.client.post(_admin_url('/api/admin/outreach/b2b'), json={
-            'email': '@nodomain.com',
-        })
-        self.assertEqual(r.status_code, 400,
-            'outreach_add_b2b must still reject @nodomain.com (v5.88.12 fix)')
-
     def test_waitlist_rejects_loose_invalid(self):
         """v5.88.13 fix verified still in place."""
         r = self.client.post('/api/waitlist/community', json={

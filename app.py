@@ -785,19 +785,11 @@ with app.app_context():
         except Exception as _seed_e:
             logger.warning(f"Template seeding skipped: {_seed_e}")
 
-        # v5.88.42: Seed default outreach templates (idempotent)
-        try:
-            from outreach_campaign_service import seed_default_outreach_templates
-            n = seed_default_outreach_templates()
-            if n:
-                logger.info(f"✅ Seeded {n} default outreach templates")
-        except Exception as _seed_e:
-            logger.warning(f"Outreach template seeding skipped: {_seed_e}")
-
         # v5.88.42: Register public /unsubscribe route
         try:
-            from admin_routes import _register_unsubscribe_route
-            _register_unsubscribe_route(app)
+            # v5.89.353: standalone module; honours links in already-sent emails
+            from unsubscribe_route import register_unsubscribe_route
+            register_unsubscribe_route(app)
             logger.info("✅ Public /unsubscribe route registered")
         except Exception as _unsub_e:
             logger.warning(f"Unsubscribe route registration skipped: {_unsub_e}")
@@ -10952,25 +10944,6 @@ def run_drip_cron():
     return jsonify({'success': True, 'stats': stats})
 
 
-@app.route('/api/cron/b2b-followup', methods=['POST'])
-def run_b2b_followup_cron():
-    """Advance B2B follow-up touches (2-4) for contacted-but-unanswered
-    prospects. Runs automatically every hour via APScheduler; this endpoint
-    is a manual/external trigger and a backstop.
-
-    Auth: Requires CRON_SECRET header or admin session.
-    """
-    cron_secret = os.environ.get('CRON_SECRET', '')
-    req_secret = request.headers.get('X-Cron-Secret', '')
-    is_admin_user = current_user.is_authenticated and current_user.email in ADMIN_EMAILS
-    if not (cron_secret and req_secret == cron_secret) and not is_admin_user:
-        return jsonify({'error': 'Unauthorized'}), 401
-
-    from b2b_followup import run_b2b_followup_scheduler
-    stats = run_b2b_followup_scheduler(db.session)
-    return jsonify({'success': True, 'stats': stats})
-
-
 # =============================================================================
 # BUG TRACKER (v5.54.20)
 # =============================================================================
@@ -11508,13 +11481,15 @@ _INFRA_DEFAULT_VENDORS = [
     # excluded — their spend is authoritative on the ad dashboard, so a vendor
     # row here would double-count.
     dict(name='Mailgun',         category='email',    logo_emoji='📬', notes='Secondary email provider (separate from Resend)'),
-    dict(name='GreatSchools',    category='data',     logo_emoji='🏫', notes='School ratings API'),
-    dict(name='PermitData',      category='data',     logo_emoji='📋', notes='Building permit data API'),
+    # Outreach vendors: integrations removed in v5.89.353; rows stay so past
+    # card charges and invoices still classify to the right vendor.
     dict(name='Apollo',          category='outreach', logo_emoji='🔭', notes='B2B contact discovery API'),
     dict(name='Hunter',          category='outreach', logo_emoji='🎯', notes='Email finder API'),
     dict(name='Snov',            category='outreach', logo_emoji='📇', notes='Email finder / outreach API'),
     dict(name='MillionVerifier', category='outreach', logo_emoji='✅', notes='Email verification — default verifier (~$3.50/1k)'),
     dict(name='ZeroBounce',      category='outreach', logo_emoji='📮', notes='Email verification — alternate provider'),
+    dict(name='GreatSchools',    category='data',     logo_emoji='🏫', notes='School ratings API'),
+    dict(name='PermitData',      category='data',     logo_emoji='📋', notes='Building permit data API'),
     dict(name='Porkbun',         category='domain',   logo_emoji='🌐', notes='Domain registration + DNS'),
     dict(name='InterNACHI',      category='ads',      logo_emoji='📣', notes='Home-inspector association — referral/marketing channel (~$49/mo)'),
 ]
@@ -11708,19 +11683,6 @@ def _start_background_schedulers():
                 logging.info(
                     f"📧 User drip: nothing due — checked={user_stats.get('checked', 0)} "
                     f"skipped={user_stats.get('skipped', 0)}"
-                )
-
-    def _b2b_followup_job():
-        with app.app_context():
-            # v5.89.136: B2B follow-up sequence (touches 2-4) for contacted-
-            # but-unanswered prospects. Stops automatically once a prospect is
-            # flagged replied/closed. Gated off on staging with the rest.
-            from b2b_followup import run_b2b_followup_scheduler
-            stats = run_b2b_followup_scheduler(db.session)
-            if stats.get('sent', 0) > 0 or stats.get('errors', 0) > 0:
-                logging.info(
-                    f"📨 B2B follow-up: sent={stats.get('sent', 0)} "
-                    f"errors={stats.get('errors', 0)} checked={stats.get('checked', 0)}"
                 )
 
     def _ads_job():
@@ -12110,9 +12072,6 @@ def _start_background_schedulers():
 
     # Drip: every 15 minutes
     _safe_add_job(_drip_job,         'interval', minutes=15,  id='drip',         replace_existing=True)
-    # B2B follow-up sequence (touches 2-4): every hour. Spacing is day-scale,
-    # so hourly is plenty; sends at most one touch per contact per run.
-    _safe_add_job(_b2b_followup_job, 'interval', hours=1,     id='b2b_followup', replace_existing=True)
     # Google Ads: every 6 hours
     _safe_add_job(_ads_job,          'interval', hours=6,     id='ads_sync',     replace_existing=True)
     # Lead expiry: daily at 2am PT
@@ -12563,21 +12522,6 @@ def _start_background_schedulers():
 
     _safe_add_job(_ml_agent_job, 'cron', hour=3, minute=0,
                       id='ml_agent', replace_existing=True)
-
-    # ── Discovery crawler (v5.87.59) ─────────────────────────────────────
-    # Runs 30 min after ML agent so the two heavy nightly jobs don't
-    # contend for memory. Processes up to DISCOVERY_CRAWL_NIGHTLY_CAP
-    # (default 5) queue items: discover prospects via Hunter→Snov fallback,
-    # create OutreachContact rows, auto-run research+draft per Level 2.
-    def _discovery_crawler_job():
-        with app.app_context():
-            try:
-                from discovery_crawler import run_nightly_crawl
-                run_nightly_crawl()
-            except Exception as e:
-                logging.error(f'Discovery crawler fatal error: {e}', exc_info=True)
-    _safe_add_job(_discovery_crawler_job, 'cron', hour=3, minute=30,
-                      id='discovery_crawler', replace_existing=True)
 
     # ── Agentic property monitoring jobs (v5.75.92) ──────────────────────────
     try:

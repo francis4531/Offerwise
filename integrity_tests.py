@@ -95,7 +95,7 @@ class IntegrityTestEngine:
             ("AI Cost Tracker",        self._test_ai_cost_tracker),
             ("Email Service",          self._test_email_service),
             ("Support Service",        self._test_support_service),
-            ("Outreach Campaign Service", self._test_outreach_campaign_service),
+            ("Legacy Outreach Tables + Migrations", self._test_outreach_campaign_service),
             ("Negotiation Hub",        self._test_negotiation_hub),
             ("Module Import Health",   self._test_module_imports),
             ("Route Modules",          self._test_route_modules),
@@ -1614,25 +1614,6 @@ class IntegrityTestEngine:
             self._record("v5.87.72: infra_invoice_parser module healthy",
                          f"import failed: {e}", False, error=str(e))
 
-        # v5.87.74: Band B seniority filter module health
-        try:
-            from seniority_filter import is_band_b_executive, filter_prospects, DEFAULT_APPLY
-            # Spot-check known calibration cases
-            keep_ceo, _ = is_band_b_executive('CEO')
-            drop_director, _ = is_band_b_executive('Director of Engineering')
-            drop_ic, _ = is_band_b_executive('Senior Account Executive')
-            ok = keep_ceo and not drop_director and not drop_ic and callable(filter_prospects)
-            self._record(
-                "v5.87.74: seniority_filter module healthy",
-                f"DEFAULT_APPLY={DEFAULT_APPLY}, calibration={keep_ceo}/{not drop_director}/{not drop_ic}",
-                ok,
-                error="seniority_filter calibration broken — CEO must keep, Director must drop"
-                      if not ok else None
-            )
-        except Exception as e:
-            self._record("v5.87.74: seniority_filter module healthy",
-                         f"import failed: {e}", False, error=str(e))
-
         # v5.87.76: Reddit Ads sync per-day fetch fix
         try:
             from reddit_ads_sync import sync_to_db, _fetch_report, is_configured
@@ -3065,63 +3046,12 @@ class IntegrityTestEngine:
             self._record("SupportService: workflow constants", str(e)[:200], False)
 
     # =========================================================================
-    # GROUP 32b: OUTREACH CAMPAIGN SERVICE (v5.88.42)
+    # GROUP 32b: LEGACY OUTREACH TABLES + MIGRATION COVERAGE (v5.88.42, trimmed v5.89.353)
     # =========================================================================
 
     def _test_outreach_campaign_service(self):
-        """v5.88.42: Test outreach campaign service — bulk send + templates + unsub."""
-        try:
-            from outreach_campaign_service import (
-                render_for_user, build_variable_context,
-                filter_users_for_cohort,
-                is_unsubscribed, add_unsubscribe,
-                verify_unsubscribe_token,
-                create_campaign, send_campaign,
-                seed_default_outreach_templates,
-                DEFAULT_OUTREACH_TEMPLATES,
-                _first_name_from_user, _stage_for_user,
-            )
-            self._record("OutreachService: All helpers importable", "OK", True)
-        except Exception as e:
-            self._record("OutreachService: Import", str(e)[:200], False)
-            return
-
-        # Test 1: Default templates list is non-empty
-        try:
-            ok = isinstance(DEFAULT_OUTREACH_TEMPLATES, list) and len(DEFAULT_OUTREACH_TEMPLATES) >= 3
-            self._record("OutreachService: Default templates present",
-                f"{len(DEFAULT_OUTREACH_TEMPLATES)} templates", ok)
-        except Exception as e:
-            self._record("OutreachService: Default templates", str(e)[:200], False)
-
-        # Test 2: All default templates have the required keys
-        try:
-            required_keys = {'name', 'cohort', 'sort_order', 'subject_template', 'body_template'}
-            ok = all(required_keys.issubset(t.keys()) for t in DEFAULT_OUTREACH_TEMPLATES)
-            self._record("OutreachService: Templates have required fields", "OK", ok)
-        except Exception as e:
-            self._record("OutreachService: Template field check", str(e)[:200], False)
-
-        # Test 3: Variable substitution regex pattern exists and finds {first_name}
-        try:
-            from outreach_campaign_service import _TEMPLATE_VAR_RE
-            matches = _TEMPLATE_VAR_RE.findall('Hi {first_name}, you signed up {days_since_signup} days ago')
-            ok = 'first_name' in matches and 'days_since_signup' in matches
-            self._record("OutreachService: Template var regex works",
-                f"matched: {matches}", ok)
-        except Exception as e:
-            self._record("OutreachService: var regex", str(e)[:200], False)
-
-        # Test 4: Models are importable
-        try:
-            from models import OutreachTemplate, OutreachCampaign, OutreachUnsubscribe
-            ok = (hasattr(OutreachTemplate, '__tablename__')
-                  and hasattr(OutreachCampaign, '__tablename__')
-                  and hasattr(OutreachUnsubscribe, '__tablename__'))
-            self._record("OutreachService: Models exist with __tablename__", "OK", ok)
-        except Exception as e:
-            self._record("OutreachService: Models", str(e)[:200], False)
-
+        """v5.89.353: outreach subsystem removed; what remains here are the model and
+        migration checks that still apply (legacy outreach tables stay in the DB)."""
         # Test 5 (v5.88.47): OutreachLog has replied_at + reply_summary for Results dashboard
         try:
             from models import OutreachLog
@@ -3149,51 +3079,6 @@ class IntegrityTestEngine:
                 f"nearby_in_src={has_nearby}, max_guard={has_max_guard}, MAX={MAX_DRIP_STEP}", ok)
         except Exception as e:
             self._record("DripCampaign: v5.88.49 step 6+ routes to nearby", str(e)[:200], False)
-
-        # Test 7 (v5.88.50): buyer_research_service module is importable
-        # and exposes the expected interface for per-user draft generation.
-        try:
-            from buyer_research_service import (
-                draft_buyer_email, STAGE_CONTEXT,
-                _classify_funnel_stage, _fallback_subject_and_body,
-            )
-            # Verify the 3 funnel stages are represented in STAGE_CONTEXT
-            expected_stages = {'USED_PRODUCT', 'ONBOARDED', 'SIGNED_UP_ONLY'}
-            ok_stages = expected_stages.issubset(set(STAGE_CONTEXT.keys()))
-            # Each stage needs a description and reply_options
-            ok_shape = all(
-                'description' in STAGE_CONTEXT[s] and 'reply_options' in STAGE_CONTEXT[s]
-                and isinstance(STAGE_CONTEXT[s]['reply_options'], list)
-                and len(STAGE_CONTEXT[s]['reply_options']) >= 5
-                for s in expected_stages
-            )
-            ok = ok_stages and ok_shape
-            self._record("BuyerResearch: v5.88.50 module importable + stage shape",
-                f"stages={ok_stages}, shape={ok_shape}", ok)
-        except Exception as e:
-            self._record("BuyerResearch: v5.88.50 module importable", str(e)[:200], False)
-
-        # Test 8 (v5.88.50): _fallback_subject_and_body returns the right
-        # shape for each stage and the body contains the expected
-        # multiple-choice reply options.
-        try:
-            from buyer_research_service import _fallback_subject_and_body
-            for stage in ('USED_PRODUCT', 'ONBOARDED', 'SIGNED_UP_ONLY'):
-                result = _fallback_subject_and_body('Test User', stage, 30, 'April 2026')
-                assert 'subject' in result and result['subject'], f'{stage}: empty subject'
-                assert 'body' in result and result['body'], f'{stage}: empty body'
-                assert result['error'] == 'fallback_used', f'{stage}: wrong error flag'
-                # Em-dash check (founder directive)
-                assert '—' not in result['subject'], f'{stage}: em-dash in subject'
-                assert '—' not in result['body'], f'{stage}: em-dash in body'
-                # Multiple-choice reply check
-                assert 'A)' in result['body'], f'{stage}: missing A) option'
-            self._record("BuyerResearch: v5.88.50 fallback templates valid",
-                "3 stages × (subject, body, no em-dashes, A) option)", True)
-        except AssertionError as e:
-            self._record("BuyerResearch: v5.88.50 fallback templates valid", str(e)[:200], False)
-        except Exception as e:
-            self._record("BuyerResearch: v5.88.50 fallback templates valid", str(e)[:200], False)
 
         # Test 9 (v5.88.50): User model has the three outreach_draft columns
         # needed for the Buyer Users tab rebuild.
@@ -3768,25 +3653,8 @@ class IntegrityTestEngine:
             'flywheel_notifications', 'database_health',
             'ai_regression_corpus', 'blueprint_helpers', 'nearby_listings',
             'testing_routes',
-            # v5.87.46 — Hunter.io discovery + verification client.
-            # Import-check catches load-time errors (e.g. missing requests
-            # dep). The module silently disables itself if HUNTER_API_KEY
-            # is unset, so the import succeeds in CI without a key.
-            'hunter_service',
-            # v5.87.48 — Apollo.io discovery + research+draft pipeline.
-            # Both modules silently disable themselves when the relevant
-            # API keys are unset, so import succeeds in CI without keys.
-            'apollo_service',
-            'prospect_research_service',
-            # v5.87.49 — pluggable email verifier (MillionVerifier default,
-            # ZeroBounce alt) + Snov.io tertiary discovery fallback. Both
-            # silently disable when their env vars are unset.
-            'verifier_service',
-            'snov_service',
-            # v5.87.59 — nightly discovery crawler. Reads the
-            # DiscoveryQueueItem table, processes up to N pending items,
-            # auto-runs research+draft on the new contacts.
-            'discovery_crawler',
+            # v5.89.353: outreach provider modules (hunter, apollo, snov, verifier,
+            # prospect research, discovery crawler) were removed.
             # v5.87.72 — vendor-invoice parser for the inbound-email auto-
             # ingestion pipeline (Resend Inbound webhook → Claude Haiku →
             # InfraInvoice). Module is dependency-light and import-safe;

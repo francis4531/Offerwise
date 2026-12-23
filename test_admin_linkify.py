@@ -1,5 +1,5 @@
 """
-test_outreach_linkify.py — v5.88.01
+test_admin_linkify.py — v5.88.01 (renamed v5.89.353; the helper now serves /api/admin/send-email only)
 
 Tests the URL-to-anchor-tag conversion for outreach emails.
 
@@ -119,58 +119,16 @@ class TestLinkifyHelper(unittest.TestCase):
         self.assertIn('https://example.com', out)
 
 
-class TestPersonaURLActuallyClickableInSendBody(unittest.TestCase):
-    """Integration: when an outreach draft contains a persona URL, the
-    send pipeline should produce HTML with that URL as a real anchor."""
+class TestAdminSendEmailUsesLinkify(unittest.TestCase):
+    """v5.89.353: the only remaining sender that renders plain-text body lines to
+    HTML is /api/admin/send-email; it must still route lines through the helper."""
 
-    @classmethod
-    def setUpClass(cls):
-        try:
-            from app import app
-            from models import db, OutreachContact
-            cls.app = app
-            cls.db = db
-            cls.OutreachContact = OutreachContact
-            cls.client = app.test_client(use_cookies=False)
-            cls.available = True
-        except Exception as e:
-            cls.available = False
-            cls.skip_reason = str(e)
-
-    def setUp(self):
-        if not self.available:
-            self.skipTest(f"App not available: {self.skip_reason}")
-
-    def test_send_path_uses_linkify(self):
-        """The outreach_send_draft function in admin_routes calls
-        _linkify_line in its html_lines comprehension. Since we can't
-        easily intercept the outbound HTML, verify the SOURCE references
-        _linkify_line — a structural check that the wiring is in place."""
-        with open(
-            os.path.join(os.path.dirname(__file__), 'admin_routes.py'),
-            'r',
-        ) as f:
+    def test_admin_send_email_uses_linkify(self):
+        with open(os.path.join(os.path.dirname(__file__), 'admin_routes.py'), 'r') as f:
             src = f.read()
-        # outreach_send_draft uses _linkify_line
-        idx = src.find('def outreach_send_draft')
-        self.assertNotEqual(idx, -1, "outreach_send_draft not found")
-        # Within ~3000 chars of that function, _linkify_line should appear
-        nearby = src[idx:idx + 3000]
-        self.assertIn('_linkify_line', nearby,
-                      "outreach_send_draft must call _linkify_line on body lines")
-
-    def test_outreach_send_uses_linkify(self):
-        """outreach_send (the bulk-send path) must also linkify."""
-        with open(
-            os.path.join(os.path.dirname(__file__), 'admin_routes.py'),
-            'r',
-        ) as f:
-            src = f.read()
-        idx = src.find('def outreach_send(')
-        self.assertNotEqual(idx, -1, "outreach_send not found")
-        nearby = src[idx:idx + 5000]
-        self.assertIn('_linkify_line', nearby,
-                      "outreach_send must call _linkify_line on body lines")
+        idx = src.find('def admin_send_email')
+        self.assertNotEqual(idx, -1, 'admin_send_email not found')
+        self.assertIn('_linkify_line', src[idx:idx + 3000])
 
 
 if __name__ == '__main__':

@@ -210,14 +210,6 @@ class TestEmailValidationAcrossEndpoints(unittest.TestCase):
         })
         self.assertEqual(r.status_code, 400)
 
-    def test_outreach_b2b_rejects_at_nodomain(self):
-        """v5.88.12 fix verified post-refactor."""
-        r = self.client.post(
-            _admin_url('/api/admin/outreach/b2b'),
-            json={'email': '@nodomain.com', 'name': 'X'},
-        )
-        self.assertEqual(r.status_code, 400)
-
     def test_subscribe_rejects_at_nodomain(self):
         """v5.88.16 fix to the /api/subscribe contact form."""
         r = self.client.post('/api/subscribe', json={
@@ -279,11 +271,6 @@ class TestNoBodyAcrossBlueprints(unittest.TestCase):
         r = self.client.post(_admin_url('/api/admin/set-credits'))
         self._assert_no_5xx(r, '/api/admin/set-credits')
 
-    def test_admin_outreach_b2b_no_body(self):
-        r = self.client.post(_admin_url('/api/admin/outreach/b2b'))
-        self._assert_no_5xx(r, '/api/admin/outreach/b2b')
-
-    # analysis_routes (was bare get_json)
     def test_analysis_routes_no_body(self):
         # /api/analyze requires auth (login_required), so it'll redirect
         # before get_json. That's fine — we just need to confirm no 5xx.

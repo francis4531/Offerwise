@@ -138,11 +138,6 @@ class TestSchedulerRegistration(unittest.TestCase):
             'INTERNACHI monthly billing not registered — '
             '$49/month expense will not be tracked automatically')
 
-    def test_discovery_crawler_registered(self):
-        self.assertIn('discovery_crawler', self._job_ids(),
-            'Discovery crawler not registered — nightly prospect '
-            'discovery will not run')
-
     def test_lead_expiry_registered(self):
         self.assertIn('lead_expiry', self._job_ids(),
             'Lead expiry not registered — stale leads accumulate')
@@ -409,89 +404,6 @@ class TestLeadExpiryTrigger(unittest.TestCase):
                 self.assertEqual(lead.status, 'closed',
                     'CRITICAL: closed lead must NEVER be expired '
                     '(it represents revenue)')
-
-
-# =============================================================================
-# Discovery crawler entry point
-# =============================================================================
-
-class TestDiscoveryCrawler(unittest.TestCase):
-    """run_nightly_crawl is the entry point for the 3:30am scheduler job.
-    It's module-level so we can call it directly with mocked deps."""
-
-    @classmethod
-    def setUpClass(cls):
-        from app import app
-        from models import db
-        cls.app = app
-        cls.db = db
-        try:
-            from models import DiscoveryQueueItem
-            cls.DiscoveryQueueItem = DiscoveryQueueItem
-            cls.has_model = True
-        except ImportError:
-            cls.has_model = False
-
-    def setUp(self):
-        if not self.has_model:
-            self.skipTest('DiscoveryQueueItem not available')
-        with self.app.app_context():
-            # Clean queue
-            self.DiscoveryQueueItem.query.delete()
-            self.db.session.commit()
-
-    def tearDown(self):
-        if self.has_model:
-            self.setUp()
-
-    def test_run_nightly_crawl_with_empty_queue_returns_clean_summary(self):
-        """Empty queue should NOT crash. Returns a summary with zero
-        counts. This is the first test that gets exercised on a fresh
-        deploy — we need it to handle the no-data case."""
-        with self.app.app_context():
-            # Mock autopilot_topup to return 0 so we don't actually
-            # call external APIs (Snov, Hunter)
-            with patch('discovery_crawler.autopilot_topup', return_value=0):
-                from discovery_crawler import run_nightly_crawl
-                summary = run_nightly_crawl()
-
-        self.assertIsInstance(summary, dict)
-        self.assertEqual(summary.get('items_processed'), 0)
-        self.assertEqual(summary.get('completed'), 0)
-        self.assertEqual(summary.get('failed'), 0)
-        self.assertIsInstance(summary.get('errors'), list)
-        self.assertEqual(summary.get('errors'), [],
-            'No errors expected for empty-queue run')
-
-    def test_run_nightly_crawl_returns_required_keys(self):
-        """The summary dict shape must include certain keys (admin
-        dashboard reads these)."""
-        with self.app.app_context():
-            with patch('discovery_crawler.autopilot_topup', return_value=0):
-                from discovery_crawler import run_nightly_crawl
-                summary = run_nightly_crawl()
-
-        required = {'started_at', 'autopilot_added', 'items_processed',
-                    'completed', 'deferred', 'failed',
-                    'total_prospects_found', 'total_drafts_generated',
-                    'errors'}
-        missing = required - set(summary.keys())
-        self.assertEqual(missing, set(),
-            f'run_nightly_crawl summary missing required keys: {missing}')
-
-    def test_run_nightly_crawl_calls_autopilot_topup(self):
-        """Stage 0 of the crawl is autopilot_topup. Without it, the
-        queue would empty and never refill."""
-        with self.app.app_context():
-            with patch('discovery_crawler.autopilot_topup', return_value=3) as mock_topup:
-                from discovery_crawler import run_nightly_crawl
-                summary = run_nightly_crawl()
-
-            self.assertTrue(mock_topup.called,
-                'CRITICAL: autopilot_topup not called — queue will never '
-                'refill, discovery will go silent')
-            self.assertEqual(summary.get('autopilot_added'), 3,
-                'Summary must reflect topup count')
 
 
 # =============================================================================

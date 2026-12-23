@@ -1,3 +1,56 @@
+## v5.89.353 - Hunter.io and the outreach subsystem removed; direct-to-production ship script
+
+Francis: "strip out all the hunter.io logic, none of it worked, and remove all
+the logic regarding the reachout stuff." Removed outright rather than
+feature-flagged; dead integrations are a maintenance and vendor-exposure cost.
+
+Deleted modules (4,400 lines): hunter_service, apollo_service, snov_service,
+verifier_service, prospect_research_service, outreach_campaign_service,
+discovery_crawler, seniority_filter, b2b_followup, buyer_research_service.
+
+ * admin_routes.py: the whole OUTREACH section (3,500 lines, ~45 routes under
+   /api/admin/outreach, /hunter, /apollo, /snov, /verifier, /discover,
+   /discovery) is gone. The URL linkifier survives because /api/admin/send-email
+   uses it. /api/admin/db-migration-status, which sat inside that region, stays.
+ * app.py: outreach template seeding, /api/cron/b2b-followup, the hourly
+   b2b_followup job and the 3:30am discovery_crawler job removed. Vendor
+   cost-tracking rows for Hunter/Apollo/Snov/MillionVerifier/ZeroBounce stay so
+   historical card charges still classify (card_import untouched).
+ * static/admin.html: Outreach nav item, view, three modals and 4,500 lines of
+   JS removed. The inspector "Draft Outreach Email" helper on the Today view is
+   unrelated and stays.
+ * /unsubscribe keeps working via the new unsubscribe_route.py (same HMAC token
+   scheme) so links in emails already sent still land somewhere honest.
+ * Database: no tables dropped. outreach_contacts, outreach_log,
+   outreach_templates, outreach_campaigns, outreach_unsubscribes,
+   prospect_blocklist and discovery_queue_items stay with their data; the models
+   and alembic history are unchanged. Drop them in a later release if wanted.
+ * Tests: 10 outreach-only test files deleted; outreach cases cut from
+   critical_journeys, cron_jobs, audit_sweep, bug_sweep_audits and
+   integrity_tests; test_outreach_linkify renamed test_admin_linkify.
+   New test_outreach_removed.py guards against the modules, routes, jobs or
+   admin view returning.
+
+Ops: delete HUNTER_API_KEY, APOLLO_API_KEY, SNOV_API_KEY (and client id/secret),
+MILLIONVERIFIER_API_KEY, ZEROBOUNCE_API_KEY, VERIFIER_PROVIDER, HUNTER_CREDIT_FLOOR
+and DISCOVERY_CRAWL_NIGHTLY_CAP from the Render environment. Keep
+OUTREACH_UNSUB_SECRET if it is set, since old unsubscribe links were signed with it.
+
+Deploy tooling (same release):
+ * Versions .350-.352 were already on main from a cloud session (CI fix, DMARC
+   report checker) when a .350 tarball built on .349 tried to deploy; the
+   completeness guard happened to catch it (b2b_followup.py missing) but would
+   not have caught a complete-but-stale tree. This build is rebuilt on top of
+   main's .352 so nothing is lost.
+ * scripts/ow_deploy.sh: version-regression guard (refuses a build whose VERSION
+   is not newer than the target branch's, lists the commits that would be lost;
+   OW_ALLOW_ROLLBACK=1 overrides); OW_BRANCH=main deploys to production directly;
+   staging is restarted from main when main has moved ahead so ow_promote.sh can
+   still fast-forward; required-module list drops b2b_followup.py, adds db_url.py.
+ * scripts/ow_ship_prod.sh: one-command direct-to-production launcher (find
+   tarball, verify, extract, confirm, OW_BRANCH=main deploy). ~/ow_ship.sh keeps
+   the staging-then-promote flow.
+
 ## v5.89.352 - Undo test-run files committed in v5.89.351
 
 v5.89.351 accidentally committed three files that running the test suite
