@@ -51,29 +51,18 @@ if [ -f "$EXTRACT_TO/scripts/ow_ship.sh" ] && [ -f "$0" ] && ! cmp -s "$EXTRACT_
 fi
 
 # 3) Deploy to staging --------------------------------------------------------
-say ""; hr; say "  Deploying v$VER to STAGING"; hr
+say ""; hr; say "  Releasing v$VER (push to main)"; hr
 if ! bash "$EXTRACT_TO/scripts/ow_deploy.sh"; then
   say "✗ Staging deploy failed (see above). Production was NOT touched."
   exit 1
 fi
 
-# 4) Pause for human verification ---------------------------------------------
+# 4) Production follows automatically (v5.89.358) -----------------------------
+# The push above went to `main`. The Release workflow runs the gate, moves the
+# `production` branch (which Render deploys) and smoke-tests the live site.
 say ""
 say "════════════════════════════════════════════════════════════════"
-say "  STAGING updated — verify it (give Render a minute to build):"
-say "      https://offerwise-staging.onrender.com"
+say "  v$VER pushed to main. From here it is automatic:"
+say "    gate -> production branch -> Render deploy -> live smoke"
+say "    https://github.com/francis4531/Offerwise/actions/workflows/release.yml"
 say "════════════════════════════════════════════════════════════════"
-printf "Promote v%s to PRODUCTION? [y/N] " "$VER"
-reply=""; read -r reply </dev/tty || true
-case "$reply" in
-  y|Y|yes|YES)
-    say ""; hr; say "  Promoting v$VER to PRODUCTION"; hr
-    bash "$HOME/offerwise-deploy/scripts/ow_promote.sh"
-    ;;
-  *)
-    say ""
-    say "• Stopped at staging — production unchanged."
-    say "  Re-run ~/ow_ship.sh and answer y when staging looks good,"
-    say "  or promote later:  bash ~/offerwise-deploy/scripts/ow_promote.sh"
-    ;;
-esac

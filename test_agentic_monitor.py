@@ -26,8 +26,10 @@ def _clear_avm_cache():
     """The RentCast AVM cache is module-level; clear it around every test so a
     cached response from one test can't leak into the next."""
     _am._AVM_CACHE.clear()
+    import rentcast_cache as _rcc; _rcc._MEM.clear()
     yield
     _am._AVM_CACHE.clear()
+    import rentcast_cache as _rcc; _rcc._MEM.clear()
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -110,7 +112,7 @@ def test_comps_check_skipped_within_cooldown():
     watch = _make_watch(last_comps_check_at=datetime.now() - timedelta(hours=5))
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'fake-key'):
-        with patch('agentic_monitor.requests.get') as mock_get:
+        with patch('rentcast_cache.requests.get') as mock_get:
             _check_comps_for_watch(watch, db)
             mock_get.assert_not_called()
 
@@ -118,7 +120,7 @@ def test_earthquake_check_skipped_within_cooldown():
     from agentic_monitor import _check_earthquake_for_watch
     watch = _make_watch(last_earthquake_check_at=datetime.now() - timedelta(hours=10))
     db = _make_db()
-    with patch('agentic_monitor.requests.get') as mock_get:
+    with patch('rentcast_cache.requests.get') as mock_get:
         _check_earthquake_for_watch(watch, db)
         mock_get.assert_not_called()
 
@@ -127,7 +129,7 @@ def test_price_check_skipped_within_cooldown():
     watch = _make_watch(last_price_check_at=datetime.now() - timedelta(hours=10))
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'fake-key'):
-        with patch('agentic_monitor.requests.get') as mock_get:
+        with patch('rentcast_cache.requests.get') as mock_get:
             _check_price_for_watch(watch, db)
             mock_get.assert_not_called()
 
@@ -135,7 +137,7 @@ def test_permit_check_skipped_within_cooldown():
     from agentic_monitor import _check_permits_for_watch
     watch = _make_watch(last_permit_check_at=datetime.now() - timedelta(hours=10))
     db = _make_db()
-    with patch('agentic_monitor.requests.get') as mock_get:
+    with patch('rentcast_cache.requests.get') as mock_get:
         _check_permits_for_watch(watch, db)
         mock_get.assert_not_called()
 
@@ -147,7 +149,7 @@ def test_comps_no_api_key_skips():
     watch = _make_watch()
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', ''):
-        with patch('agentic_monitor.requests.get') as mock_get:
+        with patch('rentcast_cache.requests.get') as mock_get:
             _check_comps_for_watch(watch, db)
             mock_get.assert_not_called()
 
@@ -156,7 +158,7 @@ def test_price_no_api_key_skips():
     watch = _make_watch()
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', ''):
-        with patch('agentic_monitor.requests.get') as mock_get:
+        with patch('rentcast_cache.requests.get') as mock_get:
             _check_price_for_watch(watch, db)
             mock_get.assert_not_called()
 
@@ -180,7 +182,7 @@ def test_comps_no_new_comps_no_alert():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[])
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             with patch('agentic_monitor._send') as mock_send:
                 _check_comps_for_watch(watch, db)
                 mock_send.assert_not_called()
@@ -197,7 +199,7 @@ def test_comps_old_comps_no_alert():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[old_comp])
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             with patch('agentic_monitor._send') as mock_send:
                 _check_comps_for_watch(watch, db)
                 mock_send.assert_not_called()
@@ -214,7 +216,7 @@ def test_comps_new_below_asking_triggers_alert():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[new_comp], price=780000)
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             with patch('agentic_monitor._send') as mock_send:
                 with patch('agentic_monitor._save_alert') as mock_save:
                     _check_comps_for_watch(watch, db)
@@ -236,7 +238,7 @@ def test_comps_new_above_asking_no_alert():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[hot_comp])
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             with patch('agentic_monitor._send') as mock_send:
                 _check_comps_for_watch(watch, db)
                 mock_send.assert_not_called()
@@ -248,7 +250,7 @@ def test_comps_rentcast_error_no_crash():
     db = _make_db()
     resp = MagicMock(); resp.status_code = 500
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             _check_comps_for_watch(watch, db)  # must not raise
 
 
@@ -270,7 +272,7 @@ def test_earthquake_no_events_no_alert():
     from agentic_monitor import _check_earthquake_for_watch
     watch = _make_watch()
     db = _make_db()
-    with patch('agentic_monitor.requests.get', return_value=_usgs_response([])):
+    with patch('rentcast_cache.requests.get', return_value=_usgs_response([])):
         with patch('agentic_monitor._send') as mock_send:
             _check_earthquake_for_watch(watch, db)
             mock_send.assert_not_called()
@@ -280,7 +282,7 @@ def test_earthquake_m4_triggers_alert():
     watch = _make_watch()
     db = _make_db()
     features = [_usgs_feature(mag=4.5)]
-    with patch('agentic_monitor.requests.get', return_value=_usgs_response(features)):
+    with patch('rentcast_cache.requests.get', return_value=_usgs_response(features)):
         with patch('agentic_monitor._notify_linked_professionals'):
             with patch('agentic_monitor._send') as mock_send:
                 with patch('agentic_monitor._save_alert') as mock_save:
@@ -296,7 +298,7 @@ def test_earthquake_watch_missing_coords_skipped():
     from agentic_monitor import _check_earthquake_for_watch
     watch = _make_watch(latitude=None, longitude=None)
     db = _make_db()
-    with patch('agentic_monitor.requests.get') as mock_get:
+    with patch('rentcast_cache.requests.get') as mock_get:
         _check_earthquake_for_watch(watch, db)
         mock_get.assert_not_called()
 
@@ -305,7 +307,7 @@ def test_earthquake_usgs_error_no_crash():
     watch = _make_watch()
     db = _make_db()
     resp = MagicMock(); resp.status_code = 503
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         _check_earthquake_for_watch(watch, db)  # must not raise
 
 def test_earthquake_magnitude_in_alert_body():
@@ -314,7 +316,7 @@ def test_earthquake_magnitude_in_alert_body():
     watch = _make_watch()
     db = _make_db()
     features = [_usgs_feature(mag=5.2)]
-    with patch('agentic_monitor.requests.get', return_value=_usgs_response(features)):
+    with patch('rentcast_cache.requests.get', return_value=_usgs_response(features)):
         with patch('agentic_monitor._send') as mock_send:
             with patch('agentic_monitor._save_alert'):
                 _check_earthquake_for_watch(watch, db)
@@ -336,7 +338,7 @@ def test_price_no_drop_no_alert():
     watch = _make_watch(avm_at_analysis=800000)
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=_rentcast_avm_response(795000)):
+        with patch('rentcast_cache.requests.get', return_value=_rentcast_avm_response(795000)):
             with patch('agentic_monitor._send') as mock_send:
                 _check_price_for_watch(watch, db)
                 mock_send.assert_not_called()
@@ -347,7 +349,7 @@ def test_price_drop_triggers_alert():
     watch = _make_watch(avm_at_analysis=800000)
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=_rentcast_avm_response(770000)):  # 3.75% drop
+        with patch('rentcast_cache.requests.get', return_value=_rentcast_avm_response(770000)):  # 3.75% drop
             with patch('agentic_monitor._send') as mock_send:
                 with patch('agentic_monitor._save_alert') as mock_save:
                     _check_price_for_watch(watch, db)
@@ -363,7 +365,7 @@ def test_price_drop_uses_baseline_over_asking():
     watch = _make_watch(avm_at_analysis=800000, asking_price=850000)
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=_rentcast_avm_response(775000)):
+        with patch('rentcast_cache.requests.get', return_value=_rentcast_avm_response(775000)):
             with patch('agentic_monitor._send') as mock_send:
                 with patch('agentic_monitor._save_alert') as mock_save:
                     _check_price_for_watch(watch, db)
@@ -375,7 +377,7 @@ def test_price_api_error_no_crash():
     db = _make_db()
     resp = MagicMock(); resp.status_code = 429
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             _check_price_for_watch(watch, db)  # must not raise
 
 def test_price_missing_avm_field_no_crash():
@@ -385,7 +387,7 @@ def test_price_missing_avm_field_no_crash():
     db = _make_db()
     resp = MagicMock(); resp.status_code = 200; resp.json.return_value = {}
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             _check_price_for_watch(watch, db)  # must not raise
 
 
@@ -493,13 +495,13 @@ def test_resolve_county_unknown_returns_empty_not_crash():
     # Census geocoder will be called; mock it to return empty
     resp = MagicMock(); resp.status_code = 200
     resp.json.return_value = {'result': {'addressMatches': []}}
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         result = _resolve_county('1 Unknown Way, Nowhere, ZZ 00000')
         assert isinstance(result, str)  # empty string, not exception
 
 def test_resolve_county_geocoder_error_no_crash():
     from agentic_monitor import _resolve_county
-    with patch('agentic_monitor.requests.get', side_effect=Exception('timeout')):
+    with patch('rentcast_cache.requests.get', side_effect=Exception('timeout')):
         result = _resolve_county('Anywhere, USA')
         assert result == ''
 
@@ -510,7 +512,7 @@ def test_fetch_permits_socrata_known_county():
     from agentic_monitor import _fetch_permits_socrata
     resp = MagicMock(); resp.status_code = 200
     resp.json.return_value = [{'id': 'P1', 'address': '123 Main', 'permit_type': 'Roof'}]
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         result = _fetch_permits_socrata('Santa Clara', '123 Main St')
         assert len(result) == 1
 
@@ -522,13 +524,13 @@ def test_fetch_permits_socrata_unknown_county_returns_empty():
 def test_fetch_permits_socrata_api_error_returns_empty():
     from agentic_monitor import _fetch_permits_socrata
     resp = MagicMock(); resp.status_code = 500
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         result = _fetch_permits_socrata('Santa Clara', '123 Main St')
         assert result == []
 
 def test_fetch_permits_socrata_exception_returns_empty():
     from agentic_monitor import _fetch_permits_socrata
-    with patch('agentic_monitor.requests.get', side_effect=Exception('network error')):
+    with patch('rentcast_cache.requests.get', side_effect=Exception('network error')):
         result = _fetch_permits_socrata('Santa Clara', '123 Main St')
         assert result == []
 
@@ -549,7 +551,7 @@ def test_fetch_permits_permitdata_with_key_returns_normalised():
          'description': 'Panel upgrade', 'issue_date': '2026-03-01', 'status': 'issued'}
     ]}
     with patch('agentic_monitor.os.environ.get', return_value='fake-pd-key'):
-        with patch('agentic_monitor.requests.get', return_value=resp):
+        with patch('rentcast_cache.requests.get', return_value=resp):
             result = _fetch_permits_permitdata('123 Main St')
             assert len(result) == 1
             assert result[0]['id'] == 'PD001'
@@ -558,7 +560,7 @@ def test_fetch_permits_permitdata_with_key_returns_normalised():
 def test_fetch_permits_permitdata_exception_returns_empty():
     from agentic_monitor import _fetch_permits_permitdata
     with patch('agentic_monitor.os.environ.get', return_value='fake-key'):
-        with patch('agentic_monitor.requests.get', side_effect=Exception('timeout')):
+        with patch('rentcast_cache.requests.get', side_effect=Exception('timeout')):
             result = _fetch_permits_permitdata('123 Main St')
             assert result == []
 
@@ -572,7 +574,7 @@ def test_fetch_permits_openpermit_returns_data():
         {'id': 'OP001', 'permit_type': 'Plumbing', 'description': 'Pipe repair',
          'issue_date': '2026-03-10', 'status': 'open'}
     ]}
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         result = _fetch_permits_openpermit('123 Main St')
         assert len(result) == 1
         assert result[0]['id'] == 'OP001'
@@ -580,13 +582,13 @@ def test_fetch_permits_openpermit_returns_data():
 def test_fetch_permits_openpermit_404_returns_empty():
     from agentic_monitor import _fetch_permits_openpermit
     resp = MagicMock(); resp.status_code = 404
-    with patch('agentic_monitor.requests.get', return_value=resp):
+    with patch('rentcast_cache.requests.get', return_value=resp):
         result = _fetch_permits_openpermit('123 Main St')
         assert result == []
 
 def test_fetch_permits_openpermit_exception_returns_empty():
     from agentic_monitor import _fetch_permits_openpermit
-    with patch('agentic_monitor.requests.get', side_effect=Exception('DNS fail')):
+    with patch('rentcast_cache.requests.get', side_effect=Exception('DNS fail')):
         result = _fetch_permits_openpermit('123 Main St')
         assert result == []
 
@@ -726,7 +728,7 @@ def test_earthquake_alert_severity_critical_for_high_magnitude():
     watch = _make_watch()
     db = _make_db()
     features = [_usgs_feature(mag=6.1)]
-    with patch('agentic_monitor.requests.get', return_value=_usgs_response(features)):
+    with patch('rentcast_cache.requests.get', return_value=_usgs_response(features)):
         with patch('agentic_monitor._send'):
             with patch('agentic_monitor._save_alert') as mock_save:
                 _check_earthquake_for_watch(watch, db)
@@ -739,7 +741,7 @@ def test_earthquake_alert_severity_warning_for_moderate():
     watch = _make_watch()
     db = _make_db()
     features = [_usgs_feature(mag=4.3)]
-    with patch('agentic_monitor.requests.get', return_value=_usgs_response(features)):
+    with patch('rentcast_cache.requests.get', return_value=_usgs_response(features)):
         with patch('agentic_monitor._send'):
             with patch('agentic_monitor._save_alert') as mock_save:
                 _check_earthquake_for_watch(watch, db)
@@ -752,7 +754,7 @@ def test_price_drop_alert_contains_dollar_figures():
     watch = _make_watch(avm_at_analysis=800000)
     db = _make_db()
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=_rentcast_avm_response(760000)):
+        with patch('rentcast_cache.requests.get', return_value=_rentcast_avm_response(760000)):
             with patch('agentic_monitor._send') as mock_send:
                 with patch('agentic_monitor._save_alert'):
                     _check_price_for_watch(watch, db)
@@ -769,7 +771,7 @@ def test_avm_cache_dedups_comps_and_price_same_day():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[], price=790000)
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp) as mock_get:
+        with patch('rentcast_cache.requests.get', return_value=resp) as mock_get:
             with patch('agentic_monitor._send'), patch('agentic_monitor._save_alert'):
                 with patch('agentic_monitor._within_alert_cooldown', return_value=False):
                     _check_comps_for_watch(watch, db)   # fetches + caches
@@ -784,7 +786,7 @@ def test_avm_cache_expires_and_refetches():
     db = _make_db()
     resp = _rentcast_comps_response(new_comps=[], price=790000)
     with patch('agentic_monitor.RENTCAST_API_KEY', 'key'):
-        with patch('agentic_monitor.requests.get', return_value=resp) as mock_get:
+        with patch('rentcast_cache.requests.get', return_value=resp) as mock_get:
             with patch('agentic_monitor._send'), patch('agentic_monitor._save_alert'):
                 with patch('agentic_monitor._within_alert_cooldown', return_value=False):
                     _check_comps_for_watch(_make_watch(id=1, address='111 A St, San Jose, CA'), db)

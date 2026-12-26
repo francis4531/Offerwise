@@ -219,6 +219,69 @@ def _fallback_stats():
     }
 
 
+# ── Prompt helpers for Claude-drafted posts (gtm/routes.py) ───────────
+# Every number a Claude prompt cites about "our data" must come from a
+# data-backed sample. When stats are not data-backed these helpers return
+# copy with no digits at all, so neither the prompt nor the draft can
+# repeat an invented statistic.
+
+NO_DATA_PROMPT_RULE = (
+    "Do not cite any statistics, averages, percentages, dollar amounts, "
+    "sample sizes or counts of properties analyzed. OfferWise does not yet "
+    "have a published sample, so any such number would be invented. Share "
+    "qualitative, experience-based observations only."
+)
+
+
+def stats_prompt_context(stats: dict) -> str:
+    """One-line data context for a Claude prompt, or '' when not data-backed."""
+    if not stats or not stats.get('data_backed'):
+        return ''
+    return (
+        f"Average repair cost across recent analyses: ${stats['avg_repair_cost']:,}. "
+        f"Average OfferScore: {stats['avg_offer_score']}/100. "
+        f"Average findings per property: {stats['avg_findings_per_property']}. "
+        f"Properties with at least one deal-breaker: {stats['deal_breakers_pct']}%. "
+        f"Sample: {stats['recent_count']} analyses in the last {stats['period_days']} days."
+    )
+
+
+def pillar_prompt_hints(stats: dict, platform: str = 'facebook') -> dict:
+    """Per-pillar instructions for a Claude prompt.
+
+    Data-backed stats produce hints that cite the real numbers. Otherwise every
+    hint is digit-free and carries NO_DATA_PROMPT_RULE.
+    """
+    local = platform == 'nextdoor'
+    if stats and stats.get('data_backed'):
+        avg_repair = stats['avg_repair_cost']
+        avg_score  = stats['avg_offer_score']
+        avg_transp = stats['avg_transparency_score']
+        avg_finds  = stats['avg_findings_per_property']
+        deal_pct   = stats['deal_breakers_pct']
+        sample     = stats['recent_count']
+        where      = 'the local market' if local else 'recent analyses'
+        return {
+            'what_were_seeing':    f"Share what we're seeing in {where}: repair costs averaging ${avg_repair:,}, average OfferScore {avg_score}/100, {deal_pct}% of properties with at least one deal-breaker. Sample: {sample} recent analyses.",
+            'first_timer_tuesday': 'Share one thing first-time buyers should know about reading inspection reports or seller disclosures. Use a specific, relatable example.',
+            'did_you_know':        f"Share a disclosure fact from our data: the average seller transparency score is {avg_transp}/100 across {sample} recent analyses. Use a concrete, relatable example.",
+            'real_numbers':        f"Share what repairs actually cost: average ${avg_repair:,} per property, {avg_finds} findings each, across {sample} recent analyses. Give specific numbers for one repair type.",
+            'red_flag_friday':     'Share one specific red flag buyers miss in inspections or disclosures. Be specific and practical.',
+            'community_qa':        'Ask an engaging question that homebuyers will want to answer from their own experience.',
+            'weekly_digest':       f"Weekly roundup from {sample} recent analyses: average repairs ${avg_repair:,}, average OfferScore {avg_score}/100. Make it a useful weekly data brief.",
+        }
+    rule = ' ' + NO_DATA_PROMPT_RULE
+    return {
+        'what_were_seeing':    'Share a qualitative observation about what shows up in inspection reports and seller disclosures.' + rule,
+        'first_timer_tuesday': 'Share one thing first-time buyers should know about reading inspection reports or seller disclosures. Use a specific, relatable example.' + rule,
+        'did_you_know':        'Share a surprising fact about how seller disclosures and inspection reports differ, told as a concrete story.' + rule,
+        'real_numbers':        'Explain how buyers should think about repair estimates (get contractor quotes, ask for a credit rather than a repair).' + rule,
+        'red_flag_friday':     'Share one specific red flag buyers miss in inspections or disclosures. Be specific and practical.' + rule,
+        'community_qa':        'Ask an engaging question that homebuyers will want to answer from their own experience.' + rule,
+        'weekly_digest':       'Share a brief qualitative note on what buyers should pay attention to this week.' + rule,
+    }
+
+
 # ── Topic Banks & Deduplication ─────────────────────────────────────
 
 def _pick_topic(pillar_key: str, topic_bank: list, db_session=None, lookback_weeks: int = 8) -> tuple:

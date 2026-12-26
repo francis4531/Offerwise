@@ -502,13 +502,17 @@ class TestContradictionSpecificity(unittest.TestCase):
 
     def test_good_specific_title_kept(self):
         from ai_output_validator import validate_cross_reference_findings
+        # v5.89.355: a contradiction is kept as such only when it quotes the
+        # seller and the quote is in the disclosure text.
         cleaned, viols = validate_cross_reference_findings([
             {'type': 'contradiction',
              'title': 'Seller disclosed no electrical issues; FPE panel found by inspector',
              'detail': 'Federal Pacific Stab-Lok panel is a documented fire hazard',
+             'seller_quote': 'Electrical system defects: No',
              'severity': 'high', 'confidence': 0.93}
-        ])
+        ], disclosure_text='SELLER DISCLOSURE. Electrical system defects: No. Plumbing defects: No.')
         self.assertEqual(len(cleaned), 1)
+        self.assertEqual(cleaned[0]['type'], 'contradiction')
         self.assertEqual(viols, [])
 
 

@@ -170,10 +170,21 @@ class TestEmptyAIResultIsAuthoritative(unittest.TestCase):
         self.assertEqual(doc.inspection_findings, [],
                          "AI read the document and found nothing; the keyword parser must not be consulted")
 
-    def test_ai_failure_uses_rules_and_is_labelled(self):
+    def test_ai_failure_yields_no_findings_and_is_labelled(self):
+        """v5.89.355: a configured reader that FAILS produces zero findings and
+        the 'ai_failed' label, never the keyword parser (it fabricates). The
+        keyword parser remains only for environments with no key at all."""
         from document_parser import DocumentParser
         with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'test'}), \
              _fake_anthropic('Sorry, I cannot help with that.'):
+            doc = DocumentParser().parse_inspection_report(INSPECTION, '13180 Edgemont')
+        self.assertEqual(doc.extraction_method, 'ai_failed')
+        self.assertEqual(doc.inspection_findings, [])
+
+    def test_no_key_still_uses_rules_and_is_labelled(self):
+        from document_parser import DocumentParser
+        env = {k: v for k, v in os.environ.items() if k != 'ANTHROPIC_API_KEY'}
+        with mock.patch.dict(os.environ, env, clear=True):
             doc = DocumentParser().parse_inspection_report(INSPECTION, '13180 Edgemont')
         self.assertEqual(doc.extraction_method, 'rules_fallback')
 
@@ -763,7 +774,10 @@ class TestPermitLookupActuallyRuns(unittest.TestCase):
         self.assertIn('exterior_walls_trim:minor', seen['prompt'])
         self.assertIn('Frisco, TX', seen['prompt'])
         self.assertEqual([f['permit_required'] for f in res['findings']], ['not_required', 'required'])
-        self.assertEqual((res['total_low'], res['total_high']), (75, 150))
+        # v5.89.355: uncited (model-estimated) fees stay on the line, labelled
+        # "estimated"; they are not summed into a total.
+        self.assertEqual((res['findings'][1]['permit_cost_low'], res['findings'][1]['permit_cost_high']), (75, 150))
+        self.assertEqual((res['total_low'], res['total_high']), (0, 0))
 
     def test_route_feeds_the_trade_breakdown(self):
         with open(os.path.join(HERE, 'analysis_routes.py'), encoding='utf-8') as f:

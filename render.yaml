@@ -2,7 +2,12 @@ services:
   - type: web
     name: offerwise
     runtime: docker
-    branch: main
+    # v5.89.358: Render deploys the `production` branch, which only the Release
+    # workflow moves (fast-forward, after the gate passes on a push to main).
+    # If this service was created by hand rather than from this Blueprint,
+    # set Settings -> Branch to `production` once in the dashboard.
+    branch: production
+    autoDeploy: true
     # Standard (2GB RAM, 1 CPU): needed for ML training. The sentence-transformer
     # embedder is ~250MB; two gunicorn workers each hold their own copy plus the
     # training subprocess needs its own embedder + XGBoost working memory. Starter
@@ -89,6 +94,7 @@ services:
     runtime: docker
     plan: starter
     branch: staging
+    autoDeploy: false  # v5.89.358: staging retired (service suspended in Render); kept so a Blueprint sync does not delete its disk and database
     dockerfilePath: ./Dockerfile
     disk:
       name: docrepo-staging

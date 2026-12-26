@@ -171,13 +171,15 @@ def lookup_permits(
                 enriched.append(f)
         findings = enriched
 
-    # Compute totals across required/likely findings only
-    total_low = sum(f.get('permit_cost_low', 0) or 0
-                    for f in findings
-                    if f.get('permit_required') in ('required', 'likely'))
-    total_high = sum(f.get('permit_cost_high', 0) or 0
-                     for f in findings
-                     if f.get('permit_required') in ('required', 'likely'))
+    # Compute totals across required/likely findings that carry a CITED fee
+    # (v5.89.355). Uncited per-line figures are model estimates, labelled
+    # "estimated" on each line; summing them into a dollar total presented
+    # them as a fact. With no cited fees the total is 0 and the report hides
+    # the total row.
+    def _cited(f):
+        return f.get('permit_required') in ('required', 'likely') and f.get('fee_source_url')
+    total_low = sum(f.get('permit_cost_low', 0) or 0 for f in findings if _cited(f))
+    total_high = sum(f.get('permit_cost_high', 0) or 0 for f in findings if _cited(f))
 
     return {
         'findings': findings,
@@ -398,7 +400,17 @@ def _system_key(item: dict) -> str:
     trade = item.get('trade')
     if trade:
         sev = str(item.get('severity') or '').lower()
-        return f"{trade}:{sev}" if sev else str(trade)
+        key = f"{trade}:{sev}" if sev else str(trade)
+        # v5.89.355: the prompt judges the SCOPE from the work lines, so the
+        # cache key must carry them too. Keyed by trade:severity alone, the
+        # first house's answer in a jurisdiction was reused for every later
+        # house with the same trade and severity, whatever the work was.
+        work = [str(x).strip().lower() for x in (item.get('findings') or []) if str(x).strip()]
+        if work:
+            import hashlib
+            digest = hashlib.sha1('|'.join(sorted(work)).encode('utf-8')).hexdigest()[:10]
+            key = f"{key}:{digest}"
+        return key
     cat = item.get('category') or item.get('system') or ''
     if isinstance(cat, dict):
         cat = cat.get('value') or cat.get('label') or ''

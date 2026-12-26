@@ -12,6 +12,26 @@ import secrets
 
 db = SQLAlchemy()
 
+
+# v5.89.356: SQLite ignores ON DELETE rules unless foreign_keys is on for the
+# connection. Production is PostgreSQL; this makes the dev and test databases
+# behave the same way, so a deletion that would fail or orphan rows in
+# production fails or cascades in the test suite too.
+from sqlalchemy import event as _sa_event
+from sqlalchemy.engine import Engine as _SAEngine
+
+
+@_sa_event.listens_for(_SAEngine, "connect")
+def _sqlite_enable_foreign_keys(dbapi_connection, connection_record):
+    try:
+        import sqlite3
+        if isinstance(dbapi_connection, sqlite3.Connection):
+            cur = dbapi_connection.cursor()
+            cur.execute("PRAGMA foreign_keys=ON")
+            cur.close()
+    except Exception:
+        pass
+
 class User(UserMixin, db.Model):
     """User accounts with authentication"""
     __tablename__ = 'users'
@@ -27,6 +47,10 @@ class User(UserMixin, db.Model):
     facebook_id = db.Column(db.String(255), unique=True, index=True)
     github_id = db.Column(db.String(255), unique=True, index=True)
     auth_provider = db.Column(db.String(50))  # 'google', 'apple', 'facebook', 'github'
+    # v5.89.354: set the first time this user proves control of the mailbox
+    # (OAuth callback, magic link, completed password reset). Admin rights
+    # require it; a password-only signup never gets it on its own.
+    email_verified_at = db.Column(db.DateTime)
     
     # Subscription
     tier = db.Column(db.String(50), default='free')  # 'free', 'starter', 'professional', 'enterprise'
@@ -55,7 +79,7 @@ class User(UserMixin, db.Model):
     # Referral System
     referral_code = db.Column(db.String(50), unique=True, index=True)  # User's unique referral code
     referred_by_code = db.Column(db.String(50), index=True)  # Code used when they signed up
-    referred_by_user_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # Who referred them
+    referred_by_user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'))  # Who referred them
     total_referrals = db.Column(db.Integer, default=0)  # Count of successful referrals
     referral_tier = db.Column(db.Integer, default=0)  # Current tier level (0-4)
     referral_credits_earned = db.Column(db.Integer, default=0)  # Total credits from referrals
@@ -108,11 +132,11 @@ class User(UserMixin, db.Model):
     signup_pixel_fired = db.Column(db.Boolean, nullable=False, default=False, index=True)
 
     # Relationships
-    properties = db.relationship('Property', backref='user', lazy='dynamic', cascade='all, delete-orphan')
-    usage_records = db.relationship('UsageRecord', backref='user', lazy='dynamic', cascade='all, delete-orphan')
-    consent_records = db.relationship('ConsentRecord', backref='user', lazy='dynamic', cascade='all, delete-orphan')
-    referrals_made = db.relationship('Referral', foreign_keys='Referral.referrer_id', backref='referrer', lazy='dynamic', cascade='all, delete-orphan')
-    referred_by_relation = db.relationship('User', remote_side=[id], backref='referees')
+    properties = db.relationship('Property', backref='user', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
+    usage_records = db.relationship('UsageRecord', backref='user', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
+    consent_records = db.relationship('ConsentRecord', backref='user', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
+    referrals_made = db.relationship('Referral', foreign_keys='Referral.referrer_id', backref='referrer', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
+    referred_by_relation = db.relationship('User', remote_side=[id], backref=db.backref('referees', passive_deletes=True))
     
     def set_password(self, password):
         """Hash and set password"""
@@ -256,7 +280,7 @@ class Property(db.Model):
     __tablename__ = 'properties'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Property details
     address = db.Column(db.String(500), nullable=False)
@@ -271,8 +295,8 @@ class Property(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relationships
-    documents = db.relationship('Document', backref='property', lazy='dynamic', cascade='all, delete-orphan')
-    analyses = db.relationship('Analysis', backref='property', lazy='dynamic', cascade='all, delete-orphan')
+    documents = db.relationship('Document', backref='property', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
+    analyses = db.relationship('Analysis', backref='property', lazy='dynamic', cascade='all, delete-orphan', passive_deletes=True)
 
 
 class Document(db.Model):
@@ -280,7 +304,7 @@ class Document(db.Model):
     __tablename__ = 'documents'
     
     id = db.Column(db.Integer, primary_key=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=False, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Document details
     document_type = db.Column(db.String(50), nullable=False)  # 'seller_disclosure', 'inspection_report'
@@ -300,8 +324,8 @@ class Analysis(db.Model):
     __tablename__ = 'analyses'
     
     id = db.Column(db.Integer, primary_key=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     status = db.Column(db.String(50), default='completed')
     offer_score = db.Column(db.Float, nullable=True)
     risk_tier = db.Column(db.String(50), nullable=True)
@@ -348,9 +372,9 @@ class Finding(db.Model):
     __tablename__ = 'reasoning_findings'
 
     id = db.Column(db.Integer, primary_key=True)
-    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True, index=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=True, index=True)
-    document_id = db.Column(db.Integer, db.ForeignKey('documents.id'), nullable=True, index=True)
+    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'), nullable=True, index=True)
+    document_id = db.Column(db.Integer, db.ForeignKey('documents.id', ondelete='SET NULL'), nullable=True, index=True)
 
     source_document = db.Column(db.String(50))   # 'inspection' | 'disclosure' | 'nhd' | 'title' | ...
     source_page = db.Column(db.Integer, nullable=True)
@@ -371,8 +395,8 @@ class Claim(db.Model):
     __tablename__ = 'reasoning_claims'
 
     id = db.Column(db.Integer, primary_key=True)
-    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True, index=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=True, index=True)
+    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'), nullable=True, index=True)
 
     checklist_item_id = db.Column(db.String(120), nullable=False, index=True)  # e.g. 'plumbing.active_leaks'
     checklist_version = db.Column(db.String(20))                               # e.g. 'v0.5'
@@ -395,8 +419,8 @@ class Issue(db.Model):
     __tablename__ = 'reasoning_issues'
 
     id = db.Column(db.Integer, primary_key=True)
-    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True, index=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=True, index=True)
+    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'), nullable=True, index=True)
 
     # 'pre_close_required_action' | 'negotiation_lever' | 'due_diligence_and_reserve' | 'silent_hazard'
     decision_class = db.Column(db.String(40), nullable=False, index=True)
@@ -420,7 +444,7 @@ class UsageRecord(db.Model):
     __tablename__ = 'usage_records'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Usage tracking
     month_start = db.Column(db.DateTime, nullable=False, index=True)
@@ -447,7 +471,7 @@ class CreditAdjustment(db.Model):
 
     id             = db.Column(db.Integer, primary_key=True)
     created_at     = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    user_id        = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id        = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     email          = db.Column(db.String(255), nullable=True, index=True)  # denormalised for audit readability
 
     delta          = db.Column(db.Integer, nullable=False)   # signed: +1 grant, -1 deduction
@@ -482,7 +506,7 @@ class FeatureEvent(db.Model):
 
     id         = db.Column(db.Integer, primary_key=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    user_id    = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id    = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     session_id = db.Column(db.String(64), nullable=True, index=True)  # anonymous pre-login
 
     # What feature was used
@@ -698,7 +722,7 @@ class ConsentRecord(db.Model):
     __tablename__ = 'consent_records'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Consent details
     consent_type = db.Column(db.String(50), nullable=False)  # 'terms', 'privacy', 'disclaimer', 'analysis_disclaimer'
@@ -711,7 +735,7 @@ class ConsentRecord(db.Model):
     user_agent = db.Column(db.String(500))  # Browser/device info
     
     # Context
-    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'))  # If consent was for specific analysis
+    analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'))  # If consent was for specific analysis
     
     # Status
     revoked = db.Column(db.Boolean, default=False)
@@ -925,8 +949,8 @@ class Referral(db.Model):
     __tablename__ = 'referrals'
     
     id = db.Column(db.Integer, primary_key=True)
-    referrer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)  # Who referred
-    referee_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)   # Who was referred
+    referrer_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)  # Who referred
+    referee_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)   # Who was referred
     referral_code = db.Column(db.String(50), nullable=False, index=True)
     
     # Tracking
@@ -935,7 +959,7 @@ class Referral(db.Model):
     first_analysis_date = db.Column(db.DateTime, nullable=True)  # When referee did first analysis
     
     # Relationships
-    referee = db.relationship('User', foreign_keys=[referee_id], backref='referral_source')
+    referee = db.relationship('User', foreign_keys=[referee_id], backref=db.backref('referral_source', passive_deletes=True))
     
     def __repr__(self):
         return f'<Referral {self.referrer_id} → {self.referee_id}>'
@@ -946,8 +970,8 @@ class ReferralReward(db.Model):
     __tablename__ = 'referral_rewards'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
-    referral_id = db.Column(db.Integer, db.ForeignKey('referrals.id'), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    referral_id = db.Column(db.Integer, db.ForeignKey('referrals.id', ondelete='SET NULL'), nullable=True)
     
     # Reward details
     reward_type = db.Column(db.String(50), nullable=False)  # 'signup', 'tier_bonus', 'milestone'
@@ -959,7 +983,7 @@ class ReferralReward(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
-    user = db.relationship('User', backref='referral_rewards')
+    user = db.relationship('User', backref=db.backref('referral_rewards', passive_deletes=True))
     referral = db.relationship('Referral', backref='rewards')
     
     def __repr__(self):
@@ -1011,23 +1035,23 @@ class Comparison(db.Model):
     __tablename__ = 'comparisons'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Properties being compared (up to 3)
     property1_address = db.Column(db.String(500))
     property1_listing_url = db.Column(db.String(1000))
     property1_price = db.Column(db.Integer)
-    property1_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True)
+    property1_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True)
     
     property2_address = db.Column(db.String(500))
     property2_listing_url = db.Column(db.String(1000))
     property2_price = db.Column(db.Integer)
-    property2_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True)
+    property2_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True)
     
     property3_address = db.Column(db.String(500), nullable=True)
     property3_listing_url = db.Column(db.String(1000), nullable=True)
     property3_price = db.Column(db.Integer, nullable=True)
-    property3_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True)
+    property3_analysis_id = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True)
     
     # Comparison results
     comparison_data = db.Column(db.JSON)  # Stores quick scan results for all 3
@@ -1046,7 +1070,7 @@ class Comparison(db.Model):
     completed_at = db.Column(db.DateTime)
     
     # Relationships
-    user = db.relationship('User', backref='comparisons')
+    user = db.relationship('User', backref=db.backref('comparisons', passive_deletes=True))
     
     def __repr__(self):
         return f'<Comparison {self.id} by user {self.user_id}>'
@@ -1188,7 +1212,7 @@ class PMFSurvey(db.Model):
     __tablename__ = 'pmf_surveys'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     email = db.Column(db.String(255), index=True)  # Backup if no user_id
     
     # Sean Ellis question: "How would you feel if you could no longer use OfferWise?"
@@ -1230,7 +1254,7 @@ class QuickFeedback(db.Model):
     __tablename__ = 'quick_feedback'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     email = db.Column(db.String(255))
     
     reaction = db.Column(db.String(20))  # 'love', 'like', 'meh', 'dislike'
@@ -1263,8 +1287,8 @@ class IssueConfirmation(db.Model):
 
     id           = db.Column(db.Integer, primary_key=True)
     created_at   = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    user_id      = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
-    analysis_id  = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True, index=True)
+    user_id      = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    analysis_id  = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True, index=True)
     property_id  = db.Column(db.Integer, nullable=True)
 
     # The flagged issue
@@ -1285,7 +1309,7 @@ class ExitSurvey(db.Model):
     __tablename__ = 'exit_surveys'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     session_id = db.Column(db.String(255), index=True)  # For anonymous users
     
     # Exit reason (multiple choice)
@@ -1346,8 +1370,8 @@ class ShareLink(db.Model):
     token = db.Column(db.String(32), unique=True, nullable=False, index=True)
     
     # Who shared it
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='CASCADE'), nullable=False)
     
     # Personalization
     sharer_name = db.Column(db.String(100))
@@ -1372,7 +1396,7 @@ class ShareLink(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
-    user = db.relationship('User', backref=db.backref('share_links', lazy='dynamic'))
+    user = db.relationship('User', backref=db.backref('share_links', lazy='dynamic', passive_deletes=True))
     property = db.relationship('Property')
     
     @staticmethod
@@ -1459,7 +1483,7 @@ class Ticket(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     # Who opened it
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     # email_for_anonymous is for inbound emails from people who don't have
     # an account yet — we still need to be able to reply. Set when user_id
     # is null. Either user_id OR email_for_anonymous must be present.
@@ -1468,7 +1492,7 @@ class Ticket(db.Model):
     # What it's about
     subject = db.Column(db.String(255), nullable=False)
     # Optional property context — only present for in-product shares.
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'), nullable=True)
 
     # Source of the original contact
     source = db.Column(db.String(50), nullable=False, index=True)
@@ -1482,7 +1506,7 @@ class Ticket(db.Model):
     #   resolved -> reopened (user re-engaged after we closed it)
     status = db.Column(db.String(30), nullable=False, default='open', index=True)
     # admin user who currently owns this ticket. NULL = unassigned.
-    assigned_admin_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    assigned_admin_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
 
     # Status timestamps (filled when status enters that state)
     first_admin_reply_at = db.Column(db.DateTime, nullable=True)  # for SLA aging
@@ -1496,7 +1520,7 @@ class Ticket(db.Model):
 
     # Relationships
     user = db.relationship('User', foreign_keys=[user_id],
-                           backref=db.backref('tickets', lazy='dynamic'))
+                           backref=db.backref('tickets', lazy='dynamic', passive_deletes=True))
     assigned_admin = db.relationship('User', foreign_keys=[assigned_admin_id])
     # v5.88.34: named 'linked_property' (not 'property') to avoid shadowing
     # Python's @property decorator on this class.
@@ -1576,7 +1600,7 @@ class TicketMessage(db.Model):
     # 'system'    = automatic message (e.g. "Ticket resolved", status changes)
     # 'note'      = internal admin note, NOT sent to user, only visible in admin UI
     author_kind = db.Column(db.String(20), nullable=False, default='user')
-    author_user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    author_user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     # For inbound emails from non-account holders
     author_email = db.Column(db.String(255), nullable=True)
 
@@ -1679,7 +1703,7 @@ class AICallLog(db.Model):
     output_tokens = db.Column(db.Integer, default=0)
     latency_ms    = db.Column(db.Float, default=0)
     cost_usd      = db.Column(db.Float, default=0.0)
-    user_id       = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id       = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     context_note  = db.Column(db.String(200))
 
 
@@ -1696,7 +1720,33 @@ class EmailSendLog(db.Model):
     subject    = db.Column(db.String(255))
     resend_id  = db.Column(db.String(100))   # ID returned by Resend API
     success    = db.Column(db.Boolean, default=True, nullable=False)
-    user_id    = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id    = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+
+
+class ExternalApiCache(db.Model):
+    """v5.89.356: shared, durable cache for paid external APIs (RentCast first).
+    One row per fetch; the newest row within the TTL is the answer. live_call
+    rows are counted for the monthly budget."""
+    __tablename__ = 'external_api_cache'
+    __table_args__ = (db.Index('ix_external_api_cache_lookup', 'provider', 'endpoint', 'cache_key', 'fetched_at'),)
+    id = db.Column(db.Integer, primary_key=True)
+    provider = db.Column(db.String(32), nullable=False)
+    endpoint = db.Column(db.String(80), nullable=False)
+    cache_key = db.Column(db.String(80), nullable=False)
+    status_code = db.Column(db.Integer)
+    payload_json = db.Column(db.Text)
+    live_call = db.Column(db.Boolean, default=True)
+    fetched_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+
+class StripeEvent(db.Model):
+    """v5.89.354: every Stripe webhook event id we have acted on. Stripe retries
+    deliveries (timeouts, 5xx, manual resend); before this table a retried
+    checkout.session.completed re-added credits and minted a second API key."""
+    __tablename__ = 'stripe_events'
+    event_id = db.Column(db.String(64), primary_key=True)
+    event_type = db.Column(db.String(80))
+    received_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 class CreditTransaction(db.Model):
@@ -1704,7 +1754,7 @@ class CreditTransaction(db.Model):
     __tablename__ = 'credit_transactions'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Stripe fields
     payment_intent_id = db.Column(db.String(255), unique=True, index=True)
@@ -1970,12 +2020,13 @@ class GTMSubredditPost(db.Model):
 class GTMFunnelEvent(db.Model):
     """Local funnel event tracking (always-on, independent of GA4)."""
     __tablename__ = 'gtm_funnel_events'
+    __table_args__ = (db.Index('ix_gtm_funnel_session_stage_created', 'session_id', 'stage', 'created_at'),)
 
     id = db.Column(db.Integer, primary_key=True)
     stage = db.Column(db.String(30), nullable=False, index=True)
     source = db.Column(db.String(100), default='direct', index=True)
     medium = db.Column(db.String(100), default='none')
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     session_id = db.Column(db.String(100))
     metadata_json = db.Column(db.Text)
     amount_usd = db.Column(db.Float, nullable=True)  # Revenue for purchase events — enables CAC:LTV by channel
@@ -2079,7 +2130,7 @@ class ListingPreference(db.Model):
     __tablename__ = 'listing_preferences'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     listing_hash = db.Column(db.String(64), nullable=False)
     action = db.Column(db.String(10), nullable=False)  # 'save' or 'dismiss'
     
@@ -2116,7 +2167,7 @@ class MarketSnapshot(db.Model):
     __tablename__ = 'market_snapshots'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     zip_code = db.Column(db.String(10), nullable=False, index=True)
     snapshot_date = db.Column(db.Date, nullable=False, index=True)
     
@@ -2164,7 +2215,7 @@ class ScoutProfile(db.Model):
     __tablename__ = 'scout_profiles'
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Search criteria
     name = db.Column(db.String(100), default='My Search')
@@ -2218,8 +2269,8 @@ class ScoutMatch(db.Model):
     __tablename__ = 'scout_matches'
     
     id = db.Column(db.Integer, primary_key=True)
-    profile_id = db.Column(db.Integer, db.ForeignKey('scout_profiles.id'), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    profile_id = db.Column(db.Integer, db.ForeignKey('scout_profiles.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     
     # Listing data (from RentCast or other sources)
     address = db.Column(db.String(500), nullable=False)
@@ -2260,7 +2311,7 @@ class ScoutMatch(db.Model):
     status = db.Column(db.String(20), default='new')  # 'new', 'viewed', 'saved', 'dismissed', 'analyzed'
     viewed_at = db.Column(db.DateTime)
     saved_at = db.Column(db.DateTime)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'))  # Link if user runs full analysis
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'))  # Link if user runs full analysis
     
     # Timestamps
     found_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -2364,7 +2415,7 @@ class RepairCostLog(db.Model):
     __tablename__ = 'repair_cost_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    property_id = db.Column(db.Integer, db.ForeignKey('properties.id'), nullable=True)
+    property_id = db.Column(db.Integer, db.ForeignKey('properties.id', ondelete='SET NULL'), nullable=True)
     zip_code = db.Column(db.String(5))
     metro_name = db.Column(db.String(100))
     cost_multiplier = db.Column(db.Float)
@@ -2488,7 +2539,7 @@ class ContractorLead(db.Model):
     created_at      = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
     # Who
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     user_email      = db.Column(db.String(255), index=True)
     user_name       = db.Column(db.String(255))
     user_phone      = db.Column(db.String(50))
@@ -2546,7 +2597,7 @@ class Inspector(db.Model):
     __tablename__ = 'inspectors'
 
     id              = db.Column(db.Integer, primary_key=True)
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False, index=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), unique=True, nullable=False, index=True)
     created_at      = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Profile
@@ -2595,8 +2646,8 @@ class InspectorReport(db.Model):
     id               = db.Column(db.Integer, primary_key=True)
     created_at       = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
-    inspector_id     = db.Column(db.Integer, db.ForeignKey('inspectors.id'), nullable=False, index=True)
-    inspector_user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    inspector_id     = db.Column(db.Integer, db.ForeignKey('inspectors.id', ondelete='CASCADE'), nullable=False, index=True)
+    inspector_user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
 
     # Property
     property_address = db.Column(db.String(500))
@@ -2639,7 +2690,7 @@ class InspectorReport(db.Model):
     # guards — adding the column lets those branches actually persist.
     buyer_registered_at = db.Column(db.DateTime)
     buyer_converted_at  = db.Column(db.DateTime)
-    buyer_user_id       = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    buyer_user_id       = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
 
     def __repr__(self):
         return f'<InspectorReport {self.property_address} buyer={self.buyer_email}>'
@@ -2733,7 +2784,7 @@ class APIKey(db.Model):
     __tablename__ = 'api_keys'
     id           = db.Column(db.Integer, primary_key=True)
     created_at   = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    user_id      = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id      = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     key_hash     = db.Column(db.String(128), unique=True, index=True)  # SHA-256 of the key
     key_prefix   = db.Column(db.String(10))    # first 8 chars for display (ow_live_ab)
     label        = db.Column(db.String(100))   # human name e.g. "Spectora Integration"
@@ -2764,7 +2815,7 @@ class InspectorReferral(db.Model):
     __tablename__ = 'inspector_referrals'
     id              = db.Column(db.Integer, primary_key=True)
     created_at      = db.Column(db.DateTime, default=datetime.utcnow)
-    referrer_id     = db.Column(db.Integer, db.ForeignKey('inspectors.id'), index=True)
+    referrer_id     = db.Column(db.Integer, db.ForeignKey('inspectors.id', ondelete='SET NULL'), index=True)
     referred_email  = db.Column(db.String(255))
     referred_name   = db.Column(db.String(255))
     invite_token    = db.Column(db.String(64), unique=True, index=True)
@@ -2806,7 +2857,7 @@ class Agent(db.Model):
     __tablename__ = 'agents'
 
     id              = db.Column(db.Integer, primary_key=True)
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False, index=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), unique=True, nullable=False, index=True)
     created_at      = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Profile
@@ -2848,8 +2899,8 @@ class AgentShare(db.Model):
     id               = db.Column(db.Integer, primary_key=True)
     created_at       = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
-    agent_id         = db.Column(db.Integer, db.ForeignKey('agents.id'), nullable=False, index=True)
-    agent_user_id    = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    agent_id         = db.Column(db.Integer, db.ForeignKey('agents.id', ondelete='CASCADE'), nullable=False, index=True)
+    agent_user_id    = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
 
     # Property
     property_address = db.Column(db.String(500))
@@ -2923,8 +2974,8 @@ class AgentBriefing(db.Model):
     created_at       = db.Column(db.DateTime, default=datetime.utcnow, index=True)
     updated_at       = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    agent_id         = db.Column(db.Integer, db.ForeignKey('agents.id'), nullable=False, index=True)
-    agent_user_id    = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    agent_id         = db.Column(db.Integer, db.ForeignKey('agents.id', ondelete='CASCADE'), nullable=False, index=True)
+    agent_user_id    = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
 
     # Property
     property_address = db.Column(db.String(500), nullable=False)
@@ -3004,8 +3055,8 @@ class PropertyWatch(db.Model):
     updated_at      = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # Owner
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
-    analysis_id     = db.Column(db.Integer, db.ForeignKey('analyses.id'), nullable=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    analysis_id     = db.Column(db.Integer, db.ForeignKey('analyses.id', ondelete='SET NULL'), nullable=True)
 
     # Property
     address         = db.Column(db.String(500), nullable=False)
@@ -3024,13 +3075,13 @@ class PropertyWatch(db.Model):
     deactivated_reason = db.Column(db.String(100))  # 'expired', 'closed', 'cancelled', 'manual'
 
     # Linked professionals (who gets notified alongside buyer)
-    inspector_report_id  = db.Column(db.Integer, db.ForeignKey('inspector_reports.id'), nullable=True)
-    agent_share_id       = db.Column(db.Integer, db.ForeignKey('agent_shares.id'), nullable=True)
+    inspector_report_id  = db.Column(db.Integer, db.ForeignKey('inspector_reports.id', ondelete='SET NULL'), nullable=True)
+    agent_share_id       = db.Column(db.Integer, db.ForeignKey('agent_shares.id', ondelete='SET NULL'), nullable=True)
     # v5.88.85: briefings (the validated v0 agent product) also start watches,
     # linked here so the OfferWatch flywheel covers the briefing path the same
     # way it covers the legacy share path. Either share_id OR briefing_id will
     # be set per watch row, not both (a watch comes from one agent surface).
-    agent_briefing_id    = db.Column(db.Integer, db.ForeignKey('agent_briefings.id'), nullable=True)
+    agent_briefing_id    = db.Column(db.Integer, db.ForeignKey('agent_briefings.id', ondelete='SET NULL'), nullable=True)
     contractor_lead_id   = db.Column(db.Integer, db.ForeignKey('contractor_leads.id'), nullable=True)
 
     # Ghost watch — buyer hasn't created an account yet; watch owned by professional
@@ -3075,12 +3126,13 @@ class AgentAlert(db.Model):
     Stored for display in buyer/agent/inspector dashboards and email history.
     """
     __tablename__ = 'agent_alerts'
+    __table_args__ = (db.Index('ix_agent_alerts_watch_type_created', 'watch_id', 'alert_type', 'created_at'),)
 
     id              = db.Column(db.Integer, primary_key=True)
     created_at      = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
-    watch_id        = db.Column(db.Integer, db.ForeignKey('property_watches.id'), nullable=False, index=True)
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    watch_id        = db.Column(db.Integer, db.ForeignKey('property_watches.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
 
     # Alert content
     alert_type      = db.Column(db.String(50), nullable=False, index=True)
@@ -3392,7 +3444,7 @@ class PostCloseSurvey(db.Model):
     token           = db.Column(db.String(64), unique=True, index=True, nullable=False)
 
     # Link to analysis
-    user_id         = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    user_id         = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     analysis_id     = db.Column(db.Integer, nullable=True, index=True)
     property_address = db.Column(db.String(500))
 
@@ -3689,7 +3741,7 @@ class OutreachLog(db.Model):
 
     # Cohort + foreign key — exactly one of (user_id, contact_id) is non-null
     cohort = db.Column(db.String(20), nullable=False, index=True)  # 'buyer' or 'b2b'
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), index=True, nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), index=True, nullable=True)
     contact_id = db.Column(db.Integer, db.ForeignKey('outreach_contacts.id'), index=True, nullable=True)
 
     # Snapshot of what was sent (so the audit trail survives even if the

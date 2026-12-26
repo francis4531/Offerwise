@@ -899,7 +899,8 @@ class _UserDripEntry:
 def _persist_user_drip_state(user, step, sent_at):
     """v5.88.07: Write drip progression back to the User row after a send."""
     from models import db
-    user.drip_step = step
+    # Never move a user backwards in the sequence.
+    user.drip_step = max(int(user.drip_step or 0), int(step))
     user.drip_last_sent_at = sent_at
     if step >= MAX_DRIP_STEP:
         user.drip_completed = True
@@ -937,6 +938,22 @@ def send_user_drip_step(user, step: int) -> bool:
 
     if not EMAIL_ENABLED:
         logger.info(f"User drip step {step} skipped (email disabled): {user.email}")
+        return False
+
+    # Exclusions live HERE, not only in run_user_drip_scheduler, so the manual
+    # admin send (/api/admin/user-drip/send) honours them too. Before this,
+    # the admin path could email an unsubscribed user, and sending step 1 to
+    # a user already at step 4 persisted drip_step=1, which regressed them
+    # mid-sequence and re-sent steps 2-4 over the following weeks.
+    if getattr(user, 'email_unsubscribed', False):
+        logger.info(f"User drip step {step} skipped (unsubscribed): {user.email}")
+        return False
+    if getattr(user, 'drip_completed', False):
+        logger.info(f"User drip step {step} skipped (drip completed): {user.email}")
+        return False
+    current_step = int(getattr(user, 'drip_step', 0) or 0)
+    if step <= current_step:
+        logger.info(f"User drip step {step} skipped (already at step {current_step}): {user.email}")
         return False
 
     entry = _UserDripEntry(user)

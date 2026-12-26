@@ -1,6 +1,48 @@
 # Deploying OfferWise
 
-## One command (recommended)
+## Push to main, production follows (v5.89.358)
+
+There is no staging environment. The repo's `main` branch is the release.
+From a clone on `main`, with VERSION bumped, static/sw.js stamped and a
+CHANGELOG entry:
+
+    scripts/ow_release.sh --dry-run   # every check, no push
+    scripts/ow_release.sh             # commit + push to origin/main
+
+The push starts `.github/workflows/release.yml`:
+
+    gate        guards, integrity suite, unit tests, VERSION above what is
+                live, sw.js stamped, changelog present
+    promote     fast-forwards the `production` branch to the same commit
+                (refuses if production has commits main lacks)
+    production  waits until https://www.getofferwise.ai/api/version reports
+                the VERSION, then smoke-tests the live site (React mounts,
+                health, version, pricing, stamped shell and service worker,
+                no vendor names in the shell)
+
+Render deploys the production service from the `production` branch, so a
+red gate never reaches users: nothing moves that branch except the promote
+step. Progress: https://github.com/francis4531/Offerwise/actions
+A failed production smoke is loud (red run, GitHub email); the Render
+dashboard Rollback button works because history is linear.
+
+Emergency: push straight to `production` and Render deploys it without the
+gate. Keep that for outages, then merge the commit into main.
+
+One-time setup: GitHub Settings, Actions, General, Workflow permissions
+"Read and write" (done). Render service `offerwise`, Settings, Branch:
+`production` (render.yaml declares it; set it by hand if the service was not
+created from the Blueprint). The `production` branch is created by the first
+successful run.
+
+Claude runs `scripts/ow_release.sh` itself when the Cowork task has the repo
+attached (start the task with francis4531/Offerwise selected). Without the
+attachment, Claude delivers a tarball and `~/ow_ship.sh` pushes it to main;
+the workflow takes it from there.
+
+---
+
+## Tarball flow (still works)
 
 Save the launcher once:  it lives at `scripts/ow_ship.sh` in any build, or use the
 bootstrap Claude provides. Then every deploy is a single interactive command:

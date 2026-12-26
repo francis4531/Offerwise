@@ -327,7 +327,16 @@ def _make_call(ai_client, *, model, prompt, max_tokens, temperature, system, tra
             if system:
                 kwargs["system"] = system
             _t0 = time.time()
-            resp = ai_client.messages.create(**kwargs)
+            try:
+                resp = ai_client.messages.create(**kwargs)
+            except TypeError as _te:
+                # v5.89.356: newer SDKs dropped the temperature kwarg. Retry
+                # without it rather than failing the whole parse.
+                if 'temperature' in str(_te) and 'temperature' in kwargs:
+                    kwargs.pop('temperature', None)
+                    resp = ai_client.messages.create(**kwargs)
+                else:
+                    raise
             if track:
                 try:
                     track(resp, (time.time() - _t0) * 1000)

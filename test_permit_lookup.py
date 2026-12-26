@@ -216,8 +216,11 @@ def test_lookup_permits_happy_path(mock_get_client, mock_cache_set, mock_cache_g
 
     assert len(r['findings']) == 2
     # Total only counts required/likely findings
-    assert r['total_low'] == 320
-    assert r['total_high'] == 480
+    # v5.89.355: uncited (model-estimated) fees are shown per line as
+    # 'estimated' but are not summed into a dollar total.
+    assert r['total_low'] == 0
+    assert r['total_high'] == 0
+    assert r['findings'][0]['permit_cost_low'] == 320
     assert r['cache_misses'] == 2
     assert r['cache_hits'] == 0
     # Ordering matches input order
@@ -306,8 +309,8 @@ def test_lookup_permits_partial_cache(mock_get_client, mock_cache_set):
     assert r['cache_hits'] == 1
     assert r['cache_misses'] == 1
     assert mock_client.messages.create.call_count == 1  # one batched call for misses
-    assert r['total_low'] == 320 + 420
-    assert r['total_high'] == 480 + 650
+    assert r['total_low'] == 0  # v5.89.355: no cited fees -> no total
+    assert r['total_high'] == 0
 
 
 # ---------------------------------------------------------------------------
@@ -492,8 +495,8 @@ def test_lookup_permits_total_excludes_not_required(mock_get_client, mock_cache_
     r = lookup_permits(breakdown, SAN_JOSE)
 
     # Only 'required' (a) + 'likely' (b) count toward the total
-    assert r['total_low'] == 300 + 200
-    assert r['total_high'] == 500 + 400
+    assert r['total_low'] == 0  # v5.89.355: no cited fees -> no total
+    assert r['total_high'] == 0
 
 
 # ---------------------------------------------------------------------------
@@ -711,3 +714,38 @@ def test_lookup_permits_enriches_when_env_on(
         mock_enrich.assert_called_once()
     finally:
         permit_lookup.FEE_WEB_SEARCH_ENABLED = original
+
+
+@patch('permit_lookup._cache_set')
+@patch('permit_lookup.get_anthropic_client')
+def test_total_counts_only_cited_fees(mock_get_client, mock_cache_set):
+    """v5.89.355: a fee with an official source (cached from a prior web
+    enrichment) counts toward the total; an uncited model estimate does not."""
+    from permit_lookup import _system_key
+    items = [{'category': 'Roofing', 'trade': 'roofing', 'severity': 'major', 'findings': ['replace shingles']},
+             {'category': 'Plumbing', 'trade': 'plumbing', 'severity': 'minor', 'findings': ['drip']}]
+    roof_key = _system_key(items[0])
+    cited_roof = {'system_key': roof_key, 'system': 'Roofing', 'permit_required': 'required',
+                  'permit_cost_low': 300, 'permit_cost_high': 500, 'confidence': 'high', 'consequences': 'x',
+                  'fee_source_url': 'https://city.example.gov/fees', 'fee_source_label': 'City fee schedule'}
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = _make_claude_response([
+        {'system_key': _system_key(items[1]), 'system': 'Plumbing', 'permit_required': 'required',
+         'permit_cost_low': 200, 'permit_cost_high': 400, 'confidence': 'medium', 'consequences': 'y'},
+    ])
+    mock_get_client.return_value = mock_client
+    with patch('permit_lookup._cache_get', side_effect=lambda jk, sk: cited_roof if sk == roof_key else None):
+        r = lookup_permits(items, SAN_JOSE)
+    cited = [f for f in r['findings'] if f.get('fee_source_url')]
+    assert len(cited) == 1
+    assert (r['total_low'], r['total_high']) == (300, 500)
+
+
+def test_system_key_depends_on_work_scope():
+    """v5.89.355: two houses with the same trade and severity but different
+    work must not share a cache entry."""
+    from permit_lookup import _system_key
+    a = _system_key({'trade': 'plumbing', 'severity': 'minor', 'findings': ['dripping hose bib']})
+    b = _system_key({'trade': 'plumbing', 'severity': 'minor', 'findings': ['replace water heater']})
+    assert a != b
+    assert a.startswith('plumbing:minor:')

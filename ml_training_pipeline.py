@@ -1304,43 +1304,69 @@ def train_cost_predictor(job_id):
     _log('═══ MODEL 2: REPAIR COST PREDICTOR ═══', 'header')
     try:
         cost_rows = []
-        # Pull from analyses
-        for a in Analysis.query.filter(Analysis.status == 'completed', Analysis.result_json.isnot(None)).all():
-            try:
-                result = _json.loads(a.result_json or '{}')
-                if result.get('analysis_depth') == 'address_only':
-                    continue
-                prop = Property.query.get(a.property_id) if a.property_id else None
-                repair_est = result.get('repair_estimate', {})
-                if isinstance(repair_est, dict):
-                    for item in repair_est.get('breakdown', []):
-                        if not isinstance(item, dict):
-                            continue
-                        desc = (item.get('description') or '').strip()
-                        low = float(item.get('low', 0) or 0)
-                        high = float(item.get('high', 0) or 0)
-                        if desc and len(desc) > 5 and (low > 0 or high > 0):
-                            cost_rows.append({
-                                'text': desc, 'category': (item.get('system') or '').lower(),
-                                'severity': (item.get('severity') or '').lower(),
-                                'cost_mid': (low + high) / 2,
-                                'zip': prop.address if prop else '', 'price': prop.price if prop else 0,
-                            })
-            except Exception:
-                pass
-
-        # Baseline costs
+        # v5.89.356: the predictor used to train on (a) the repair_estimate
+        # breakdown of past analyses, which is this estimator's own output, and
+        # (b) BASELINE_COSTS, which is its own lookup table. That taught the
+        # model to reproduce the heuristic it was meant to improve. Only
+        # observed costs are used now: crawled market data (MLCostData),
+        # contractor job completions with a final price, and buyer post-close
+        # surveys. Analyses and baselines are no longer training rows.
+        _SURVEY_RANGE_MID = {
+            'under_1k': 600, '1k_5k': 3000, '5k_15k': 10000,
+            '15k_30k': 22500, '30k_plus': 40000,
+        }
         try:
-            from repair_cost_estimator import BASELINE_COSTS
-            for cat, severities in BASELINE_COSTS.items():
-                for sev, (low, high) in severities.items():
+            from models import ContractorJobCompletion
+            jobs = ContractorJobCompletion.query.filter(
+                ContractorJobCompletion.won_job.is_(True),
+                ContractorJobCompletion.final_price.isnot(None),
+                ContractorJobCompletion.final_price > 0,
+            ).all()
+            added_jobs = 0
+            for j in jobs:
+                systems = [x.strip().lower() for x in (j.work_completed or '').split(',') if x.strip()]
+                if not systems:
+                    continue
+                share = float(j.final_price) / len(systems)
+                for sysname in systems:
                     cost_rows.append({
-                        'text': f'{cat} repair - {sev} severity (national average)',
-                        'category': cat, 'severity': sev,
-                        'cost_mid': (low + high) / 2, 'zip': '', 'price': 0,
+                        'text': f'{sysname} repair completed by contractor',
+                        'category': sysname, 'severity': 'moderate',
+                        'cost_mid': share, 'zip': j.zip_code or '', 'price': 0,
                     })
-        except Exception:
-            pass
+                    added_jobs += 1
+            if jobs:
+                _log(f'Contractor completions: {added_jobs} rows from {len(jobs)} won jobs')
+        except Exception as job_err:
+            _log(f'Contractor completion data skipped: {job_err}', 'warn')
+        try:
+            from models import PostCloseSurvey
+            surveys = PostCloseSurvey.query.filter(
+                PostCloseSurvey.status == 'completed',
+                PostCloseSurvey.repair_cost_range.isnot(None),
+            ).all()
+            added_surveys = 0
+            for sv in surveys:
+                mid = _SURVEY_RANGE_MID.get(sv.repair_cost_range or '')
+                if not mid:
+                    continue
+                try:
+                    systems = _json.loads(sv.repairs_needed or '[]')
+                except Exception:
+                    systems = []
+                systems = [str(x).strip().lower() for x in systems if str(x).strip()] or ['general']
+                share = mid / len(systems)
+                for sysname in systems:
+                    cost_rows.append({
+                        'text': f'{sysname} repair reported by buyer after close',
+                        'category': sysname, 'severity': 'moderate',
+                        'cost_mid': share, 'zip': '', 'price': float(sv.final_price or 0),
+                    })
+                    added_surveys += 1
+            if surveys:
+                _log(f'Post-close surveys: {added_surveys} rows from {len(surveys)} surveys')
+        except Exception as sv_err:
+            _log(f'Post-close survey data skipped: {sv_err}', 'warn')
 
         # External crawled data
         COST_BOUNDS = {

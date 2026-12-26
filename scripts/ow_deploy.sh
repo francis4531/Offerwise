@@ -40,7 +40,7 @@ OW_GIT_USER="${OW_GIT_USER:-francis4531}"
 # v5.89.353: target branch. "staging" (default) feeds the staging service and
 # scripts/ow_promote.sh fast-forwards main afterwards. "main" deploys straight
 # to PRODUCTION; scripts/ow_ship_prod.sh is the wrapper that sets it.
-OW_BRANCH="${OW_BRANCH:-staging}"
+OW_BRANCH="${OW_BRANCH:-main}"   # v5.89.358: staging retired; main is the release branch
 case "$OW_BRANCH" in staging|main) ;; *) echo "✗ OW_BRANCH must be staging or main (got '$OW_BRANCH')"; exit 1;; esac
 # Commit author for deploy commits. Always the OfferWise identity, never the
 # machine's global git email (which is the work account on a multi-account box).

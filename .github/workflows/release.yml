@@ -1,0 +1,147 @@
+name: Release (main -> production)
+
+# One push does the whole release. No staging environment.
+#
+#   git push origin main
+#     -> gate: guards, integrity suite, unit tests, VERSION above what is live,
+#              sw.js stamped, CHANGELOG entry present
+#     -> fast-forward the `production` branch to the same commit
+#     -> Render auto-deploys the production service from `production`
+#     -> wait until www.getofferwise.ai/api/version reports the VERSION,
+#        then smoke it (React mounts, health, version, pricing, stamped shell
+#        and service worker, no vendor names in the shell)
+#
+# Why a `production` branch instead of deploying `main` directly: Render
+# deploys the moment its branch moves. If Render watched `main`, a push that
+# fails the gate would already be building. With Render on `production`, only
+# the promote step moves that branch, so a red gate never reaches users.
+# Render must be set to deploy from `production` (render.yaml says so; if the
+# service was created by hand, change Settings -> Branch once in the dashboard).
+#
+# Emergency: push straight to `production` and Render deploys it, skipping the
+# gate. Keep that for outages.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PROD_URL: https://www.getofferwise.ai
+  DISABLE_SCHEDULER: "1"
+  FLASK_ENV: testing
+  DATABASE_URL: sqlite:///test_coverage.db
+  SECRET_KEY: ci-release-secret
+
+jobs:
+  gate:
+    name: Gates (guards, integrity, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: ver
+        name: Read VERSION and refuse a regression against production
+        run: |
+          set -euo pipefail
+          VER="$(cat VERSION | tr -d '[:space:]')"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          git fetch origin production --depth=1 2>/dev/null || true
+          PROD_VER="$(git show origin/production:VERSION 2>/dev/null | tr -d '[:space:]' || echo 0.0.0)"
+          echo "pushed VERSION=$VER  production VERSION=$PROD_VER"
+          if [ "$(printf '%s\n%s\n' "$PROD_VER" "$VER" | sort -V | tail -1)" != "$VER" ]; then
+            echo "::error::VERSION $VER is lower than production's $PROD_VER. Bump VERSION before pushing."; exit 1
+          fi
+          if [ "$VER" = "$PROD_VER" ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/production 2>/dev/null || echo none)" ]; then
+            echo "::error::VERSION $VER is already live from a different commit. Bump VERSION."; exit 1
+          fi
+          grep -q "offerwise-v$VER" static/sw.js || { echo "::error::static/sw.js CACHE_NAME is not stamped $VER"; exit 1; }
+          grep -q "^## v$VER" CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for v$VER"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install pytest vcrpy
+          npm ci --silent
+
+      - name: Static guards
+        run: |
+          node scripts/check_jsx.js static/app.html
+          node scripts/check_dup_declarations.js
+          node scripts/check_frontend.js
+          python scripts/check_html_js.py
+          python scripts/prepackage_guard.py
+
+      - name: Integrity suite
+        run: python run_ci_integrity.py
+
+      - name: Unit tests
+        run: python -m pytest -q -p no:cacheprovider -m "not e2e" --maxfail=20
+
+  promote:
+    name: Fast-forward production
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move the production branch to the verified commit (fast-forward only)
+        run: |
+          set -euo pipefail
+          if git fetch origin production 2>/dev/null; then
+            if ! git merge-base --is-ancestor origin/production HEAD; then
+              echo "::error::production has commits that are not on main (an emergency push?). Merge them into main and push again."; exit 1
+            fi
+            if [ "$(git rev-parse origin/production)" = "$(git rev-parse HEAD)" ]; then
+              echo "production already at this commit"; exit 0
+            fi
+          else
+            echo "no production branch yet; creating it"
+          fi
+          git push origin HEAD:refs/heads/production
+          echo "production -> $(git rev-parse --short HEAD) (v${{ needs.gate.outputs.version }})"
+
+  production:
+    name: Wait for production and smoke it
+    needs: [gate, promote]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Wait until production serves v${{ needs.gate.outputs.version }}
+        run: bash scripts/ci/wait_for_version.sh "$PROD_URL" "${{ needs.gate.outputs.version }}" 1800
+      - name: Install Playwright
+        run: |
+          pip install playwright requests
+          python -m playwright install --with-deps chromium
+      - name: App mounts on production
+        run: python scripts/smoke_test.py --url "$PROD_URL/static/app.html" --timeout 40
+      - name: API answers on production
+        run: bash scripts/ci/http_smoke.sh "$PROD_URL"
+      - name: Summary
+        run: echo "### v${{ needs.gate.outputs.version }} is live on production" >> "$GITHUB_STEP_SUMMARY"

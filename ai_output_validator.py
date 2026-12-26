@@ -335,6 +335,28 @@ def validate_cross_reference_findings(
                                      f'findings[{i}] confidence={conf}, clamping to [0,1]'))
                 f['confidence'] = max(0.0, min(1.0, float(conf))) if isinstance(conf, (int, float)) else 0.5
 
+        # v5.89.355: grounding. A "contradiction" must quote the seller and the
+        # quote must appear in the disclosure; otherwise it is downgraded to
+        # context/info. An "omission" is never a seller fault here (forms ask
+        # fixed questions); it becomes context with severity capped at medium.
+        # Before this, combined_text was computed and never used.
+        if f.get('type') == 'contradiction':
+            quote = str(f.get('seller_quote') or '').strip()
+            grounded, pct = _check_grounding(quote, disclosure_text or '') if quote else (False, 0.0)
+            if not quote or not grounded:
+                violations.append(_v('CONTRADICTION_UNGROUNDED',
+                                     f'findings[{i}] contradiction without a seller quote found in the disclosure '
+                                     f'(match={pct:.0%}); downgraded to context/info'))
+                f['type'] = 'context'
+                f['severity'] = 'info'
+        elif f.get('type') == 'omission':
+            violations.append(_v('OMISSION_DOWNGRADED',
+                                 f'findings[{i}] omission reported; treated as context (forms ask fixed questions)',
+                                 severity='warn'))
+            f['type'] = 'context'
+            if f.get('severity') == 'high':
+                f['severity'] = 'medium'
+
         clean.append(f)
 
     # Cap at 5 findings (as the prompt requests)

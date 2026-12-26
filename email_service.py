@@ -491,6 +491,46 @@ def get_credits_reminder_email(user_name: str, credits: int, days_unused: int) -
 # EMAIL SENDING FUNCTIONS
 # =============================================================================
 
+# Email types a user must still receive after opting out of marketing mail:
+# account security and money. Everything else is treated as marketing and is
+# suppressed for opted-out users. Bounced or complained addresses are
+# suppressed for every type (the mailbox is dead or the recipient reported us).
+TRANSACTIONAL_EMAIL_TYPES = frozenset({
+    'password_reset', 'magic_link', 'receipt', 'support_reply', 'account_deletion',
+})
+_HARD_SUPPRESSION_REASONS = frozenset({'bounced', 'complained'})
+_suppression_logged = set()   # addresses already logged this process (log once)
+
+
+def is_email_suppressed(to_email: str, email_type: str = 'other'):
+    """Return a reason string if to_email must not be sent to, else None.
+
+    Checks OutreachUnsubscribe (bounces, complaints, manual opt-outs; written by
+    the unsubscribe route and the Resend webhook) and User.email_unsubscribed.
+    Transactional types bypass marketing opt-outs but never a bounce/complaint.
+    Fails open on DB errors: a broken lookup must not block password resets.
+    """
+    email = (to_email or '').strip().lower()
+    if not email:
+        return 'empty address'
+    try:
+        from models import OutreachUnsubscribe, User
+        row = OutreachUnsubscribe.query.filter(OutreachUnsubscribe.email == email).first()
+        if row is not None:
+            reason = (row.reason or 'manual').lower()
+            if reason in _HARD_SUPPRESSION_REASONS:
+                return f'outreach_unsubscribes:{reason}'
+            if email_type not in TRANSACTIONAL_EMAIL_TYPES:
+                return f'outreach_unsubscribes:{reason}'
+        if email_type not in TRANSACTIONAL_EMAIL_TYPES:
+            user = User.query.filter(User.email == email).first()
+            if user is not None and getattr(user, 'email_unsubscribed', False):
+                return 'user.email_unsubscribed'
+    except Exception as e:  # no app context, table missing, etc.
+        logger.debug(f"suppression lookup skipped for {email}: {e}")
+    return None
+
+
 def send_email(to_email: str, subject: str, html_content: str, reply_to: str = None,
                headers: dict = None, email_type: str = 'other', user_id: int = None,
                from_email: str = None) -> bool:
@@ -515,6 +555,16 @@ def send_email(to_email: str, subject: str, html_content: str, reply_to: str = N
     """
     if not EMAIL_ENABLED:
         logger.info(f"📧 Email disabled - would send '{subject}' to {to_email}")
+        return False
+
+    # Bounce / complaint / opt-out suppression. Checked here, at the single
+    # choke point every sender goes through, so no caller can forget it.
+    suppressed = is_email_suppressed(to_email, email_type)
+    if suppressed:
+        key = (to_email or '').strip().lower()
+        if key not in _suppression_logged:
+            _suppression_logged.add(key)
+            logger.warning(f"📧 Suppressed send to {to_email} ({suppressed}); type={email_type}")
         return False
 
     resend_id = None

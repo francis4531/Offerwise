@@ -2,9 +2,15 @@ name: OfferWise CI
 
 on:
   push:
-    branches: ["main", "master", "develop"]
+    branches: ["main", "master", "develop", "staging"]
   pull_request:
     branches: ["main", "master"]
+
+env:
+  # Tests must never start the APScheduler jobs (drip, forum scan, social gen)
+  # or run against production-like settings.
+  DISABLE_SCHEDULER: "1"
+  FLASK_ENV: testing
 
 jobs:
   test:
@@ -42,7 +48,9 @@ jobs:
           # Install remaining requirements, skipping heavy ML deps (torch, sentence-transformers)
           # ML inference is optional and guarded by try/except — not needed for CI
           grep -v "sentence-transformers\|xgboost" requirements.txt > requirements_ci.txt
-          pip install -r requirements_ci.txt --quiet || true
+          # A failed install must fail the job. This line used to swallow pip's exit
+          # status, which let CI go green with missing or wrong-version dependencies.
+          pip install -r requirements_ci.txt --quiet
           pip install ruff
 
       - name: Syntax check ALL Python modules

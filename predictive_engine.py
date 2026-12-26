@@ -164,7 +164,10 @@ class PredictiveIssueEngine:
             
             for correlation in correlations:
                 # Only predict if correlation is strong enough
-                if correlation.correlation_coefficient > 0.5 and correlation.co_occurrence_count >= 3:
+                # Expert priors carry sample_size=0 (v5.89.355); learned ones need
+                # at least three observed co-occurrences before they count.
+                _is_prior = correlation.sample_size == 0
+                if correlation.correlation_coefficient > 0.5 and (_is_prior or correlation.co_occurrence_count >= 3):
                     
                     # Calculate prediction probability
                     probability = self._calculate_prediction_probability(
@@ -209,8 +212,8 @@ class PredictiveIssueEngine:
                 primary_issue='water_stain',
                 secondary_issue='hidden_mold',
                 correlation_coefficient=0.78,
-                co_occurrence_count=127,
-                sample_size=163,
+                co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                sample_size=0,
                 confidence_level=0.85
             )
         ]
@@ -221,8 +224,8 @@ class PredictiveIssueEngine:
                 primary_issue='poor_grading',
                 secondary_issue='foundation_water_damage',
                 correlation_coefficient=0.72,
-                co_occurrence_count=89,
-                sample_size=124,
+                co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                sample_size=0,
                 confidence_level=0.80
             )
         ]
@@ -233,8 +236,8 @@ class PredictiveIssueEngine:
                 primary_issue='roof_wear',
                 secondary_issue='attic_mold',
                 correlation_coefficient=0.65,
-                co_occurrence_count=45,
-                sample_size=73,
+                co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                sample_size=0,
                 confidence_level=0.75
             )
         ]
@@ -245,8 +248,8 @@ class PredictiveIssueEngine:
                 primary_issue='old_hvac',
                 secondary_issue='hvac_failure_imminent',
                 correlation_coefficient=0.85,
-                co_occurrence_count=156,
-                sample_size=183,
+                co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                sample_size=0,
                 confidence_level=0.90
             )
         ]
@@ -257,8 +260,8 @@ class PredictiveIssueEngine:
                 primary_issue='electrical_panel',
                 secondary_issue='hidden_wiring_issues',
                 correlation_coefficient=0.68,
-                co_occurrence_count=67,
-                sample_size=98,
+                co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                sample_size=0,
                 confidence_level=0.78
             )
         ]
@@ -345,11 +348,16 @@ class PredictiveIssueEngine:
         # Start with correlation coefficient
         base_probability = correlation.correlation_coefficient
         
-        # Adjust based on sample size (more data = more confidence)
-        if correlation.sample_size < 10:
-            base_probability *= 0.8  # Reduce if few samples
-        elif correlation.sample_size > 100:
-            base_probability *= 1.1  # Increase if many samples
+        # v5.89.355: the seeded correlations carry sample_size=0 (expert priors,
+        # no measured corpus). Only a REAL sample set (>= 30 observed cases from
+        # train_on_analysis) may move the prior; it used to be boosted 1.1x by
+        # invented counts like sample_size=163, which is how "86%" appeared on
+        # reports.
+        if correlation.sample_size >= 30:
+            if correlation.sample_size > 100:
+                base_probability *= 1.05
+        elif 0 < correlation.sample_size < 10:
+            base_probability *= 0.8
         
         # Adjust based on severity
         severity = str(getattr(finding, 'severity', 'minor')).lower()
@@ -366,8 +374,9 @@ class PredictiveIssueEngine:
             elif age > 30:
                 base_probability *= 1.05
         
-        # Cap at 0.95 (never 100% certain)
-        return min(base_probability, 0.95)
+        # v5.89.355: cap at 0.85 while the correlations are priors. A number
+        # above that reads as near-certainty, which nothing here can support.
+        return min(base_probability, 0.85)
     
     def _create_prediction(
         self,
@@ -735,10 +744,29 @@ class PredictiveIssueEngine:
     # HVAC description containing "age" (damAGE, garAGE, leakAGE) into an OLD HVAC
     # (-> "Imminent HVAC failure, 94%"). Both fired on 13180 Edgemont, whose
     # inspection has no stains and says the HVAC was performing adequately.
+    # v5.89.355: a stain is a trigger only when the inspector ties it to water
+    # or moisture, or places it on a ceiling, wall or subfloor. The bare
+    # `stain(ed|ing)` alternative matched "stained grout" and "stained
+    # countertop" and produced "Hidden mold growth" with a $5.5k reserve.
     _WATER_STAIN_RE = re.compile(
-        r'\b(water\s+stain\w*|stain(s|ed|ing)?\b|moisture\s+(intrusion|damage|stain\w*|reading)|'
-        r'water\s+(damage|intrusion|penetration\s+(was|is)\s+(observed|noted|found))|'
-        r'evidence\s+of\s+(moisture|water)|damp(ness)?\b|efflorescence|active\s+leak)', re.I)
+        r'\b((water|moisture|leak|roof|plumbing)[\s-]+stain\w*|'
+        r'stain\w*\s+(on|at|below|under|around|near)\s+(the\s+)?(ceiling|wall|drywall|subfloor|attic|sheathing|joist)|'
+        r'moisture\s+(intrusion|damage|stain\w*|reading|meter|content)|elevated\s+moisture|'
+        r'water\s+(damage|intrusion|penetration|infiltration)\s+(was|is|were|noted|observed|found|present|visible)|'
+        r'(observed|noted|found|visible|evidence\s+of)\s+(\w+\s+){0,2}water\s+(damage|intrusion|penetration|infiltration)|'
+        r'evidence\s+of\s+(moisture|water|leak)|damp(ness)?\b|efflorescence|active\s+leak)', re.I)
+    # Roof wear counts when it is more than the inspector's "normal wear".
+    _NORMAL_WEAR_RE = re.compile(r'\b(normal|typical|minor|cosmetic|expected)\s+(wear|weathering|deterioration)', re.I)
+    # An electrical panel is a trigger for hidden wiring problems only when the
+    # inspector names a panel DEFECT, not merely the panel ("panel cover screw
+    # missing" is a screw).
+    _PANEL_DEFECT_RE = re.compile(
+        r'\b(double[\s-]tap\w*|federal\s+pacific|zinsco|stab[\s-]lok|challenger|pushmatic|'
+        r'scorch\w*|burn\w*|melt\w*|overheat\w*|arc\w*|corro\w*|rust\w*|'
+        r'aluminum\s+(branch\s+)?wiring|ungrounded|open\s+(ground|neutral)|'
+        r'improper\w*\s+(wiring|splice|connection|bonding|grounding)|'
+        r'oversized\s+breaker|undersized\s+(wire|conductor)|missing\s+(knockout|bushing|clamp|breaker)|'
+        r'exposed\s+(wire|conductor|bus)|no\s+(main\s+)?disconnect)', re.I)
     _POOR_GRADING_RE = re.compile(r'\b(negative|poor|improper|inadequate)\s+(grading|grade|drainage)\b|'
                                   r'\bgrad(e|ing)\s+(slopes?|directs?)\s+toward', re.I)
     _OLD_RE = re.compile(r'\b(\d{2,}\s*(\+\s*)?years?\s+old|aged|aging|old(er)?\b|original\s+(unit|system|equipment)|'
@@ -754,16 +782,21 @@ class PredictiveIssueEngine:
 
         # A negated observation ("no stains", "no evidence of moisture") is never a stain
         negated = re.search(r'\b(no|without|not)\s+(\w+\s+){0,3}(stain|moisture|water|leak|damp)', description)
+        # v5.89.355: a preventive recommendation ("to prevent water penetration,
+        # caulk is needed") describes a risk the inspector is heading off, not
+        # an observed stain.
+        preventive = re.search(r'\b(prevent|avoid|reduce|protect\s+against|minimi[sz]e)\s+(\w+\s+){0,3}(water|moisture|leak)', description)
+        negated = negated or preventive
 
         if self._WATER_STAIN_RE.search(description) and not negated:
             return 'water_stain'
         elif self._POOR_GRADING_RE.search(description):
             return 'poor_grading'
-        elif 'roof' in category and self._WEAR_RE.search(description):
+        elif 'roof' in category and self._WEAR_RE.search(description) and not self._NORMAL_WEAR_RE.search(description):
             return 'roof_wear'
         elif 'hvac' in category and self._OLD_RE.search(description):
             return 'old_hvac'
-        elif 'electrical' in category and re.search(r'\bpanel\b', description):
+        elif 'electrical' in category and re.search(r'\bpanel\b', description) and self._PANEL_DEFECT_RE.search(description):
             return 'electrical_panel'
         else:
             # Generic categorization
@@ -789,8 +822,8 @@ class PredictiveIssueEngine:
                     primary_issue=type_a,
                     secondary_issue=type_b,
                     correlation_coefficient=1.0,
-                    co_occurrence_count=1,
-                    sample_size=1,
+                    co_occurrence_count=0,   # v5.89.355: no measured corpus yet; was an invented figure
+                    sample_size=0,
                     confidence_level=0.5
                 )
             )

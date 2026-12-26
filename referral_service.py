@@ -57,20 +57,13 @@ class ReferralService:
             new_user.referred_by_code = referral_code
             new_user.referred_by_user_id = referrer.id
             
-            # Award credits to BOTH users immediately
-            referee_credits = 2  # New user gets 2 credits instead of 1
-            referrer_credits = 3  # Referrer gets 3 credits
-            
-            # Give new user bonus credit (2 total, they already have 1 from signup)
-            new_user.analysis_credits += 1  # Add 1 more to make it 2 total
-            
-            # Give referrer 3 credits
-            referrer.analysis_credits += referrer_credits
-            referrer.total_referrals += 1
-            referrer.referral_credits_earned += referrer_credits
-            
-            # Create reward records
-            # Reward for referee (new user)
+            # v5.89.356: the referee's +1 is granted at signup; the referrer's
+            # credits are granted when the referee completes a first analysis
+            # (award_on_first_analysis). Paying the referrer at signup let one
+            # user mint credits by signing up throwaway addresses with their
+            # own code.
+            new_user.analysis_credits += 1  # 2 total with the signup credit
+            db.session.flush()
             referee_reward = ReferralReward(
                 user_id=new_user.id,
                 referral_id=referral.id,
@@ -79,22 +72,9 @@ class ReferralService:
                 description=f"Signup bonus from {referrer.name or referrer.email}'s referral"
             )
             db.session.add(referee_reward)
-            
-            # Reward for referrer
-            referrer_reward = ReferralReward(
-                user_id=referrer.id,
-                referral_id=referral.id,
-                reward_type='signup',
-                credits_awarded=referrer_credits,
-                description=f"Referred {new_user.name or new_user.email}"
-            )
-            db.session.add(referrer_reward)
-            
-            # Mark referral as credited
-            referral.credits_awarded = True
-            
-            # Check for tier progression
-            tier_result = ReferralService.check_tier_progression(referrer)
+            referral.credits_awarded = False
+            tier_result = None
+            referrer_credits = 0
             
             db.session.commit()
             
@@ -105,8 +85,9 @@ class ReferralService:
                 'referee_credits': 2,
                 'referrer_credits': referrer_credits,
                 'referrer_name': referrer.name or referrer.email.split('@')[0],
-                'tier_unlocked': tier_result.get('tier_unlocked'),
-                'bonus_credits': tier_result.get('bonus_credits', 0)
+                'referrer_credits_pending': ReferralService.REFERRER_CREDITS_ON_FIRST_ANALYSIS,
+                'tier_unlocked': None,
+                'bonus_credits': 0
             }
             
         except Exception as e:
@@ -114,6 +95,42 @@ class ReferralService:
             db.session.rollback()
             return {'success': False, 'error': str(e)}
     
+    REFERRER_CREDITS_ON_FIRST_ANALYSIS = 3
+
+    @staticmethod
+    def award_on_first_analysis(user):
+        """Grant the referrer's credits once the referred user completes a
+        first full analysis. Idempotent: the Referral row's credits_awarded
+        flag is the guard. Returns the credits granted (0 if nothing to do).
+        Caller commits."""
+        try:
+            referral = Referral.query.filter_by(referee_id=user.id, credits_awarded=False).first()
+            if referral is None:
+                return 0
+            referrer = User.query.get(referral.referrer_id)
+            if referrer is None or referrer.id == user.id:
+                referral.credits_awarded = True
+                return 0
+            credits = ReferralService.REFERRER_CREDITS_ON_FIRST_ANALYSIS
+            referrer.analysis_credits = (referrer.analysis_credits or 0) + credits
+            referrer.total_referrals = (referrer.total_referrals or 0) + 1
+            referrer.referral_credits_earned = (referrer.referral_credits_earned or 0) + credits
+            referral.credits_awarded = True
+            referral.first_analysis_date = datetime.utcnow()
+            db.session.add(ReferralReward(
+                user_id=referrer.id,
+                referral_id=referral.id,
+                reward_type='first_analysis',
+                credits_awarded=credits,
+                description=f"{user.name or user.email} completed a first analysis"
+            ))
+            ReferralService.check_tier_progression(referrer)
+            logger.info(f"Referral {referral.id}: {credits} credits to user {referrer.id} after first analysis by {user.id}")
+            return credits
+        except Exception as e:
+            logger.error(f"award_on_first_analysis failed for user {user.id}: {e}")
+            return 0
+
     @staticmethod
     def check_tier_progression(user):
         """

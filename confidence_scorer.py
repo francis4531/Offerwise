@@ -6,6 +6,21 @@ Tells users how much to trust each analysis
 import logging
 from typing import Dict, List, Any
 
+def _risk_block(analysis):
+    """v5.89.355: the result dict carries risk data under 'risk_score'
+    (category_scores, overall_risk_score, risk_tier). This scorer read a
+    'risk_breakdown' key that nothing writes, so extraction scored 20, cost and
+    consistency scored 100, and every long PDF was "High confidence". Accept
+    either shape."""
+    if not isinstance(analysis, dict):
+        return {}
+    rb = analysis.get('risk_breakdown')
+    if isinstance(rb, dict) and rb.get('category_scores') is not None:
+        return rb
+    rs = analysis.get('risk_score')
+    return rs if isinstance(rs, dict) else {}
+
+
 class ConfidenceScorer:
     """
     Calculate confidence score for each analysis
@@ -137,8 +152,8 @@ class ConfidenceScorer:
         
         # Check findings count
         findings_count = 0
-        if 'risk_breakdown' in analysis:
-            for category in analysis['risk_breakdown'].get('category_scores', []):
+        if _risk_block(analysis).get('category_scores'):
+            for category in _risk_block(analysis).get('category_scores', []):
                 findings_count += category.get('finding_count', 0)
         
         if findings_count == 0:
@@ -154,8 +169,8 @@ class ConfidenceScorer:
         
         # Check category coverage
         categories_with_scores = 0
-        if 'risk_breakdown' in analysis:
-            for category in analysis['risk_breakdown'].get('category_scores', []):
+        if _risk_block(analysis).get('category_scores'):
+            for category in _risk_block(analysis).get('category_scores', []):
                 if category.get('score', 0) > 0:
                     categories_with_scores += 1
         
@@ -179,8 +194,8 @@ class ConfidenceScorer:
         findings_with_costs = 0
         findings_without_costs = 0
         
-        if 'risk_breakdown' in analysis:
-            for category in analysis['risk_breakdown'].get('category_scores', []):
+        if _risk_block(analysis).get('category_scores'):
+            for category in _risk_block(analysis).get('category_scores', []):
                 cost_low = category.get('estimated_cost_low', 0)
                 cost_high = category.get('estimated_cost_high', 0)
                 
@@ -196,10 +211,10 @@ class ConfidenceScorer:
             score -= missing_percentage * 30
         
         # Check for unrealistic costs (already capped by validation, but check)
-        if 'risk_breakdown' in analysis:
+        if _risk_block(analysis).get('category_scores'):
             total_repairs = sum(
                 cat.get('estimated_cost_high', 0)
-                for cat in analysis['risk_breakdown'].get('category_scores', [])
+                for cat in _risk_block(analysis).get('category_scores', [])
             )
             asking_price = analysis.get('property_price', 0)
             
@@ -253,8 +268,8 @@ class ConfidenceScorer:
         """
         score = 100.0
         
-        risk_score = analysis.get('overall_risk_score', 50)
-        risk_tier = analysis.get('risk_tier', 'MODERATE')
+        risk_score = analysis.get('overall_risk_score', _risk_block(analysis).get('overall_risk_score', 50))
+        risk_tier = analysis.get('risk_tier', _risk_block(analysis).get('risk_tier', 'MODERATE'))
         
         # Check tier matches score
         tier_score_map = {

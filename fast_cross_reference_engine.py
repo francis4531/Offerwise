@@ -30,6 +30,23 @@ from document_parser import (
 logger = logging.getLogger(__name__)
 
 
+def _one_contradiction_per_denial(findings):
+    """v5.89.355: one seller denial is ONE contradiction, counted against the
+    most severe matching finding. Before this, a single "No" on a plumbing row
+    that keyword-matched five minor plumbing notes produced five contradictions
+    and drove the transparency score to 0 on an honest form. The other matching
+    findings still appear as findings; they are not extra lies."""
+    if not findings:
+        return []
+    order = {'critical': 0, 'major': 1, 'moderate': 2, 'minor': 3}
+    def _rank(f):
+        sev = getattr(f, 'severity', None)
+        sev = getattr(sev, 'value', sev)
+        return order.get(str(sev).lower(), 4)
+    return [sorted(findings, key=_rank)[0]]
+
+
+
 class FastCrossReferenceEngine(CrossReferenceEngine):
     """
     TRULY OPTIMIZED: 15-20x faster than base engine
@@ -65,10 +82,14 @@ class FastCrossReferenceEngine(CrossReferenceEngine):
         import time
         t0 = time.time()
         
-        # Handle missing disclosure (same as before)
-        if self._is_disclosure_missing(disclosure_doc):
-            logger.info("  📄 No disclosure provided")
-            return self._handle_missing_disclosure(inspection_doc)
+        # v5.89.354: absent disclosure is handled by the base engine's two-case
+        # logic (explicit bank-owned statement -> caution framing; simply not
+        # uploaded -> transparency not applicable). This engine used to keep its
+        # own copy that predated the v5.89.121 fix and matched 'foreclosure'
+        # anywhere in the form text, so honest sellers were scored as concealers.
+        if (not disclosure_doc or not disclosure_doc.disclosure_items):
+            logger.info("  📄 No disclosure items; delegating to base engine")
+            return CrossReferenceEngine.cross_reference(self, disclosure_doc, inspection_doc)
         
         # Pre-process documents once
         disclosure_index = self._index_disclosures(disclosure_doc.disclosure_items)
@@ -90,6 +111,8 @@ class FastCrossReferenceEngine(CrossReferenceEngine):
                 finding_index
             )
             
+            if disclosure.disclosed is None:
+                continue  # v5.89.354: unanswered row, neither yes nor no
             if disclosure.disclosed:  # Seller said YES
                 if related_findings:
                     # Confirmed
@@ -115,7 +138,7 @@ class FastCrossReferenceEngine(CrossReferenceEngine):
             else:  # Seller said NO
                 if related_findings:
                     # CONTRADICTION
-                    for finding in related_findings:
+                    for finding in _one_contradiction_per_denial(related_findings):
                         severity_multiplier = {
                             Severity.CRITICAL: 1.0,
                             Severity.MAJOR: 0.9,
@@ -345,47 +368,3 @@ class FastCrossReferenceEngine(CrossReferenceEngine):
         
         return False
     
-    def _is_disclosure_missing(self, disclosure_doc: PropertyDocument) -> bool:
-        """Check if disclosure is missing or minimal"""
-        if not disclosure_doc or not disclosure_doc.disclosure_items:
-            return True
-        
-        if len(disclosure_doc.disclosure_items) == 0:
-            return True
-        
-        if hasattr(disclosure_doc, 'content') and disclosure_doc.content:
-            content_lower = disclosure_doc.content.lower()
-            bank_keywords = [
-                'no disclosure', 'bank-owned', 'foreclosure',
-                'sold as-is', 'seller declined', 'reo property'
-            ]
-            if any(kw in content_lower for kw in bank_keywords):
-                return True
-        
-        return False
-    
-    def _handle_missing_disclosure(self, inspection_doc: PropertyDocument) -> CrossReferenceReport:
-        """Handle case where disclosure is missing"""
-        undisclosed = []
-        for finding in inspection_doc.inspection_findings:
-            undisclosed.append(CrossReferenceMatch(
-                disclosure_item=None,
-                inspection_finding=finding,
-                match_type="undisclosed",
-                confidence=1.0,
-                explanation=f"No disclosure provided. Inspector found {finding.severity.value} issue.",
-                risk_impact="increases_risk"
-            ))
-        
-        return CrossReferenceReport(
-            property_address=inspection_doc.property_address if inspection_doc else "",
-            total_disclosures=0,
-            total_findings=len(inspection_doc.inspection_findings) if inspection_doc else 0,
-            contradictions=[],
-            undisclosed_issues=undisclosed,
-            confirmed_disclosures=[],
-            disclosed_not_found=[],
-            transparency_score=25,
-            risk_score=75,
-            summary=f"No disclosure provided. All {len(undisclosed)} inspection findings are undisclosed."
-        )

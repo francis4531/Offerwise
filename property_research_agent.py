@@ -924,17 +924,10 @@ class RentCastTool(ResearchTool):
         try:
             # Phase 2: Use /avm/value instead of /properties
             # Gets property details + AVM estimate + comparable sales in ONE call
-            resp = self._make_request(
-                'https://api.rentcast.io/v1/avm/value',
-                params={
-                    'address': address,
-                    'compCount': 15,
-                    'maxRadius': 5,
-                    'daysOld': 180
-                },
-                headers={'X-Api-Key': api_key, 'Accept': 'application/json'},
-                timeout=15
-            )
+            from rentcast_cache import rentcast_get as _rc_get  # v5.89.356: cached + budgeted
+            resp = _rc_get('avm/value',
+                           params={'address': address, 'compCount': 15, 'maxRadius': 5, 'daysOld': 180},
+                           timeout=15, api_key=api_key)
             
             logger.warning(f"[MARKET] RentCast /avm/value HTTP {resp.status_code} in {int((time.time()-start)*1000)}ms for {address[:40]}")
             if resp.status_code == 404:
@@ -1112,21 +1105,9 @@ class MarketStatsTool(ResearchTool):
             zip_code = match.group(1)
         
         try:
-            import requests as _req
-            resp = _req.get(
-                'https://api.rentcast.io/v1/markets',
-                params={
-                    'zipCode': zip_code,
-                    'dataType': 'Sale',
-                    'historyRange': 6
-                },
-                headers={
-                    'X-Api-Key': api_key,
-                    'Accept': 'application/json',
-                    'User-Agent': 'OfferWise/1.0 (property-research)'
-                },
-                timeout=10
-            )
+            from rentcast_cache import rentcast_get as _rc_get  # v5.89.356: cached + budgeted
+            resp = _rc_get('markets', params={'zipCode': zip_code, 'dataType': 'Sale', 'historyRange': 6},
+                           timeout=10, api_key=api_key)
             
             level = 'info' if resp.status_code == 200 else 'warning'
             getattr(logger, level)(f"[MARKET] MarketStats /markets HTTP {resp.status_code} in {int((time.time()-start)*1000)}ms for ZIP {zip_code}")

@@ -156,11 +156,12 @@ class TestRegistration(unittest.TestCase):
                 self.assertFalse(user.check_password('SecondPass123!'),
                     'Imposter password MUST NOT have been set')
 
-    def test_register_existing_oauth_user_adds_password(self):
-        """An existing OAuth user (no password_hash) attempting to register
-        with a password gets their password ADDED — same User row.
-        This is intentional UX: 'sign up with same email' merges accounts."""
-        email = _unique_email('register_oauth_merge')
+    def test_register_existing_oauth_user_is_refused(self):
+        """v5.89.354: an existing OAuth user (no password_hash) can NOT be claimed
+        from /auth/register. Before this, anyone who knew the email could set a
+        password and be logged in as that user. The honest path to add a
+        password is forgot-password, which proves mailbox control."""
+        email = _unique_email('register_oauth_claim')
         with self.app.app_context():
             user = self.User(
                 email=email, name='OAuth User',
@@ -175,19 +176,14 @@ class TestRegistration(unittest.TestCase):
             r = self.client.post('/auth/register', json={
                 'email': email, 'password': 'AddedPass123!', 'name': 'OAuth User',
             })
-        self.assertEqual(r.status_code, 200,
-            'OAuth-existing user adding password should succeed (200, not 409)')
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.get_json().get('code'), 'account_exists')
 
         with self.app.app_context():
-            # Same User row, now with a password
             user = self.User.query.get(user_id)
-            self.assertIsNotNone(user)
-            self.assertTrue(user.password_hash,
-                'OAuth user must have password_hash set after merge')
-            self.assertTrue(user.check_password('AddedPass123!'),
-                'New password must verify')
-            self.assertEqual(user.email, email,
-                'No new user row should have been created')
+            self.assertFalse(user.password_hash, 'no password may be attached by register')
+        # and the caller is not logged in
+        self.assertEqual(self.client.get('/api/user').status_code, 401)
 
     def test_register_invalid_email_returns_400(self):
         cases = ['notanemail', 'missing@dot', '@nodomain.com', '']

@@ -113,17 +113,16 @@ def _fetch_listings(api_key, zip_code, limit):
     headers = {'X-Api-Key': api_key, 'Accept': 'application/json'}
     params = {'zipCode': zip_code, 'status': 'active', 'limit': min(limit * 3, 30)}
     try:
-        resp = requests.get('%s/listings/sale' % RENTCAST_BASE,
-                            params=params, headers=headers, timeout=15)
-        resp.raise_for_status()
+        from rentcast_cache import rentcast_get  # v5.89.356: shared cache (7-day TTL for listings) + budget
+        resp = rentcast_get('listings/sale', params=params, timeout=15, ttl_days=7, api_key=api_key)
+        if resp.status_code != 200:
+            logger.warning("Nearby: RentCast HTTP %d for ZIP %s", resp.status_code, zip_code)
+            return [], 0 if resp.from_cache or resp.status_code == 429 else 1
         data = resp.json()
         listings = data if isinstance(data, list) else data.get('listings', [])
-        logger.info("Nearby: fetched %d listings in ZIP %s", len(listings), zip_code)
-        return listings, 1
-    except requests.exceptions.HTTPError as e:
-        status = e.response.status_code if e.response else 0
-        logger.warning("Nearby: RentCast HTTP %d for ZIP %s", status, zip_code)
-        return [], 1
+        logger.info("Nearby: fetched %d listings in ZIP %s%s", len(listings), zip_code,
+                    ' (cache)' if resp.from_cache else '')
+        return listings, 0 if resp.from_cache else 1
     except Exception as e:
         logger.warning("Nearby: listings fetch failed for ZIP %s: %s", zip_code, e)
         return [], 0
@@ -132,10 +131,10 @@ def _fetch_listings(api_key, zip_code, limit):
 def _fetch_market(api_key, zip_code):
     headers = {'X-Api-Key': api_key, 'Accept': 'application/json'}
     try:
-        resp = requests.get('%s/markets' % RENTCAST_BASE,
-                            params={'zipCode': zip_code},
-                            headers=headers, timeout=15)
-        resp.raise_for_status()
+        from rentcast_cache import rentcast_get  # v5.89.356
+        resp = rentcast_get('markets', params={'zipCode': zip_code}, timeout=15, api_key=api_key)
+        if resp.status_code != 200:
+            raise RuntimeError('RentCast HTTP %d' % resp.status_code)
         data = resp.json()
         sale = data.get('saleData', {})
         market = {

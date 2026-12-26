@@ -694,21 +694,21 @@ def analyze_property():
                     # only needs the zip, not the AVM result). Fetch them
                     # concurrently instead of AVM-then-market — saves up to the
                     # market call's ~6s off this fast-path. (v5.89.261)
+                    # v5.89.356: through the shared cache + monthly budget. The
+                    # research agent asks for the same two answers seconds later
+                    # and now gets them from the cache instead of RentCast.
+                    from rentcast_cache import rentcast_get as _rc_get
+
                     def _get_avm():
-                        return _rreq.get(
-                            'https://api.rentcast.io/v1/avm/value',
-                            params={'address': property_address, 'compCount': 10, 'maxRadius': 5, 'daysOld': 180},
-                            headers={'X-Api-Key': rentcast_key, 'Accept': 'application/json'},
-                            timeout=8)
+                        return _rc_get('avm/value',
+                                       params={'address': property_address, 'compCount': 10, 'maxRadius': 5, 'daysOld': 180},
+                                       timeout=8, api_key=rentcast_key)
 
                     def _get_market():
                         if not _zip:
                             return None
-                        return _rreq.get(
-                            'https://api.rentcast.io/v1/markets',
-                            params={'zipCode': _zip, 'historyRange': 1},
-                            headers={'X-Api-Key': rentcast_key, 'Accept': 'application/json'},
-                            timeout=6)
+                        return _rc_get('markets', params={'zipCode': _zip, 'historyRange': 1},
+                                       timeout=6, api_key=rentcast_key)
 
                     with ThreadPoolExecutor(max_workers=2) as _rc_ex:
                         _avm_fut = _rc_ex.submit(_get_avm)
@@ -1387,6 +1387,14 @@ def analyze_property():
         
         # Increment usage
         current_user.increment_usage()
+
+        # v5.89.356: referrer credits are earned here, on the referee's first
+        # completed analysis, not at signup.
+        try:
+            from referral_service import ReferralService as _RefSvc
+            _RefSvc.award_on_first_analysis(current_user)
+        except Exception as _ref_err:
+            logging.warning(f"referral award skipped: {_ref_err}")
         
         # Decrement analysis credits — ATOMIC to prevent race conditions
         # CRITICAL: flush ORM changes first, then do raw SQL update to avoid session conflicts
@@ -1505,6 +1513,14 @@ def analyze_property():
                     "Our AI reader could not process the inspection report, so the findings "
                     "below came from a simpler keyword scan. Treat repair costs and the "
                     "offer math as rough until you re-run the analysis.")
+            elif has_inspection and _extraction == 'ai_failed':
+                # v5.89.355: the reader failed outright. No findings were extracted
+                # and the offer below is asking price with nothing deducted.
+                _low = True
+                _lc_reasons.append(
+                    "The inspection report could not be read. No findings were extracted, "
+                    "so no repair costs are deducted and the offer below is not based on "
+                    "the report. Re-run the analysis; if it fails again, contact support.")
             result_dict['low_confidence'] = _low
             result_dict['low_confidence_reasons'] = _lc_reasons
             if _low:

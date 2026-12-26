@@ -50,12 +50,8 @@ def _rentcast_avm(address):
     for k in [k for k, (t, _d) in _AVM_CACHE.items() if now - t >= _AVM_CACHE_TTL]:
         _AVM_CACHE.pop(k, None)
     try:
-        resp = requests.get(
-            'https://api.rentcast.io/v1/avm/value',
-            params={'address': address},
-            headers={'X-Api-Key': RENTCAST_API_KEY},
-            timeout=15,
-        )
+        from rentcast_cache import rentcast_get as _rc_get  # v5.89.356: shared cache + monthly budget
+        resp = _rc_get('avm/value', params={'address': address}, timeout=15, api_key=RENTCAST_API_KEY)
         if resp.status_code != 200:
             return None
         data = resp.json()

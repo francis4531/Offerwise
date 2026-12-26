@@ -27,6 +27,8 @@ from models import (
 )
 
 admin_bp = Blueprint('admin', __name__)
+from markupsafe import escape as _mesc  # v5.89.354: HTML-escape for hand-built admin pages
+
 logger = logging.getLogger(__name__)
 
 # v5.89.56: ml-health data-counts cache. The endpoint runs 7 COUNT(*)
@@ -139,6 +141,88 @@ def _require_admin():
     if _is_admin and not _is_admin():
         from flask import abort
         abort(403)
+
+
+def _is_verified_session_admin():
+    """True when the current request carries a logged-in admin session."""
+    try:
+        from app import _is_verified_admin_user
+        return bool(_is_verified_admin_user(current_user))
+    except Exception:
+        return False
+
+
+def _alembic_head():
+    """Current Alembic head, derived from alembic/versions at runtime.
+
+    Two self-tests used to carry their own hard-coded head constants, and they
+    disagreed with each other and with the migrations directory. This parses
+    the `revision` / `down_revision` assignments in the version files (no
+    alembic import, so it also works where alembic is stubbed) and returns the
+    single revision nothing points down to. None if there is no single head.
+    """
+    try:
+        vdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alembic', 'versions')
+        rev_re = re.compile(r"^revision\s*(?::\s*[^=]+)?=\s*['\"]([0-9a-f]+)['\"]", re.M)
+        down_re = re.compile(r"^down_revision\s*(?::\s*[^=]+)?=\s*(.+)$", re.M)
+        revisions, parents = set(), set()
+        for fn in os.listdir(vdir):
+            if not fn.endswith('.py'):
+                continue
+            with open(os.path.join(vdir, fn), encoding='utf-8', errors='ignore') as fh:
+                src = fh.read()
+            m = rev_re.search(src)
+            if not m:
+                continue
+            revisions.add(m.group(1))
+            d = down_re.search(src)
+            if d:
+                parents.update(re.findall(r"['\"]([0-9a-f]+)['\"]", d.group(1)))
+        heads = sorted(revisions - parents)
+        return heads[0] if len(heads) == 1 else None
+    except Exception as e:
+        logging.debug(f"_alembic_head unavailable: {e}")
+        return None
+
+
+def _audit(action, details=None, rows=None):
+    """Record a destructive admin action so it can be reconstructed later.
+
+    There is no dedicated admin audit table, so this writes an MLIngestionJob
+    row (job_type='cleanup', source='admin:<action>'), the same trail that
+    /api/admin/ml-delete-source leaves. Visible in the Diagnostics panel.
+    Best effort: an audit failure is logged and never blocks the route.
+    Returns the audit row id, or None.
+    """
+    try:
+        from models import MLIngestionJob
+        now = datetime.utcnow()
+        row = MLIngestionJob(
+            job_type='cleanup',
+            source=f'admin:{action}'[:100],
+            status='succeeded',
+            started_at=now,
+            completed_at=now,
+            rows_processed=rows,
+            elapsed_seconds=0.0,
+            config_json=json.dumps({
+                'action': action,
+                'remote_addr': request.remote_addr if request else None,
+                'actor': (getattr(current_user, 'email', None) if current_user else None) or 'admin',
+                **(details or {}),
+            }, default=str),
+        )
+        db.session.add(row)
+        db.session.commit()
+        logging.info("admin audit: %s %s", action, details)
+        return row.id
+    except Exception as e:
+        logging.warning("admin audit write failed for %s: %s", action, e)
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        return None
 
 @admin_bp.route('/api/admin/contractors', methods=['GET'])
 @_api_admin_req_dec
@@ -2900,20 +2984,43 @@ def admin_credit_adjustments():
 @admin_bp.route('/api/admin/set-credits', methods=['POST'])
 @_api_admin_req_dec
 def admin_set_credits():
-    """Manually set credits for a user. POST { email, credits }"""
+    """Set a user's credit balance to an ABSOLUTE value. POST { email, credits, reason? }
+
+    Prefer /api/admin/adjust-credits (delta) for grants. This stays for revoking
+    an abuser's balance to 0. Every change writes a CreditAdjustment row holding
+    the signed delta, so an absolute overwrite is as auditable as a grant.
+    """
+    from models import CreditAdjustment
+
     data = request.get_json(silent=True) or {}
     email = (data.get('email') or '').strip().lower()
     credits = data.get('credits', 0)
+    reason = (data.get('reason') or '').strip() or 'set-credits (absolute overwrite)'
     if not email:
         return jsonify({'error': 'Email required'}), 400
+    try:
+        new_balance = int(credits)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'credits must be a whole number'}), 400
+    if new_balance < 0:
+        return jsonify({'error': 'credits cannot be negative'}), 400
     user = User.query.filter_by(email=email).first()
     if not user:
         return jsonify({'error': f'User {email} not found'}), 404
-    old = user.analysis_credits
-    user.analysis_credits = int(credits)
+    old = int(user.analysis_credits or 0)
+    delta = new_balance - old
+    user.analysis_credits = new_balance
+    if delta != 0:
+        db.session.add(CreditAdjustment(
+            user_id=user.id, email=email, delta=delta,
+            balance_before=old, balance_after=new_balance,
+            reason=reason[:255],
+            adjusted_by=(getattr(current_user, 'email', None) if current_user else None) or 'admin',
+        ))
     db.session.commit()
-    logging.info(f"👑 Admin set credits: {email} {old} → {credits}")
-    return jsonify({'success': True, 'email': email, 'old_credits': old, 'new_credits': int(credits)})
+    logging.info(f"👑 Admin set credits: {email} {old} → {new_balance} ({delta:+d}) — {reason}")
+    return jsonify({'success': True, 'email': email, 'old_credits': old,
+                    'new_credits': new_balance, 'delta': delta, 'reason': reason})
 
 
 @admin_bp.route('/api/admin/inspect-analysis', methods=['GET'])
@@ -2931,13 +3038,20 @@ def admin_inspect_analysis(property_id=None):
         prop = Property.query.get(property_id)
     if not prop:
         return jsonify({'error': 'Property not found'}), 404
+    # Use the resolved property's id. The address and most-recent lookups
+    # above leave property_id None, so filtering on it never matched.
+    property_id = prop.id
     analysis = Analysis.query.filter_by(property_id=property_id).order_by(Analysis.created_at.desc()).first()
     if not analysis:
         return jsonify({'error': 'No analysis found'}), 404
-    result = json.loads(analysis.result_json)
-    risk_score = result.get('risk_score', {})
+    try:
+        result = json.loads(analysis.result_json or '{}') or {}
+    except (TypeError, ValueError):
+        result = {}
+    risk_score = result.get('risk_score') or {}
     return jsonify({
         'property_id': property_id,
+        'analysis_id': analysis.id,
         'address': prop.address,
         'price': prop.price,
         'analyzed_at': prop.analyzed_at.isoformat() if prop.analyzed_at else None,
@@ -3391,12 +3505,6 @@ def admin_analysis_stats():
         airnow_riskcheck_calls = google_maps_calls  # same count as Risk Check runs
         airnow_total_calls = airnow_analysis_calls + airnow_riskcheck_calls
 
-        # GreatSchools API: called once per completed analysis via property_research_agent
-        # Pricing: varies by plan — often ~$0/mo on legacy/educational; paid plans ~$0.25/call
-        greatschools_configured = bool(os.environ.get('GREATSCHOOLS_API_KEY', ''))
-        greatschools_calls = completed  # 1 per completed analysis (skipped if not configured)
-        # Cost unknown without plan details — shown as configured/missing status only
-
         # Mailgun: used ONLY for market intelligence drip emails (monthly nearby listings emails)
         # This is a SEPARATE email provider from Resend — Resend handles all other emails.
         # EmailSendLog only tracks Resend sends; Mailgun sends are tracked separately here.
@@ -3605,9 +3713,6 @@ def admin_analysis_stats():
             'airnow_total_calls': airnow_total_calls,
             'airnow_analysis_calls': airnow_analysis_calls,
             'airnow_riskcheck_calls': airnow_riskcheck_calls,
-            # GreatSchools
-            'greatschools_configured': greatschools_configured,
-            'greatschools_calls': greatschools_calls,
             # Mailgun (market intel drip emails only)
             'mailgun_configured': mailgun_configured,
             'mailgun_calls': mailgun_calls,
@@ -3937,7 +4042,6 @@ def admin_system_info():
         'github_configured':        bool(os.environ.get('GITHUB_CLIENT_ID', '')),
         'airnow_configured':        bool(os.environ.get('AIRNOW_API_KEY', '')),
         'google_maps_configured':   bool(os.environ.get('GOOGLE_MAPS_API_KEY', '')),
-        'greatschools_configured':  bool(os.environ.get('GREATSCHOOLS_API_KEY', '')),
         'mailgun_configured':       bool(os.environ.get('MAILGUN_API_KEY', '')),
         'reddit_configured':        bool(os.environ.get('REDDIT_ADS_CLIENT_ID', '') and os.environ.get('REDDIT_ADS_REFRESH_TOKEN', '')),
         # v5.89.349: persistent-disk headroom (the embedder download failed on a full disk)
@@ -4033,13 +4137,28 @@ def infra_vendors_create():
 @admin_bp.route('/api/admin/infra/vendors/<int:vid>', methods=['DELETE'])
 @_api_admin_req_dec
 def infra_vendors_delete(vid):
-    """Delete a vendor (and all its invoices)."""
+    """Delete a vendor and cascade its invoices.
+
+    ?dry_run=1 reports what would be removed without deleting. The actual
+    delete writes an audit row (vendor name, invoice count, total amount).
+    """
     from models import InfraVendor, InfraInvoice
+    from sqlalchemy import func
     v = InfraVendor.query.get_or_404(vid)
+    inv_count = InfraInvoice.query.filter_by(vendor_id=vid).count()
+    inv_total = float(db.session.query(func.coalesce(func.sum(InfraInvoice.amount_usd), 0))
+                      .filter(InfraInvoice.vendor_id == vid).scalar() or 0)
+    dry_run = str(request.args.get('dry_run', '')).lower() in ('1', 'true', 'yes')
+    if dry_run:
+        return jsonify({'deleted': False, 'dry_run': True, 'vendor': v.name,
+                        'invoices': inv_count, 'invoice_total_usd': round(inv_total, 2)})
+    details = {'vendor_id': vid, 'vendor': v.name, 'invoices': inv_count,
+               'invoice_total_usd': round(inv_total, 2)}
     InfraInvoice.query.filter_by(vendor_id=vid).delete()
     db.session.delete(v)
     db.session.commit()
-    return jsonify({'deleted': True})
+    audit_id = _audit('infra_vendor_delete', details, rows=inv_count + 1)
+    return jsonify({'deleted': True, 'invoices_deleted': inv_count, 'audit_id': audit_id})
 
 
 
@@ -4650,7 +4769,8 @@ def repair_cost_reseed():
     """Re-seed repair cost data from hardcoded values (overwrites DB)."""
     from seed_repair_costs import seed_repair_cost_data
     zones, baselines = seed_repair_cost_data(current_app._get_current_object())
-    return jsonify({'seeded': True, 'zones': zones, 'baselines': baselines})
+    audit_id = _audit('repair_cost_reseed', {'zones': zones, 'baselines': baselines})
+    return jsonify({'seeded': True, 'zones': zones, 'baselines': baselines, 'audit_id': audit_id})
 
 
 @admin_bp.route('/api/admin/repair-costs/estimate')
@@ -5522,14 +5642,20 @@ def api_user_drip_schedule():
 @_api_admin_req_dec
 def api_user_drip_send():
     """
-    Fire drip step 1 at a specific user or all eligible users.
-    Body: { "user_id": 123 }  OR  { "send_all": true }
-    Excludes Francis accounts and likely bots.
+    Fire a drip step (default 1) at a specific user or all eligible users.
+    Body: { "user_id": 123, "step"?: n }  OR  { "send_all": true, "step"?: n }
+    Excludes Francis accounts and likely bots. send_user_drip_step itself
+    skips unsubscribed users, completed users and any step the user has
+    already received, so this can never move a user backwards.
     """
     from models import User
     from drip_campaign import send_user_drip_step
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
+    try:
+        step = int(data.get('step') or 1)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'step must be a whole number'}), 400
     EXCLUDE = {'francis@piotnetworks.com', 'francis.kurupacheril@gmail.com'}
     BOT_PATTERNS = ['test@', 'example.com', 'mailinator', 'guerrilla', 'tempmail',
                     'throwaway', 'fakeinbox', 'sharklasers', 'dispostable', 'yopmail']
@@ -5540,7 +5666,7 @@ def api_user_drip_send():
             return jsonify({'error': 'User not found'}), 404
         if u.email in EXCLUDE:
             return jsonify({'error': 'Excluded account'}), 400
-        success = send_user_drip_step(u, step=1)
+        success = send_user_drip_step(u, step=step)
         return jsonify({'sent': 1 if success else 0, 'failed': 0 if success else 1,
                         'email': u.email, 'success': success})
 
@@ -5560,7 +5686,7 @@ def api_user_drip_send():
                 results.append({'email': u.email, 'status': 'skipped_bot'})
                 continue
             try:
-                ok = send_user_drip_step(u, step=1)
+                ok = send_user_drip_step(u, step=step)
                 if ok:
                     sent += 1
                     results.append({'email': u.email, 'status': 'sent'})
@@ -6112,15 +6238,29 @@ def admin_champion_inspectors():
 @admin_bp.route('/api/admin/wipe-communities', methods=['POST'])
 @_api_admin_req_dec
 def api_admin_wipe_communities():
-    """Wipe all communities for a given platform so fresh ones can be added."""
+    """Wipe all communities for a given platform so fresh ones can be added.
+
+    POST { platform, confirm: true, dry_run?: true }. Without confirm:true the
+    route only reports how many rows would be removed. The delete writes an
+    audit row listing the removed names.
+    """
     data = request.get_json(silent=True) or {}
-    platform = data.get('platform', '').strip()
+    platform = (data.get('platform') or '').strip()
     if platform not in ('nextdoor', 'facebook'):
         return jsonify({'error': 'Only nextdoor or facebook allowed'}), 400
     from models import GTMTargetSubreddit
+    rows = GTMTargetSubreddit.query.filter_by(platform=platform).all()
+    names = [r.name for r in rows]
+    confirm = data.get('confirm') is True
+    dry_run = bool(data.get('dry_run')) or not confirm
+    if dry_run:
+        return jsonify({'status': 'dry_run', 'would_delete': len(rows), 'names': names,
+                        'platform': platform,
+                        'error': None if confirm else 'confirm:true required to delete'}), (200 if confirm else 400)
     deleted = GTMTargetSubreddit.query.filter_by(platform=platform).delete()
     db.session.commit()
-    return jsonify({'status': 'ok', 'deleted': deleted, 'platform': platform})
+    audit_id = _audit('wipe_communities', {'platform': platform, 'names': names}, rows=deleted)
+    return jsonify({'status': 'ok', 'deleted': deleted, 'platform': platform, 'audit_id': audit_id})
 
 
 @admin_bp.route('/api/admin/watches', methods=['GET'])
@@ -6163,8 +6303,14 @@ def serve_admin_dashboard():
 @_admin_req_dec
 def admin_agent_page():
     """Legacy redirect — Reddit Agent merged into GTM dashboard"""
+    # Page navigation: the browser cannot send X-Admin-Key, so a key that
+    # arrived on the query string is carried once (URL-encoded); a logged-in
+    # admin session needs nothing appended.
     admin_key = request.args.get('admin_key', '')
-    return redirect(f'/admin/gtm?admin_key={admin_key}')
+    if admin_key and not _is_verified_session_admin():
+        from urllib.parse import quote as _q
+        return redirect('/admin/gtm?admin_key=' + _q(admin_key, safe=''))
+    return redirect('/admin/gtm')
 
 
 # ── Standalone admin sub-pages (linked from admin shell "Open full page ↗") ──
@@ -6703,15 +6849,17 @@ def admin_access_requests_list():
     def _esc(s):
         return ('' if s is None else str(s)).replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
 
+    # v5.89.354: the admin_key echoed into hrefs was unescaped (reflected XSS
+    # on an admin page). URL-quote it once and reuse.
+    from urllib.parse import quote as _urlq
+    _ak_q = _urlq(_req.args.get('admin_key', '') or '', safe='')
     rows_html = []
     for r in rows:
         action = ''
         if r.status == 'pending':
             action = (
-                f'<a class="btn ok" href="/admin/access-requests/{r.id}/approve?admin_key='
-                + (_req.args.get('admin_key', '') or '') + '">Approve</a> '
-                f'<a class="btn no" href="/admin/access-requests/{r.id}/deny?admin_key='
-                + (_req.args.get('admin_key', '') or '') + '">Deny</a>'
+                f'<a class="btn ok" href="/admin/access-requests/{r.id}/approve?admin_key={_ak_q}">Approve</a> '
+                f'<a class="btn no" href="/admin/access-requests/{r.id}/deny?admin_key={_ak_q}">Deny</a>'
             )
         else:
             action = f'<span class="muted">{_esc(r.status)}{(" by " + _esc(r.reviewed_by)) if r.reviewed_by else ""}</span>'
@@ -6736,7 +6884,7 @@ def admin_access_requests_list():
         '<tr><td colspan="8" class="empty">No requests matching this filter.</td></tr>'
     )
 
-    admin_key_param = (_req.args.get('admin_key', '') or '')
+    admin_key_param = _ak_q
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -6829,10 +6977,10 @@ def admin_access_request_approve(request_id):
     return _admin_simple_page(
         title='Approved',
         body=(
-            f'<p>Request #{request_id} from <strong>{row.name}</strong> approved.</p>'
-            f'<p style="color:#9ca3af">{msg}</p>'
+            f'<p>Request #{request_id} from <strong>{_mesc(row.name)}</strong> approved.</p>'
+            f'<p style="color:#9ca3af">{_mesc(msg)}</p>'
         ),
-        back_href='/admin/access-requests?admin_key=' + (_req.args.get('admin_key', '') or ''),
+        back_href='/admin/access-requests?admin_key=' + __import__('urllib.parse').parse.quote(_req.args.get('admin_key', '') or '', safe=''),
         kind='ok',
     )
 
@@ -6863,8 +7011,8 @@ def admin_access_request_deny(request_id):
 
     return _admin_simple_page(
         title='Denied',
-        body=f'<p>Request #{request_id} from <strong>{row.name}</strong> denied. No email sent to requester.</p>',
-        back_href='/admin/access-requests?admin_key=' + (_req.args.get('admin_key', '') or ''),
+        body=f'<p>Request #{request_id} from <strong>{_mesc(row.name)}</strong> denied. No email sent to requester.</p>',
+        back_href='/admin/access-requests?admin_key=' + __import__('urllib.parse').parse.quote(_req.args.get('admin_key', '') or '', safe=''),
         kind='ok',
     )
 
@@ -7735,10 +7883,34 @@ def admin_ml_stats():
 def admin_ml_backfill():
     """One-time backfill: extract ML training data from ALL historical analyses.
     Clears existing auto-collected data first to avoid duplicates.
+
+    Safety rails (same pattern as ml-delete-source):
+      - POST { confirm: true } required; otherwise returns the counts that
+        would be wiped and does nothing.
+      - { dry_run: true } returns the same counts explicitly.
+      - An MLIngestionJob audit row is written BEFORE the wipe.
     """
     import json as _json
     from models import Analysis, Property, InspectorReport, MLFindingLabel, MLCooccurrenceBucket, MLContradictionPair
     from ml_data_collector import collect_training_data
+
+    body = request.get_json(silent=True) or {}
+    confirm = body.get('confirm') is True
+    dry_run = bool(body.get('dry_run')) or not confirm
+
+    pre = {
+        'ai_parse_labels': MLFindingLabel.query.filter_by(source='ai_parse').count(),
+        'cross_ref_pairs': MLContradictionPair.query.filter_by(source='cross_ref_engine').count(),
+        'cooccurrence_buckets': MLCooccurrenceBucket.query.count(),
+    }
+    if dry_run:
+        return jsonify({
+            'ok': confirm, 'dry_run': True, 'would_delete': pre,
+            'error': None if confirm else 'confirm:true required in request body',
+        }), (200 if confirm else 400)
+
+    audit_id = _audit('ml_backfill', {'pre_counts': pre},
+                      rows=sum(pre.values()))
 
     # Clear existing auto-collected data (keep inspector-validated labels)
     MLFindingLabel.query.filter_by(source='ai_parse').delete()
@@ -7810,6 +7982,8 @@ def admin_ml_backfill():
     stats['findings_after'] = MLFindingLabel.query.count()
     stats['contradictions_after'] = MLContradictionPair.query.count()
     stats['buckets_after'] = MLCooccurrenceBucket.query.count()
+    stats['pre_counts'] = pre
+    stats['audit_id'] = audit_id
 
     logging.info(f"ML backfill complete: {stats}")
     return jsonify(stats)
@@ -8433,62 +8607,15 @@ def admin_ml_train():
     except Exception:
         pass
 
-    job_id = str(uuid.uuid4())[:12]
-    initial_state = {
-        'status': 'running',
-        'started_at': time.time(),
-        'log': [],
-        'results': None,
-        '_job_id': job_id,
-    }
-    # Keep a lightweight in-memory pointer so duplicate-job guard works within
-    # a single worker without a disk roundtrip. The actual training state lives
-    # on disk and is authoritative.
-    _ml_training_jobs[job_id] = initial_state
-    _ml_training_jobs['_active'] = job_id
-    _save_job_state(job_id, initial_state)  # subprocess will read this
-
-    # Spawn training in an isolated subprocess. This is the critical isolation:
-    # if training OOMs, only this subprocess dies — the gunicorn worker stays up.
-    # Communication is entirely through the job state file on disk.
-    import subprocess
-    app_dir = os.path.dirname(os.path.abspath(__file__))
-    runner = os.path.join(app_dir, 'run_training.py')
-    # OFFERWISE_TRAINING_SUBPROCESS tells app.py to skip APScheduler on startup
-    # so we don't end up with duplicate schedulers running the same cron jobs.
-    sub_env = os.environ.copy()
-    sub_env['OFFERWISE_TRAINING_SUBPROCESS'] = '1'
-    try:
-        proc = subprocess.Popen(
-            [sys.executable, runner, '--job-id', job_id],
-            cwd=app_dir,
-            env=sub_env,
-            stdout=subprocess.DEVNULL,  # stderr captured by Render for debugging
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,     # detach so a worker recycle can't SIGTERM us
-        )
-        initial_state['_pid'] = proc.pid
-        _save_job_state(job_id, initial_state)
-    except Exception as spawn_err:
-        initial_state['status'] = 'failed'
-        initial_state['error'] = f'Failed to spawn training subprocess: {spawn_err}'
-        _save_job_state(job_id, initial_state)
-        return jsonify({
-            'job_id': job_id,
-            'status': 'failed',
-            'error': initial_state['error'],
-        }), 500
-
-    # Spawn a lightweight heartbeat thread that touches the state file every 20s
-    # while the subprocess is alive. This lets the staleness detector distinguish
-    # "training is slow but alive" from "training subprocess is dead".
-    _start_heartbeat_thread(job_id, proc.pid)
+    job_id, spawn_error = start_training_subprocess()
+    if spawn_error:
+        return jsonify({'job_id': job_id, 'status': 'failed', 'error': spawn_error}), 500
 
     return jsonify({
         'job_id': job_id,
         'status': 'started',
         'message': 'Training started in subprocess. Poll /api/admin/ml-train-status for progress.',
-        'pid': proc.pid,
+        'pid': (_load_job_state(job_id) or {}).get('_pid'),
     })
 
 
@@ -8571,6 +8698,70 @@ _ml_training_jobs = {}
 _ml_agent_status = {'running': False, 'phase': '', 'started_at': None, 'log': []}
 
 _JOB_STATE_DIR = '/var/data/docrepo/.ml_jobs'
+
+def start_training_subprocess():
+    """Spawn run_training.py as a detached subprocess and return (job_id, error).
+
+    v5.89.356: shared by the admin button and the nightly ML agent cron. The
+    cron used to call _execute_training() inside the single gunicorn worker,
+    which loaded the whole MLFindingLabel corpus into the web process and
+    could take the site down at 3am on an OOM. Training state is written to
+    disk by the subprocess; poll it with wait_for_training_job().
+    """
+    import uuid, time, sys, subprocess
+    job_id = str(uuid.uuid4())[:12]
+    initial_state = {
+        'status': 'running',
+        'started_at': time.time(),
+        'log': [],
+        'results': None,
+        '_job_id': job_id,
+    }
+    _ml_training_jobs[job_id] = initial_state
+    _ml_training_jobs['_active'] = job_id
+    _save_job_state(job_id, initial_state)  # subprocess will read this
+
+    app_dir = os.path.dirname(os.path.abspath(__file__))
+    runner = os.path.join(app_dir, 'run_training.py')
+    # OFFERWISE_TRAINING_SUBPROCESS tells app.py to skip APScheduler on startup
+    # so we don't end up with duplicate schedulers running the same cron jobs.
+    sub_env = os.environ.copy()
+    sub_env['OFFERWISE_TRAINING_SUBPROCESS'] = '1'
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, runner, '--job-id', job_id],
+            cwd=app_dir,
+            env=sub_env,
+            stdout=subprocess.DEVNULL,  # stderr captured by Render for debugging
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,     # detach so a worker recycle can't SIGTERM us
+        )
+        initial_state['_pid'] = proc.pid
+        _save_job_state(job_id, initial_state)
+    except Exception as spawn_err:
+        initial_state['status'] = 'failed'
+        initial_state['error'] = f'Failed to spawn training subprocess: {spawn_err}'
+        _save_job_state(job_id, initial_state)
+        return job_id, initial_state['error']
+    # Heartbeat thread touches the state file every 20s while the subprocess is
+    # alive so the staleness detector can tell "slow" from "dead".
+    _start_heartbeat_thread(job_id, proc.pid)
+    return job_id, None
+
+
+def wait_for_training_job(job_id, timeout_seconds=3 * 3600, poll_seconds=30):
+    """Block until the subprocess job leaves 'running' (or timeout). Returns the
+    final state dict (status 'complete' | 'failed' | 'timeout')."""
+    import time
+    deadline = time.time() + timeout_seconds
+    state = _load_job_state(job_id) or {}
+    while state.get('status') == 'running' and time.time() < deadline:
+        time.sleep(poll_seconds)
+        state = _load_job_state(job_id) or state
+    if state.get('status') == 'running':
+        state = dict(state, status='timeout', error=f'training exceeded {timeout_seconds}s')
+    return state
+
 
 def _save_job_state(job_id, job):
     """Persist job state to disk so both Gunicorn workers and the training subprocess can see it."""
@@ -10205,8 +10396,11 @@ def admin_ml_diagnostics():
                 'summary': f'alembic_version table missing or unreadable ({str(e)[:80]}). Normal in dev SQLite, unexpected in production.',
                 'versions': [],
             }
-        # Expected head — kept as a constant in sync with the latest migration file
-        expected_head = 'd8e5f6a9b2c3'
+        # Expected head is read from alembic/versions at runtime (no constant to drift)
+        expected_head = _alembic_head()
+        if not expected_head:
+            return {'status': 'WARN', 'summary': 'Could not read the Alembic head from alembic/versions',
+                    'versions': versions, 'expected_head': None}
         status = 'PASS' if versions and versions[0] == expected_head else 'WARN'
         summary = f'DB at revision {versions[0] if versions else "NONE"}, expected {expected_head}'
         return {'status': status, 'summary': summary, 'versions': versions, 'expected_head': expected_head}
@@ -10230,8 +10424,10 @@ def admin_ml_diagnostics():
     def _section_api_selftest():
         # Hit the ml-health endpoint in-process (no HTTP roundtrip)
         with current_app.test_client() as client:
-            key = request.args.get('admin_key', '')
-            resp = client.get(f'/api/admin/ml-health?admin_key={key}')
+            # Forward whichever credential this request arrived with, as a
+            # header (never a query string, which lands in access logs).
+            key = request.headers.get('X-Admin-Key', '') or request.args.get('admin_key', '')
+            resp = client.get('/api/admin/ml-health', headers={'X-Admin-Key': key} if key else {})
             if resp.status_code != 200:
                 return {
                     'status': 'FAIL',
@@ -11514,6 +11710,8 @@ def admin_ml_clear_queue():
         j.completed_at = _dt.utcnow()
         cleared += 1
     db.session.commit()
+    if cleared:
+        _audit('ml_clear_queue', {'job_ids': [j.id for j in queued]}, rows=cleared)
     return jsonify({
         'ok': True,
         'cleared_count': cleared,
@@ -14737,8 +14935,8 @@ def admin_migration_status():
         'version': '5.88.92',
         'pid': 12345,
         'database_driver': 'postgresql',
-        'alembic_revision': 'c9d5f2b8a173' or 'b8d3e6a1f924' or null,
-        'expected_revision': 'c9d5f2b8a173',
+        'alembic_revision': '<revision in alembic_version>' or null,
+        'expected_revision': '<head read from alembic/versions at runtime>',
         'alembic_in_sync': bool,
         'columns': {
           'property_watches.agent_briefing_id':  {'expected': true, 'actual': true,  'introduced_in': 'v5.88.85'},
@@ -14849,7 +15047,7 @@ def admin_migration_status():
         # The whole point of this endpoint is to distinguish between
         # "migration block never ran" vs. "ran but errored" vs. "ran but
         # workers have stale state" — each has a different fix.
-        EXPECTED_ALEMBIC = 'c9d5f2b8a173'
+        EXPECTED_ALEMBIC = _alembic_head()  # read from alembic/versions, not a constant
         if not missing and alembic_rev == EXPECTED_ALEMBIC:
             diagnosis = (
                 'All expected columns present, Alembic stamped to current head. '

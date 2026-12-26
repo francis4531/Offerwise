@@ -43,6 +43,11 @@ from collections import defaultdict
 from model_storage import get_models_dir
 
 # v5.89.41: refuse to proceed if DATABASE_URL is polluted/missing
+
+# Written to MLFindingLabel.source_version on every row the relabel pass changes,
+# so training can tell model-relabelled rows from extractor and inspector labels.
+RELABEL_SOURCE_VERSION = 'relabel_v2'
+
 def _validate_db_url_or_die():
     url = (os.environ.get('DATABASE_URL', '') or '').strip()
     if not url:
@@ -413,21 +418,21 @@ def run_relabel(job_id, mode, threshold):
                         'last_relabel_confidence': float(max(cat_conf if will_change_cat else 0,
                                                               sev_conf if will_change_sev else 0)),
                     }
+                    # v5.89.356: the model's relabel goes to the v2 columns only.
+                    # v1 category/severity keep the original extractor label, so a
+                    # relabel pass can never erase the signal it was trained on
+                    # (and a bad model can be backed out by clearing v2).
                     if will_change_cat:
                         # Preserve original only if not already preserved
                         if not row_info['audit_original_category']:
                             update_kwargs['audit_original_category'] = orig_cat
-                        update_kwargs['category'] = cat_pred_str
-                        # If category_v2 is set, update that too — v2 is the
-                        # current source-of-truth for the training pipeline
-                        if row_info['category_v2']:
-                            update_kwargs['category_v2'] = cat_pred_str
+                        update_kwargs['category_v2'] = cat_pred_str
                     if will_change_sev:
                         if not row_info['audit_original_severity']:
                             update_kwargs['audit_original_severity'] = orig_sev
-                        update_kwargs['severity'] = sev_pred_str
-                        if row_info['severity_v2']:
-                            update_kwargs['severity_v2'] = sev_pred_str
+                        update_kwargs['severity_v2'] = sev_pred_str
+                    if will_change_cat or will_change_sev:
+                        update_kwargs['source_version'] = RELABEL_SOURCE_VERSION
 
                     # Targeted UPDATE — avoids loading the full ORM object
                     db.session.query(MLFindingLabel).filter_by(id=row_info['id']).update(update_kwargs)

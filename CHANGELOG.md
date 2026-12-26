@@ -1,3 +1,322 @@
+## v5.89.358 - Push to main, production follows; staging retired
+
+No application changes.
+
+ 1. Release workflow now runs on pushes to `main`: gate (guards, integrity,
+    unit tests, VERSION above live, sw.js stamped, changelog present), then
+    a fast-forward of the `production` branch, then wait-and-smoke against
+    www.getofferwise.ai. Render deploys from `production`, which nothing but
+    the promote step moves, so a failed gate cannot reach users even though
+    there is no staging stop.
+ 2. render.yaml: `offerwise` deploys `production`; `offerwise-staging` stays
+    declared (so a Blueprint sync does not delete its disk and database) with
+    autoDeploy off. The staging service is suspended in Render.
+ 3. scripts/ow_release.sh and scripts/ow_deploy.sh target `main`;
+    scripts/ow_ship.sh pushes to main and hands over to the workflow.
+ 4. docs/DEPLOY.md and test_release_pipeline.py updated to match.
+
+## v5.89.357 - Push to staging, production follows automatically
+
+No application changes. This release turns the repo into the release path.
+
+ 1. .github/workflows/release.yml runs on every push to `staging`: a gate
+    (static guards, integrity suite, unit tests, VERSION above main, sw.js
+    stamped, CHANGELOG entry present), then it waits until the staging
+    service reports that VERSION at /api/version, smoke-tests it (React
+    mounts, health, version, pricing, stamped shell and service worker, no
+    vendor names in the shell), fast-forwards `main` to the same commit, and
+    waits for and smokes production the same way. Promotion is fast-forward
+    only and refuses a lower VERSION, so production cannot roll back by
+    accident. workflow_dispatch with promote=false deploys staging only.
+ 2. scripts/ci/wait_for_version.sh and scripts/ci/http_smoke.sh are the two
+    helpers the workflow uses; both run against any base URL.
+ 3. scripts/ow_release.sh: from a clone on `staging`, run the same checks
+    locally, commit as "v<VERSION>: <changelog title>" and push. This is the
+    command Claude runs when the task has the repo attached.
+ 4. render.yaml: autoDeploy: true on both services (explicit; it was the
+    default). ci.yml also runs on staging pushes.
+ 5. scripts/ow_ship.sh no longer asks to promote; the workflow does it after
+    the gate. OW_FORCE_PROMOTE=1 brings the prompt back for emergencies.
+ 6. docs/DEPLOY.md rewritten around the new flow. test_release_pipeline.py
+    keeps the workflow, helpers and render.yaml wired together.
+
+One-time GitHub settings: Actions must be allowed to write (Settings, Actions,
+General, Workflow permissions: Read and write), and if `main` has branch
+protection it must allow the Actions token to push, or the promote step
+fails with a clear error.
+
+## v5.89.356 - Weeks 3 and 4 of the 2026-12-24 review: data layer, structure, tests
+
+Closes the remaining review tiers (data layer, structure, tests and CI, house
+style). Three workstreams went into this build: the report front end, admin
+and operations hardening, and the data layer. No analysis numbers change.
+
+### Data layer
+
+ 1. Deleting a user or a property now removes everything that belonged to it.
+    All 61 foreign keys into users, properties and analyses carry ON DELETE
+    CASCADE (required links) or SET NULL (optional links), plus the eleven
+    second-level links that a cascade passes through (watch alerts, agent
+    briefings and shares, inspector reports and referrals, referral rewards,
+    scout matches, reasoning findings). Alembic b8d2f4a6c9e1 rewrites the
+    constraints on Postgres (data-driven: it reads the live schema and fixes
+    whichever rules are missing) and adds two hot-query indexes
+    (gtm_funnel_events session/stage/created, agent_alerts watch/type/created).
+    SQLite now runs with PRAGMA foreign_keys=ON, so the test database enforces
+    the same rules as production. Tests that inserted rows against invented
+    parent ids were given real parents.
+ 2. RentCast calls go through one module, rentcast_cache. Responses (200 and
+    404) are cached in external_api_cache for 30 days (7 for listings) keyed on
+    the normalized address, and live calls stop at RENTCAST_MONTHLY_CAP
+    (default 45) with a 429 the callers already handle. Six call sites were
+    rewired: the analyze fast path, property research, the comps and price
+    monitors, the offer-intelligence fallback and nearby listings. A test
+    greps the tree for any direct call that bypasses the budget.
+ 3. Nightly maintenance job (04:20): PropertyWatch rows past expires_at are
+    deactivated (the monitors filtered on is_active only, so a 45-day watch
+    kept costing API calls and sending alerts forever); retention removes
+    expired magic links, expired share links, tickets resolved for 90 days,
+    funnel and email events older than 90 days, external cache rows older
+    than 60 days, crawled archives beyond the newest seven per source and
+    training snapshots older than a year. Every step is isolated; one failure
+    never stops the rest.
+ 4. Bounces and complaints suppress the address. The Resend webhook writes an
+    OutreachUnsubscribe row and sets users.email_unsubscribed, which the send
+    path already checks. Before this nothing wrote those flags from bounces,
+    so drip, alert and lead mail kept going to dead addresses.
+ 5. ML training. The 3am agent now launches the same isolated subprocess as
+    the admin button (start_training_subprocess + wait_for_training_job)
+    instead of loading the whole label corpus inside the single gunicorn
+    worker. The relabel pass writes category_v2/severity_v2 and
+    source_version='relabel_v2' and leaves the v1 extractor labels alone, so a
+    bad model can be backed out. The repair-cost predictor no longer trains on
+    its own output (past repair_estimate breakdowns and BASELINE_COSTS); it
+    uses crawled market data, contractor completions with a final price, and
+    post-close surveys.
+ 6. Referral credits. The referrer's 3 credits are granted when the referred
+    user completes a first analysis (award_on_first_analysis, idempotent via
+    Referral.credits_awarded), not at signup. The referee's +1 at signup is
+    unchanged. Paying at signup let one user mint credits with throwaway
+    addresses.
+ 7. Routes. /api/debug/market-test is gone (any signed-in user could spend the
+    RentCast quota with no rate limit). /api/mcp/gmail/send-objection is
+    limited to 5 per hour. /api/user/delete 3 per hour; magic link and forgot
+    password 5 per hour.
+ 8. Boot. The migration stamp moves to the persistent disk (DOCREPO_PATH,
+    /var/data/docrepo). It was written under /var/data, which is not the
+    mounted disk, so it vanished on every deploy and the whole ALTER TABLE
+    block ran at every boot. The scheduler never starts under
+    FLASK_ENV=testing. ai_json retries without temperature on SDKs that
+    dropped the kwarg.
+
+### Report front end (static/app.html)
+
+ 9. One deriveReport(result) computes repair low/high/average, walk-away,
+    ceiling, recommended offer, asking price, offer score and deal breakers;
+    the screen, the math section, the walk-away section, the toolkit and the
+    printed report all read from it, so the four places that used to compute
+    these separately cannot disagree.
+10. PaywallReasonRow and OfferWatchInbox hoisted to module level; dead
+    components AddressOnlyStep, ResearchPaywallStep, FirstTimeProfileStep and
+    ProfileStep removed (about 740 lines); duplicate owTrack and
+    __owConnectSSE removed; ReactDOM.createRoot for React 18.
+11. Print report: middot and dash literals fixed, ranges print as "X to Y",
+    print() waits for fonts.ready, asking price coerced to a number.
+12. Analytics load only from compliance.js after consent. The GTM and
+    analytics loader tags and the Reddit pixel were removed from app, index,
+    pricing, dashboard, onboarding, analyze and risk-check pages.
+13. Reasoning tab hidden when there is no payload; support button moved
+    clear of the chat widget; mobile button CSS that overrode the design
+    system removed; aria-label="Close" on 16 icon buttons; a :focus-visible
+    rule; a readable faint-text token.
+14. House style: 229 dashes rewritten across 13 user-facing files.
+    scripts/check_frontend.js enforces no em or en dashes, "users" and
+    "admin" wording and no vendor names; 60 older pages are listed in
+    PENDING_SWEEP and will be cleaned in a follow-up. New
+    test_frontend_house_style.py runs the check in CI.
+
+### Admin and operations
+
+15. GTM content never invents statistics. social_engine and content_engine
+    only state a number when it comes from a data_backed source, and the
+    prompt rule says so. Facebook and Nextdoor seeds run only when the tables
+    are empty; subreddit toggle accepts enabled.
+16. admin_routes: set-credits writes a CreditAdjustment row, destructive
+    actions (wipe communities, ML backfill) need confirm:true, vendor delete
+    has a dry run, an _audit() helper records admin mutations.
+17. admin.html: 233 URLs that carried admin_key as a query string are gone;
+    one fetch wrapper sends it as a header. Alembic head is read at runtime.
+    GreatSchools and Nextdoor cruft removed; 18,701 to 16,975 lines.
+    Cost-correction routes stay because test_v5_88_07 asserts them.
+18. Drip exclusions enforced inside send_user_drip_step; email_service
+    is_email_suppressed() with a TRANSACTIONAL_EMAIL_TYPES allow list.
+19. auth_routes: _safe_internal_redirect on the post-login path.
+20. ai_cost_tracker: Opus 4.8 pricing and model labels taken from the payload.
+21. CI: ci.yml no longer masks failures with || true; DISABLE_SCHEDULER=1 and
+    FLASK_ENV=testing set for every job. requirements: gunicorn 23.0.0,
+    Werkzeug 3.0.6, authlib 1.3.1, requests 2.32.3, flask-cors 5.0.0, one
+    numpy pin.
+
+### Tests
+
+    test_week3_data_layer.py (4), test_week3_admin_hardening.py (55),
+    test_week4_data_jobs.py (16), test_frontend_house_style.py; updates to
+    test_agentic_monitor (mocks the shared cache module), test_v5_88_07,
+    test_reasoning_persistence, test_report_bridge (real parent rows),
+    test_document_parser and test_cross_reference (run without a placeholder
+    API key leaked by other modules), test_adversarial_pdfs (live-server
+    class needs TEST_BASE_URL), test_walkscore_removed (GreatSchools).
+    Full run: 2013 passed, 25 skipped (not e2e); 356 passed, 12 skipped
+    (e2e); 340 integrity checks. The analyze_full_nightmare cassette predates
+    the v5.89.355 document reader and is skipped until re-recorded with a
+    real key (it was already failing on v5.89.354 at 30.7 < 40).
+
+### Deferred, on purpose
+
+    Full extraction of the boot-time ALTER TABLE block into Alembic and the
+    app.py blueprint split (needs a Postgres rehearsal), the 60 PENDING_SWEEP
+    pages, render.yaml plan for the production database (a billing choice).
+    Note: v5.89.354's tarball shipped a stray offerwise.db; .355 and .356 do
+    not.
+
+## v5.89.355 - Week 2 of the 2026-12-24 review: the numbers a buyer acts on
+
+Every dollar and every percentage the report shows must trace to the document
+or to one of three anchors (asking, the itemized offer, the ceiling). This
+release removes the last places that invented figures, and the model calls
+whose output nobody saw.
+
+ 1. Hidden-issue predictions. Triggers now require the inspector's own risk
+    language: a stain must be tied to water or moisture or placed on a ceiling,
+    wall or subfloor ("stained grout" no longer predicts mold); an electrical
+    panel predicts hidden wiring only when a defect is named (double tap,
+    scorching, FPE, aluminum branch wiring, and so on; "panel cover screw
+    missing" is a screw); "normal wear" on a roof is not roof wear; a
+    preventive recommendation ("to prevent water penetration, caulk...") is
+    not an observation. The seeded correlations carried invented sample counts
+    (sample_size=163) that boosted probability 1.1x; they are now 0 (expert
+    priors), the boost needs 30 real observations, and probability is capped
+    at 0.85. The reserve still equals the itemized prediction list; it just
+    stops containing predictions that trivial findings produced.
+ 2. Walk-away ceiling. Now derived in the offer strategy from the same
+    components as the offer: asking minus the LOW end of documented repairs
+    minus the reserve plus any market adjustment, never below the recommended
+    offer and never above asking or the buyer's budget. The risk model's
+    10% / 5% / 3%-of-asking subtractions are gone; walk_away_basis is
+    published with the number. decision_framework and the negotiation
+    strategy read the same value.
+ 3. Strategic options quote three anchors only. The 98.5%, 93%, 92%, 95% and
+    75%-of-asking prices and the 103% escalation cap are replaced by the
+    itemized offer, the ceiling, asking, or offer plus the repairs the seller
+    would fix. The "Investor Wholesale" option (asking x 1.2 ARV minus a 20%
+    margin) is removed.
+ 4. Cross-reference counting. One seller denial is one contradiction, scored
+    against the most severe matching finding; a single "No" on a plumbing row
+    that keyword-matched five minor notes used to be five contradictions and
+    a transparency score of 0. The score formula is recalibrated: a parsed
+    form starts at 60 (+2.5 per row to 25), each contradiction costs 20, each
+    undisclosed category 10 capped at three. Edgemont rules-path transparency
+    moves from 0 to a B.
+ 5. The reader. document_parser's primary extraction now goes through
+    ai_json.call_ai_json at temperature 0 with retry-on-truncation up to a
+    16,000-token ceiling and JSON repair, and tracks cost per call. When the
+    reader is configured but every chunk fails, the result is ZERO findings
+    labelled extraction_method='ai_failed' and a low-confidence report that
+    says the document could not be read. The keyword parser runs only when no
+    key is configured (dev and test). It was the Edgemont fabrication path.
+ 6. External verification. The model sees the whole disclosure (60,000-char
+    cap) instead of its first 3,000 characters. It reports contradictions and
+    context only; a contradiction must carry a verbatim seller_quote that the
+    validator finds in the disclosure (CONTRADICTION_UNGROUNDED downgrades it
+    to context/info), and "omission" is always context with severity capped
+    at medium. The validator's combined_text is finally used.
+ 7. Risk tier comes from the property's score, not the buyer-adjusted one
+    (1.3x / 1.2x / 0.7x multipliers made the same house a different tier for
+    different buyers). Three or more deal-breaker categories is CRITICAL
+    regardless of the average.
+ 8. Fewer model calls per analysis, same report: hybrid_ai.py deleted (three
+    Sonnet calls whose output had no consumer), the buyer-concern Sonnet call
+    removed (keyword detection stays; its output reached a log line), the
+    per-finding "verification" call removed (the provenance gate already
+    marks every kept finding as quoted from the document; the old block then
+    labelled every other finding "Not verified (cost optimization)"), and
+    fix_ocr_errors no longer rewrites digital PDFs because page markers,
+    bullets, colons and TREC column letters counted as OCR noise (Edgemont
+    scored 0.81, now 0.999).
+ 9. Confidence scorer reads risk_score.category_scores / overall_risk_score /
+    risk_tier, the keys the result actually has; it read 'risk_breakdown',
+    which nothing writes, so every long PDF was "High confidence".
+10. Permit fees: the cache key includes a hash of the work lines, so the first
+    house's answer in a jurisdiction no longer serves every later house with
+    the same trade and severity; the fee total sums only fees with an
+    official source URL (uncited per-line estimates stay labelled
+    "estimated"); the fee ranges use "to" instead of a dash.
+
+Bug fixed from v5.89.354: FastCrossReferenceEngine delegated to the base engine
+with the two documents swapped when the disclosure had no parsed rows, so an
+inspection-only analysis scored risk from zero findings. Caught by the new
+tests; argument order corrected.
+
+Tests: test_week2_numbers_users_act_on.py (14). Stale assertions updated in
+test_edgemont_regression (AI failure now yields ai_failed, not rules_fallback;
+permit totals), test_permit_lookup, test_ai_output_validator,
+test_report_quality_v2. Integrity 340/340 (the hybrid_ai group is gone).
+
+## v5.89.354 - Week 1 of the 2026-12-24 review: six fixes with large blast radius
+
+ 1. Account takeover via /auth/register closed. An existing account is never
+    claimed from register (409 account_exists); before, an OAuth or magic-link
+    user with no password_hash could be taken over by anyone who knew the
+    email. Admin and developer addresses cannot register by password at all
+    (403 verified_flow_required); they sign in with Google or a sign-in link.
+ 2. Admin requires mailbox proof. New users.email_verified_at is set by the
+    flows that prove the mailbox (Google and Facebook callbacks, magic link,
+    completed password reset) and is_admin() requires it alongside the admin
+    email. Alembic a4c7e1b9d2f6 adds the column and backfills every user who
+    ever signed in through OAuth or a magic link, so existing admin sessions
+    keep working. Password-only admin accounts regain admin by using "email me
+    a sign-in link" once. Boot-time fallback adds the column on DBs that skip
+    alembic.
+ 3. The boot-time block that stamped alembic BACK to c9d5f2b8a173 on every
+    start is gone. It made each deploy re-run f1a9c3e7b5d2, which deletes the
+    reddit_ads rows from gtm_ad_performance. scripts/bootstrap_alembic.py owns
+    versioning.
+ 4. Stripe webhook is idempotent. stripe_events table records every event id;
+    a retry returns 200 duplicate instead of re-adding credits or minting a
+    second API key; an unexpected handler failure releases the claim and
+    returns 500 so Stripe retries. subscription.updated with status active
+    restores the buyer plan from the price id (past_due used to downgrade
+    with no way back). charge.refunded reverses a one-time credit purchase.
+    The payment-failed email links to a per-customer billing portal session
+    instead of a hard-coded test-mode URL.
+ 5. Reflected XSS closed on /truth-check and /risk-check share previews
+    (base64 fields now escaped and length-capped) and on the admin
+    access-requests pages (admin_key URL-quoted, names escaped). The
+    unauthenticated /api/admin/contractor-upgrade-francis route is deleted.
+ 6. The cross-reference engine that actually runs (FastCrossReferenceEngine)
+    no longer scores a parsed disclosure as "no disclosure". Its private
+    missing-disclosure branch predated the v5.89.121 fix and matched the word
+    "foreclosure" anywhere in the form (the TXR-1406 asks about it), producing
+    transparency 25, every finding undisclosed and "possible intentional
+    concealment" for honest sellers. It now delegates to the base engine's
+    two-case logic, the bank-owned signal is consulted only when no answers
+    were parsed, and the phrase list is limited to explicit statements that
+    no disclosure exists. Disclosure answers are tri-state: an unanswered
+    "Yes No" row is None, never "seller said No", so it cannot become a
+    contradiction (document_parser fallback, both engines).
+ 7. app.html: recOffer was read one line before its const declaration; with
+    composite_score >= 90 the report threw in the temporal dead zone, so the
+    walk-away properties could not be viewed. Fixed, and
+    scripts/check_dup_declarations.js now fails the build on any let/const
+    read before its declaration in the same function (it flags the old file).
+
+Tests: test_week1_security_and_truth.py (14) pins all of the above;
+test_e2e_auth_signup's "OAuth user adding password succeeds" case now asserts
+the refusal. Integrity 347/347.
+
+Ops: none required. After deploy, sign in once with Google or a sign-in link
+on any admin account that only ever used a password.
+
 ## v5.89.353 - Hunter.io and the outreach subsystem removed; direct-to-production ship script
 
 Francis: "strip out all the hunter.io logic, none of it worked, and remove all

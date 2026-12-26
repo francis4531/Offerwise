@@ -51,23 +51,33 @@
     loadAnalytics();
   }
 
+  // Version suffix: reuse whatever ?v= this script was loaded with so the
+  // loader is cache-busted in step with the rest of the page.
+  function versionSuffix() {
+    try {
+      var me = document.currentScript || (function() {
+        var all = document.getElementsByTagName('script');
+        for (var i = all.length - 1; i >= 0; i--) {
+          if (/\/js\/compliance\.js/.test(all[i].src || '')) return all[i];
+        }
+        return null;
+      })();
+      var m = me && me.src ? /[?&]v=([^&#]+)/.exec(me.src) : null;
+      return m ? '?v=' + m[1] : '';
+    } catch (e) { return ''; }
+  }
+
   function loadAnalytics() {
-    // Only load Google Analytics if consent was given
-    if (typeof gtag === 'undefined') {
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-KXYFZ5BYPL';
-      document.head.appendChild(s);
-      s.onload = function() {
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', 'G-KXYFZ5BYPL');
-        // Google Ads remarketing — builds audiences for retargeting campaigns
-        gtag('config', 'AW-866249339');
-      };
-    }
+    // This is the ONLY place analytics-loader.js is injected. It runs after
+    // the user accepts, or on load when consent was granted earlier. The
+    // loader fetches GA4 / Google Ads / Reddit IDs from the server and
+    // initialises each SDK (see /static/analytics-loader.js).
+    if (window.__ow_analytics_loaded) return;
+    if (document.querySelector('script[src*="/static/analytics-loader.js"]')) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = '/static/analytics-loader.js' + versionSuffix();
+    document.head.appendChild(s);
   }
 
   // ========================================
@@ -137,7 +147,7 @@
       disclaimer.innerHTML =
         '<span style="font-size:16px;flex-shrink:0;margin-top:1px;">⚠️</span>' +
         '<div style="flex:1;">' +
-          '<strong style="color:#e2e8f0;">AI-Generated Analysis</strong> — ' +
+          '<strong style="color:#e2e8f0;">AI-Generated Analysis.</strong> ' +
           'This analysis is produced by AI and is for informational purposes only. ' +
           'It is not legal, financial, or professional advice. Always verify findings independently ' +
           'and consult qualified professionals before making real estate decisions.' +
