@@ -24,6 +24,12 @@ os.environ.setdefault('FLASK_ENV', 'testing')
 os.environ.setdefault('SECRET_KEY', 'test-forum-scanner-32chars-ok!!')
 os.environ.setdefault('DATABASE_URL', 'sqlite:///test_forum_scanner.db')
 os.environ.setdefault('ADMIN_KEY', 'test-admin-key')
+# v5.89.359: rate limiting must be switched off BEFORE app.py is imported.
+# app.py reads RATELIMIT_ENABLED from the environment and then calls
+# limiter.init_app(); setting app.config['RATELIMIT_ENABLED'] = False afterwards
+# (as the classes below also do) is ignored by Flask-Limiter. Once v5.89.356 put
+# /api/auth/magic-link at 5 per hour, the sixth magic-link request here got 429.
+os.environ['RATELIMIT_ENABLED'] = 'false'
 
 
 # ── Single shared app instance for the whole test file ──────────────────────
@@ -39,6 +45,19 @@ def _get_app():
         spec.loader.exec_module(mod)
     mod = sys.modules['app']
     return mod.app, mod.db
+
+
+def _clear_scanned_threads(session):
+    """Delete scanned threads, and the reply drafts that point at them first.
+
+    v5.89.359: since v5.89.356 the SQLite test database enforces foreign keys
+    (PRAGMA foreign_keys=ON), so deleting gtm_scanned_threads while
+    gtm_reddit_drafts rows still reference them fails with
+    "FOREIGN KEY constraint failed".
+    """
+    from models import GTMRedditDraft, GTMScannedThread
+    session.query(GTMRedditDraft).delete()
+    session.query(GTMScannedThread).delete()
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -655,7 +674,6 @@ class TestScanPipeline(unittest.TestCase):
     def test_relevant_posts_reach_ai(self, mock_ai, mock_reddit, mock_bp, mock_fb, mock_nd):
         """Posts with keyword hits are passed to AI scoring."""
         from gtm.forum_scanner import run_scan
-        from models import GTMScannedThread
         import uuid
 
         # v5.89.310: this test asserts that posts SURVIVE dedup, so it must control its
@@ -667,7 +685,7 @@ class TestScanPipeline(unittest.TestCase):
         # Safe: the sibling dedup test (test_duplicate_posts_skipped) inserts the row it
         # needs itself rather than relying on leftovers.
         with self.app.app_context():
-            self.db.session.query(GTMScannedThread).delete()
+            _clear_scanned_threads(self.db.session)
             self.db.session.commit()
 
         # uuid4, not time.time(): a timestamp can repeat across processes/reruns, and
@@ -707,7 +725,7 @@ class TestScanPipeline(unittest.TestCase):
     def test_duplicate_posts_skipped(self, mock_ai, mock_reddit, mock_bp):
         """Posts already in DB as qualified are not re-scored."""
         from gtm.forum_scanner import run_scan
-        from models import GTMTargetSubreddit, GTMScannedThread
+        from models import GTMTargetSubreddit
         import uuid
 
         # v5.89.310: hermetic precondition. Without it, leftover GTMScannedThread rows can
@@ -715,7 +733,7 @@ class TestScanPipeline(unittest.TestCase):
         # passes while proving nothing about dedup. Clear the table, then assert the first
         # scan actually scored something before comparing (see assertion below).
         with self.app.app_context():
-            self.db.session.query(GTMScannedThread).delete()
+            _clear_scanned_threads(self.db.session)
             self.db.session.commit()
 
         mock_bp.return_value = []
@@ -727,11 +745,11 @@ class TestScanPipeline(unittest.TestCase):
 
         with self.app.app_context():
             if not GTMTargetSubreddit.query.filter_by(platform='reddit', enabled=True).first():
-                db.session.add(GTMTargetSubreddit(
+                self.db.session.add(GTMTargetSubreddit(
                     name='FirstTimeHomeBuyer', platform='reddit',
                     priority=1, notes='Test', enabled=True
                 ))
-                db.session.commit()
+                self.db.session.commit()
             stats1 = run_scan(self.db.session)
             ai_calls_1 = mock_ai.call_count
             stats2 = run_scan(self.db.session)
@@ -776,7 +794,7 @@ class TestScanPipeline(unittest.TestCase):
     def test_draft_created_for_high_score(self, mock_ai, mock_reddit, mock_bp):
         """AI score >= MIN_AI_SCORE creates a GTMRedditDraft."""
         from gtm.forum_scanner import run_scan, MIN_AI_SCORE
-        from models import GTMTargetSubreddit, GTMScannedThread, db
+        from models import GTMTargetSubreddit
         import uuid
 
         # v5.89.310: same hermetic precondition as test_relevant_posts_reach_ai — this
@@ -785,7 +803,7 @@ class TestScanPipeline(unittest.TestCase):
         # fail this for reasons unrelated to draft creation. uuid4 over time.time()
         # because a timestamp can repeat across processes/reruns.
         with self.app.app_context():
-            self.db.session.query(GTMScannedThread).delete()
+            _clear_scanned_threads(self.db.session)
             self.db.session.commit()
 
         mock_bp.return_value = []
@@ -797,11 +815,11 @@ class TestScanPipeline(unittest.TestCase):
 
         with self.app.app_context():
             if not GTMTargetSubreddit.query.filter_by(platform='reddit').first():
-                db.session.add(GTMTargetSubreddit(
+                self.db.session.add(GTMTargetSubreddit(
                     name='FirstTimeHomeBuyer', platform='reddit', priority=1,
                     notes='Test target', enabled=True
                 ))
-                db.session.commit()
+                self.db.session.commit()
             stats = run_scan(self.db.session)
 
         self.assertGreater(stats['drafts_created'], 0,
@@ -821,10 +839,9 @@ class TestScanPipeline(unittest.TestCase):
         # v5.89.310: hermetic + uuid, same reason as the sibling tests. Asserting
         # drafts_created == 0 is trivially true if dedup blocked every post, so the
         # precondition matters even though this assertion can't fail loudly.
-        from models import GTMScannedThread
         import uuid
         with self.app.app_context():
-            self.db.session.query(GTMScannedThread).delete()
+            _clear_scanned_threads(self.db.session)
             self.db.session.commit()
         unique_id = f'low_score_{uuid.uuid4().hex}'
         posts = self._make_posts(["Inspector found minor paint peeling issue"])

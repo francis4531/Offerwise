@@ -1,3 +1,34 @@
+## v5.89.359 - CI green again; the release gate runs every suite CI runs
+
+No application changes.
+
+CI failed on v5.89.357 and v5.89.358 with 7 failures in test_forum_scanner.py,
+and .358 still reached production: the Release gate ran only the unit tests,
+so the e2e suite and the isolated files never gated a deploy.
+
+ 1. test_forum_scanner.py, foreign keys (3 tests). Since v5.89.356 the SQLite
+    test database enforces foreign keys, and the test deleted
+    gtm_scanned_threads while gtm_reddit_drafts rows still pointed at them.
+    A helper now deletes the drafts first.
+ 2. test_forum_scanner.py, rate limit (4 tests). The test switched rate
+    limiting off with app.config after Flask-Limiter had already started,
+    which it ignores; with /api/auth/magic-link at 5 per hour (v5.89.356) the
+    sixth request got 429. RATELIMIT_ENABLED=false is now set in the
+    environment before app.py is imported, which app.py honors. Also fixed two
+    references to an undefined `db` in that file that only ran when the test
+    subreddit was missing.
+ 3. release.yml gate now also runs the e2e suite, test_all_60_workflows.py
+    and the four isolated files, each in its own process and database, the
+    same way ci.yml does. Gate timeout 30 -> 50 minutes.
+    test_release_pipeline.py fails if a file CI runs is missing from the gate.
+ 4. scripts/ow_release.sh no longer refuses to run because origin/staging has
+    a commit main lacks. Staging was retired in v5.89.358 and its last commit
+    (v5.89.357) is superseded by .358, so the check blocked every release.
+
+Run locally with the gate's environment: unit 2020 passed, e2e 356,
+all_60_workflows 291, coverage_final 89, coverage_gaps 167,
+e2e_onboarding_drip 30, forum_scanner 74. No failures.
+
 ## v5.89.358 - Push to main, production follows; staging retired
 
 No application changes.

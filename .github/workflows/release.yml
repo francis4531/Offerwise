@@ -3,7 +3,7 @@ name: Release (main -> production)
 # One push does the whole release. No staging environment.
 #
 #   git push origin main
-#     -> gate: guards, integrity suite, unit tests, VERSION above what is live,
+#     -> gate: guards, integrity suite, unit + e2e + isolated tests, VERSION above what is live,
 #              sw.js stamped, CHANGELOG entry present
 #     -> fast-forward the `production` branch to the same commit
 #     -> Render auto-deploys the production service from `production`
@@ -44,7 +44,7 @@ jobs:
   gate:
     name: Gates (guards, integrity, unit tests)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     outputs:
       version: ${{ steps.ver.outputs.version }}
     steps:
@@ -97,6 +97,31 @@ jobs:
 
       - name: Unit tests
         run: python -m pytest -q -p no:cacheprovider -m "not e2e" --maxfail=20
+
+      # v5.89.359: the gate used to stop at the unit tests, so the e2e suite and
+      # the isolated files (about 1,000 tests that CI runs) never gated a deploy.
+      # v5.89.358 reached production with CI red on test_forum_scanner.py. These
+      # are the same suites ci.yml runs, each in its own process and database.
+      - name: e2e suite
+        env:
+          DATABASE_URL: sqlite:///test_e2e.db
+        run: python -m pytest -q -p no:cacheprovider -m "e2e" --maxfail=20
+
+      - name: Isolated suites (set env at import, one process each)
+        env:
+          PYTEST_ISOLATED: "1"
+        run: |
+          set -uo pipefail
+          fail=0
+          DATABASE_URL=sqlite:///test_isolated.db \
+            python -m pytest -q -p no:cacheprovider test_all_60_workflows.py || fail=1
+          for f in test_coverage_final.py test_coverage_gaps.py \
+                   test_e2e_onboarding_drip.py test_forum_scanner.py; do
+            echo "===== isolated: $f ====="
+            # these set their own DATABASE_URL at import; don't hand them the shared one
+            env -u DATABASE_URL python -m pytest -q -p no:cacheprovider "$f" || fail=1
+          done
+          exit $fail
 
   promote:
     name: Fast-forward production

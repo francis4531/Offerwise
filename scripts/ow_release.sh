@@ -41,9 +41,6 @@ MAIN_VER="$(git show origin/main:VERSION 2>/dev/null | tr -d '[:space:]' || echo
 [ "$VER" != "$MAIN_VER" ] || die "v$VER is already on main; bump VERSION"
 grep -q "offerwise-v$VER" static/sw.js || die "static/sw.js CACHE_NAME is not 'offerwise-v$VER' (run scripts/stamp_assets.py)"
 grep -q "^## v$VER" CHANGELOG.md || die "CHANGELOG.md has no '## v$VER' entry"
-if git rev-parse --verify -q origin/staging >/dev/null && ! git merge-base --is-ancestor origin/staging HEAD; then
-  die "origin/staging has commits you do not have; git pull --rebase origin staging first"
-fi
 if ! git merge-base --is-ancestor origin/main HEAD; then
   die "origin/main has commits that are not on this branch; git rebase origin/main first (promotion is fast-forward only)"
 fi

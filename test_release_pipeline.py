@@ -56,6 +56,20 @@ class TestReleasePipeline(unittest.TestCase):
         for needle in ('sort -V', 'static/sw.js', 'CHANGELOG.md', 'run_ci_integrity.py', 'prepackage_guard.py'):
             self.assertIn(needle, run)
 
+    def test_gate_runs_every_suite_ci_runs(self):
+        """v5.89.359: a deploy must not skip suites CI runs. .358 shipped with CI red
+        because the gate ran only the unit tests."""
+        wf = self._wf('release.yml')
+        run = ' '.join(s.get('run', '') for s in wf['jobs']['gate']['steps'])
+        self.assertIn('-m "not e2e"', run)
+        self.assertIn('-m "e2e"', run)
+        ci = self._wf('ci.yml')
+        ci_run = ' '.join(s.get('run', '') for s in ci['jobs']['test']['steps'])
+        for f in ('test_all_60_workflows.py', 'test_coverage_final.py', 'test_coverage_gaps.py',
+                  'test_e2e_onboarding_drip.py', 'test_forum_scanner.py'):
+            if f in ci_run:
+                self.assertIn(f, run, f'{f} runs in CI but not in the release gate')
+
 
 if __name__ == '__main__':
     unittest.main()
