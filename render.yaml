@@ -3,6 +3,7 @@ services:
     name: offerwise
     runtime: docker
     branch: main
+    autoDeploy: true   # v5.89.357: the Release workflow fast-forwards main; Render deploys it
     # Standard (2GB RAM, 1 CPU): needed for ML training. The sentence-transformer
     # embedder is ~250MB; two gunicorn workers each hold their own copy plus the
     # training subprocess needs its own embedder + XGBoost working memory. Starter
@@ -89,6 +90,7 @@ services:
     runtime: docker
     plan: starter
     branch: staging
+    autoDeploy: true   # v5.89.357: every push to staging deploys here first
     dockerfilePath: ./Dockerfile
     disk:
       name: docrepo-staging

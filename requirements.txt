@@ -1,7 +1,7 @@
 flask==3.0.0
-flask-cors==4.0.0
+flask-cors==5.0.0
 flask-compress==1.14
-gunicorn==21.2.0
+gunicorn==23.0.0
 
 # PDF Processing
 pdfplumber==0.10.3
@@ -21,8 +21,7 @@ google-cloud-vision==3.7.2
 # paddlepaddle==2.6.2  # CPU version
 # numpy<2.0  # Required by PaddleOCR
 
-# NumPy - Still needed by other packages
-numpy>=1.24.0,<2.0  # Compatible with scikit-learn
+# NumPy is pinned once, in the ML inference section below (numpy==1.26.4).
 
 # Authentication & Database
 Flask-SQLAlchemy==3.0.5
@@ -31,9 +30,9 @@ Flask-SQLAlchemy==3.0.5
 SQLAlchemy>=2.0.23,<2.1
 Flask-Login==0.6.3
 Flask-Limiter==3.5.0  # Rate limiting for security
-authlib==1.3.0
-requests==2.31.0
-Werkzeug==3.0.1
+authlib==1.3.1
+requests==2.32.3
+Werkzeug==3.0.6
 
 # Payment Processing
 stripe==7.9.0

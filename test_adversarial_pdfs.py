@@ -534,9 +534,11 @@ class TestTruthCheckEndToEnd(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.base_url = os.environ.get('TEST_BASE_URL', 'http://localhost:5000')
-        if not os.environ.get('ANTHROPIC_API_KEY'):
-            raise unittest.SkipTest("ANTHROPIC_API_KEY not set")
+        cls.base_url = os.environ.get('TEST_BASE_URL', '')
+        # Live-server test: needs an explicit TEST_BASE_URL and a real key. Other
+        # modules export a placeholder key, so the key alone must not opt in.
+        if not cls.base_url or not os.environ.get('ANTHROPIC_API_KEY', '').startswith('sk-ant-'):
+            raise unittest.SkipTest("TEST_BASE_URL and a real ANTHROPIC_API_KEY are required")
 
     def _check(self, pdf_bytes):
         import requests

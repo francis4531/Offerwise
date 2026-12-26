@@ -254,25 +254,25 @@ def api_gtm_bp_blog():
             ("How to Calculate the Right Offer Price Using Data, Not Guesswork", "offer_strategy"),
             ("The Real Cost of Foundation Repairs in California (2026 Data)", "foundation_costs"),
             ("5 Red Flags in Seller Disclosures That Most Buyers Miss", "red_flags"),
-            ("How to Negotiate $50K Off Your Home Purchase Using Inspection Data", "negotiation"),
-            ("Why 87% of Seller Disclosures Have Gaps (And What to Do About It)", "transparency_gap"),
+            ("How to Negotiate a Better Price Using Inspection Data", "negotiation"),
+            ("Why Seller Disclosures So Often Have Gaps (And What to Do About It)", "transparency_gap"),
             ("The Complete Guide to Understanding Your Home Inspection Report", "inspection_guide"),
             ("How ZIP Code Affects Your Repair Costs (California Data)", "zip_costs"),
         ]
         topic_title, topic_key = random.choice(topics)
         
-        avg_score = stats.get('avg_offer_score', 62)
-        avg_repair = stats.get('avg_repair_cost', 18500)
-        avg_transparency = stats.get('avg_transparency_score', 64)
-        avg_findings = stats.get('avg_findings_per_property', 8)
-        
+        from gtm.content_engine import stats_prompt_context, NO_DATA_PROMPT_RULE
+        data_context = stats_prompt_context(stats)
+        data_rule = (f"- Include real data points from our platform: {data_context}"
+                     if data_context else f"- {NO_DATA_PROMPT_RULE}")
+
         prompt = f"""Write a 600-800 word blog post for BiggerPockets about: "{topic_title}"
 
 This is for our company member blog on BiggerPockets. We are OfferWise (getofferwise.ai) — an AI tool that analyzes seller disclosures and inspection reports to give homebuyers data-backed offer recommendations, risk scores, and repair cost breakdowns.
 
 REQUIREMENTS:
 - Write as the OfferWise team, first person plural ("we", "our data shows")
-- Include real data points from our platform: average {avg_findings} findings per property, average repair costs of ${avg_repair:,}, average transparency score of {avg_transparency}%, average OfferScore of {avg_score}/100
+{data_rule}
 - Include 2-3 clear product mentions with HTML links: <a href="https://www.getofferwise.ai">OfferWise</a>
 - End with a strong CTA: 'Try OfferWise free — <a href="https://www.getofferwise.ai">upload your seller disclosure and inspection report</a> and get a full analysis in 60 seconds.'
 - Use specific examples and numbers, not generic advice
@@ -764,8 +764,12 @@ def api_gtm_update_subreddit(sub_id):
             sub.priority = int(data['priority'])
         if 'notes' in data:
             sub.notes = data['notes']
-        if 'active' in data:
-            sub.active = bool(data['active'])
+        # The UI sends `enabled`; older callers sent `active`. The column the
+        # forum scanner filters on is `enabled`, so both names persist there.
+        if 'enabled' in data:
+            sub.enabled = bool(data['enabled'])
+        elif 'active' in data:
+            sub.enabled = bool(data['active'])
         _db.session.commit()
         return jsonify({"status": "updated", "subreddit": sub.to_dict()})
     except Exception as e:
@@ -1067,21 +1071,8 @@ def api_fb_generate():
         stats   = collect_aggregate_stats(_db.session, models)
         group   = data.get('target_group', 'First Time Home Buyers - Bay Area CA')
 
-        avg_repair  = stats.get('avg_repair_cost', 18500)
-        avg_score   = stats.get('avg_offer_score', 62)
-        avg_transp  = stats.get('avg_transparency_score', 64)
-        avg_finds   = stats.get('avg_findings_per_property', 8)
-        deal_pct    = stats.get('deal_breakers_pct', 16)
-
-        pillar_prompts = {
-            'what_were_seeing':    f'Share data-driven insight: average repair costs are ${avg_repair:,}, average OfferScore is {avg_score}/100, {deal_pct}% of properties have deal-breakers. Make it feel like insider knowledge from analyzing hundreds of Bay Area properties.',
-            'first_timer_tuesday': 'Write a first-timer tip about reading inspection reports or seller disclosures. Use a specific, surprising example.',
-            'did_you_know':        f'Share a surprising disclosure fact. Sellers disclose only about {avg_transp}% of what inspectors find. Use a concrete story format.',
-            'real_numbers':        f'Share what repairs actually cost. Average ${avg_repair:,} per property, {avg_finds} findings each. Give specific numbers for one repair type.',
-            'red_flag_friday':     'Share one specific red flag buyers miss in inspections or disclosures. Be specific and practical.',
-            'community_qa':        'Ask an engaging question that homebuyers and agents will want to answer from their own experience.',
-            'weekly_digest':       f'Weekly roundup: avg repairs ${avg_repair:,}, avg score {avg_score}/100. Make it feel like a useful weekly data brief.',
-        }
+        from gtm.content_engine import pillar_prompt_hints
+        pillar_prompts = pillar_prompt_hints(stats, 'facebook')
         pillar_hint = pillar_prompts.get(pillar['key'], pillar_prompts['community_qa'])
 
         prompt = f"""You are writing a Facebook group post for OfferWise (getofferwise.ai) to be posted in the group "{group}".
@@ -1158,22 +1149,23 @@ def api_social_reply_generate():
         today   = _date.today()
         models  = {'Analysis': Analysis}
         stats   = collect_aggregate_stats(_db.session, models)
-        avg_repair = stats.get('avg_repair_cost', 18500)
-        avg_score  = stats.get('avg_offer_score', 62)
+        from gtm.content_engine import stats_prompt_context, NO_DATA_PROMPT_RULE
+        data_context = stats_prompt_context(stats)
+        data_line = f' {data_context}' if data_context else f' {NO_DATA_PROMPT_RULE}'
 
         platform_label = 'Facebook group' if platform == 'facebook' else 'Nextdoor neighborhood'
         post_context = f'\n\nPost being replied to:\n{post_text}' if post_text else ''
 
         prompt = f"""You are writing a reply for Francis, a real estate analytics expert, to post in a {platform_label}.
 
-CONTEXT: OfferWise (getofferwise.ai) analyzes inspection reports and seller disclosures. Average repair cost in Bay Area: ${avg_repair:,}. Average OfferScore: {avg_score}/100.{post_context}
+CONTEXT: OfferWise (getofferwise.ai) analyzes inspection reports and seller disclosures.{data_line}{post_context}
 
 REPLY RULES (critical):
 - Be genuinely helpful. Answer the question or add real value first.
 - NO direct promotion. Do not say "check out OfferWise" or mention the product by name in the reply itself.
-- One subtle signal is allowed: reference your expertise naturally, e.g. "In my work analyzing hundreds of Bay Area inspection reports, I've seen..."
+- One subtle signal is allowed: reference your expertise naturally, e.g. "In my work analyzing Bay Area inspection reports, I've seen..." Do not claim a volume of reports analyzed.
 - Keep it 2-4 sentences. Conversational, warm, specific.
-- If the post is about repairs, disclosures, or offer strategy — lead with a concrete data point.
+- If the post is about repairs, disclosures, or offer strategy, lead with a concrete, practical point. Only cite a number that appears in CONTEXT above.
 - End naturally — no CTA, no link, no hashtags.
 
 Return JSON only: {{"reply_text": "the reply"}}"""
@@ -1362,20 +1354,8 @@ def api_nd_generate():
         stats        = collect_aggregate_stats(_db.session, models)
         neighborhood = data.get('target_neighborhood', 'San Jose, CA')
 
-        avg_repair = stats.get('avg_repair_cost', 18500)
-        avg_score  = stats.get('avg_offer_score', 62)
-        avg_transp = stats.get('avg_transparency_score', 64)
-        deal_pct   = stats.get('deal_breakers_pct', 16)
-
-        pillar_prompts = {
-            'what_were_seeing':    f'Share what you\'re seeing in the local market: repair costs averaging ${avg_repair:,}, {deal_pct}% of properties have serious issues buyers miss.',
-            'first_timer_tuesday': 'Share one thing first-time buyers in this neighborhood should know about home inspections.',
-            'did_you_know':        f'Share that sellers only disclose about {avg_transp}% of what inspectors find. Give a local, relatable example.',
-            'real_numbers':        f'Share real repair cost data for the area. Average ${avg_repair:,} per property.',
-            'red_flag_friday':     'Share one red flag specific to California homes (foundation, old electrical, disclosure gaps).',
-            'community_qa':        'Ask neighbors a question about their home buying or selling experience.',
-            'weekly_digest':       'Share a brief local market update — what buyers should know this week.',
-        }
+        from gtm.content_engine import pillar_prompt_hints
+        pillar_prompts = pillar_prompt_hints(stats, 'nextdoor')
         pillar_hint = pillar_prompts.get(pillar['key'], pillar_prompts['community_qa'])
 
         prompt = f"""You are writing a Nextdoor post for the neighborhood "{neighborhood}" for OfferWise (getofferwise.ai).
@@ -1428,7 +1408,7 @@ Return JSON only:
 # ── Platform seed helpers ────────────────────────────────────────
 
 def _seed_fb_groups():
-    """Sync Facebook target groups — upserts on every call so URLs stay current."""
+    """Seed the Facebook target group list if the platform has no rows."""
     from models import GTMTargetSubreddit
     # (name, priority, notes, url)
     desired = [
@@ -1436,27 +1416,23 @@ def _seed_fb_groups():
         ('Bay Area Real Estate', 1, 'Verified active group. High volume Bay Area RE discussion.', 'https://www.facebook.com/groups/bayarearealestategroup'),
     ]
     try:
-        existing = {r.name: r for r in GTMTargetSubreddit.query.filter_by(platform='facebook').all()}
-        desired_names = {d[0] for d in desired}
-        for name, record in existing.items():
-            if name not in desired_names:
-                _db.session.delete(record)
+        # Seed only when the platform has zero rows (same contract as
+        # _seed_default_subreddits). Earlier versions "synced" to this list on
+        # every GET, which deleted rows the admin had added through the UI.
+        if GTMTargetSubreddit.query.filter_by(platform='facebook').count() > 0:
+            return
         for name, priority, notes, url in desired:
-            rec = existing.get(name)
-            if rec:
-                rec.url = url; rec.priority = priority; rec.notes = notes
-            else:
-                _db.session.add(GTMTargetSubreddit(
-                    name=name, platform='facebook', priority=priority, notes=notes, url=url))
+            _db.session.add(GTMTargetSubreddit(
+                name=name, platform='facebook', priority=priority, notes=notes, url=url))
         _db.session.commit()
-        logging.info(f'Synced {len(desired)} Facebook target groups')
+        logging.info(f'Seeded {len(desired)} Facebook target groups')
     except Exception as e:
         _db.session.rollback()
         logging.warning(f'FB group sync error: {e}')
 
 
 def _seed_nd_neighborhoods():
-    """Sync Nextdoor neighborhoods — upserts on every call so URLs stay current."""
+    """Seed the Nextdoor neighborhood list if the platform has no rows."""
     from models import GTMTargetSubreddit
     # (name, priority, notes, url)
     desired = [
@@ -1472,20 +1448,16 @@ def _seed_nd_neighborhoods():
         ('Berkeley, CA',       4, 'High-income market. Analytically minded buyers — great OfferWise fit.', 'https://nextdoor.com/city/berkeley--ca/'),
     ]
     try:
-        existing = {r.name: r for r in GTMTargetSubreddit.query.filter_by(platform='nextdoor').all()}
-        desired_names = {d[0] for d in desired}
-        for name, record in existing.items():
-            if name not in desired_names:
-                _db.session.delete(record)
+        # Seed only when the platform has zero rows (same contract as
+        # _seed_default_subreddits). Earlier versions "synced" to this list on
+        # every GET, which deleted rows the admin had added through the UI.
+        if GTMTargetSubreddit.query.filter_by(platform='nextdoor').count() > 0:
+            return
         for name, priority, notes, url in desired:
-            rec = existing.get(name)
-            if rec:
-                rec.url = url; rec.priority = priority; rec.notes = notes
-            else:
-                _db.session.add(GTMTargetSubreddit(
-                    name=name, platform='nextdoor', priority=priority, notes=notes, url=url))
+            _db.session.add(GTMTargetSubreddit(
+                name=name, platform='nextdoor', priority=priority, notes=notes, url=url))
         _db.session.commit()
-        logging.info(f'Synced {len(desired)} Nextdoor neighborhoods')
+        logging.info(f'Seeded {len(desired)} Nextdoor neighborhoods')
     except Exception as e:
         _db.session.rollback()
         logging.warning(f'ND neighborhood sync error: {e}')

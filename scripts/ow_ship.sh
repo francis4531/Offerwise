@@ -57,23 +57,24 @@ if ! bash "$EXTRACT_TO/scripts/ow_deploy.sh"; then
   exit 1
 fi
 
-# 4) Pause for human verification ---------------------------------------------
+# 4) Promotion is automatic (v5.89.357) ---------------------------------------
+# The Release workflow (.github/workflows/release.yml) now verifies staging and
+# fast-forwards main itself. Prompting here would let an unverified commit reach
+# production before the gate finishes, so the prompt only appears when you ask
+# for it with OW_FORCE_PROMOTE=1.
 say ""
 say "════════════════════════════════════════════════════════════════"
-say "  STAGING updated — verify it (give Render a minute to build):"
-say "      https://offerwise-staging.onrender.com"
+say "  STAGING push done for v$VER. From here it is automatic:"
+say "    Render deploys  https://offerwise-staging.onrender.com"
+say "    GitHub verifies it, promotes main, verifies production:"
+say "    https://github.com/francis4531/Offerwise/actions/workflows/release.yml"
 say "════════════════════════════════════════════════════════════════"
-printf "Promote v%s to PRODUCTION? [y/N] " "$VER"
-reply=""; read -r reply </dev/tty || true
-case "$reply" in
-  y|Y|yes|YES)
-    say ""; hr; say "  Promoting v$VER to PRODUCTION"; hr
-    bash "$HOME/offerwise-deploy/scripts/ow_promote.sh"
-    ;;
-  *)
-    say ""
-    say "• Stopped at staging — production unchanged."
-    say "  Re-run ~/ow_ship.sh and answer y when staging looks good,"
-    say "  or promote later:  bash ~/offerwise-deploy/scripts/ow_promote.sh"
-    ;;
-esac
+if [ "${OW_FORCE_PROMOTE:-0}" = "1" ]; then
+  printf "Promote v%s to PRODUCTION now, skipping the gate? [y/N] " "$VER"
+  reply=""; read -r reply </dev/tty || true
+  case "$reply" in
+    y|Y|yes|YES) say ""; hr; say "  Promoting v$VER to PRODUCTION"; hr
+                 bash "$HOME/offerwise-deploy/scripts/ow_promote.sh" ;;
+    *) say "• Left to the workflow." ;;
+  esac
+fi

@@ -44,7 +44,9 @@ NEXTDOOR_NEIGHBORHOODS = [
 ]
 
 # ── Platform-specific CTAs ────────────────────────────────────────────────────
-FB_CTA    = "\n\n🏠 **Try OfferWise free** — upload your inspection report and seller disclosure at getofferwise.ai and get your OfferScore, repair breakdown, and recommended offer price in 60 seconds. First analysis is free, no credit card needed."
+# Plain text only: Facebook renders markdown (**bold**) as literal asterisks.
+# Digit-free on purpose so a non-data-backed draft contains no numbers at all.
+FB_CTA    = "\n\n🏠 Try OfferWise free. Upload your inspection report and seller disclosure at getofferwise.ai and get your OfferScore, repair breakdown, and recommended offer price in about a minute. First analysis is free, no credit card needed."
 ND_CTA    = "\n\nIf you're in the middle of a home purchase and want a second opinion on your inspection report, check out OfferWise (getofferwise.ai) — it's free for your first property."
 
 
@@ -65,7 +67,13 @@ def generate_facebook_post(pillar_key: str, stats: dict,
         'community_qa':        _fb_community_qa,
         'weekly_digest':       _fb_weekly_digest,
     }
-    gen = generators.get(pillar_key, _fb_community_qa)
+    # Hard data gate: every pillar except community_qa cites platform
+    # statistics. Without a real sample (collect_aggregate_stats.data_backed)
+    # the draft falls back to a question post that contains no numbers at all.
+    if not stats.get('data_backed'):
+        gen = _fb_community_qa
+    else:
+        gen = generators.get(pillar_key, _fb_community_qa)
     title, body, topic_key = gen(stats, target_date, focus, db_session)
 
     body += FB_CTA
@@ -83,16 +91,16 @@ def generate_facebook_post(pillar_key: str, stats: dict,
 
 
 def _fb_what_were_seeing(stats, dt, focus, db_session):
-    avg_repair = stats.get('avg_repair_cost', 18500)
-    avg_score  = stats.get('avg_offer_score', 62)
-    deal_pct   = stats.get('deal_breakers_pct', 16)
-    cats       = stats.get('top_categories', [{'name': 'Plumbing', 'critical': 5, 'total': 38}])
-    top        = cats[0] if cats else {'name': 'plumbing', 'critical': 5, 'total': 38}
+    avg_repair = stats['avg_repair_cost']
+    avg_score  = stats['avg_offer_score']
+    deal_pct   = stats['deal_breakers_pct']
+    cats       = stats.get('top_categories') or []
+    top        = cats[0] if cats else {'name': 'plumbing', 'critical': 0, 'total': 0}
 
     title = f"📊 What we're seeing in Bay Area inspection reports right now"
     body = f"""We've been tracking inspection and disclosure data across Bay Area properties and wanted to share what we're seeing.
 
-The top issue showing up right now is **{top['name']}** — flagged in a significant number of reports, with {top.get('critical', 5)} rated as critical.
+The top issue showing up right now is **{top['name']}** — flagged in a significant number of reports, with {top.get('critical', 0)} rated as critical.
 
 A few other numbers worth knowing:
 • Average estimated repair costs: **${avg_repair:,}** per property
@@ -106,9 +114,9 @@ Has anyone had a big surprise on their inspection report recently? What category
 
 
 def _fb_first_timer(stats, dt, focus, db_session):
-    avg_findings = stats.get('avg_findings_per_property', 8)
-    avg_repair   = stats.get('avg_repair_cost', 18500)
-    transparency = stats.get('avg_transparency_score', 64)
+    avg_findings = stats['avg_findings_per_property']
+    avg_repair   = stats['avg_repair_cost']
+    transparency = stats['avg_transparency_score']
 
     title = "🏠 First-time buyer? Here's what I wish someone had told me about inspection reports"
     body = f"""A lot of first-time buyers get their inspection report and have no idea what to do with it. 47 pages, hundreds of findings, and your agent tells you "don't worry, every house has issues."
@@ -128,13 +136,13 @@ What questions do you have about navigating your inspection? Happy to help — b
 
 
 def _fb_did_you_know(stats, dt, focus, db_session):
-    transparency = stats.get('avg_transparency_score', 64)
+    transparency = stats['avg_transparency_score']
     gap = 100 - transparency
 
     title = f"🔍 Did you know: sellers only disclose about {transparency}% of what inspectors find?"
     body = f"""This one surprises a lot of people.
 
-We cross-reference seller disclosures against inspection reports across hundreds of Bay Area properties. On average, sellers disclose about **{transparency} out of 100** — meaning roughly **{gap}% of inspection findings** were never mentioned in the disclosure.
+We cross-reference seller disclosures against inspection reports across recent Bay Area analyses. On average, sellers disclose about **{transparency} out of 100** — meaning roughly **{gap}% of inspection findings** were never mentioned in the disclosure.
 
 That doesn't always mean fraud. Sometimes sellers genuinely don't know — they've lived with a slow roof leak for so long they stopped thinking about it. But sometimes they know exactly what they're not disclosing.
 
@@ -152,7 +160,7 @@ What's your experience been — did your seller's disclosure match what the insp
 
 
 def _fb_real_numbers(stats, dt, focus, db_session):
-    avg_repair = stats.get('avg_repair_cost', 18500)
+    avg_repair = stats['avg_repair_cost']
     systems = [
         ('Roof replacement',        '$15,000–$35,000'),
         ('HVAC full replacement',   '$8,000–$18,000'),
@@ -196,7 +204,7 @@ def _fb_red_flag(stats, dt, focus, db_session):
     ]
     import random
     flag, signs = random.choice(flags)
-    deal_pct = stats.get('deal_breakers_pct', 16)
+    deal_pct = stats['deal_breakers_pct']
 
     title = f"🚩 Red flag Friday: {flag}"
     body = f"""Every Friday we highlight one inspection red flag that buyers consistently underestimate.
@@ -240,10 +248,10 @@ Drop your answer below 👇"""
 
 
 def _fb_weekly_digest(stats, dt, focus, db_session):
-    avg_score  = stats.get('avg_offer_score', 62)
-    avg_repair = stats.get('avg_repair_cost', 18500)
-    deal_pct   = stats.get('deal_breakers_pct', 16)
-    transparency = stats.get('avg_transparency_score', 64)
+    avg_score  = stats['avg_offer_score']
+    avg_repair = stats['avg_repair_cost']
+    deal_pct   = stats['deal_breakers_pct']
+    transparency = stats['avg_transparency_score']
     week_str = dt.strftime('%B %d, %Y')
 
     title = f"📋 Weekly digest — Bay Area home inspection data, week of {week_str}"
@@ -283,7 +291,11 @@ def generate_nextdoor_post(pillar_key: str, stats: dict,
         'community_qa':        _nd_community_qa,
         'weekly_digest':       _nd_weekly_digest,
     }
-    gen = generators.get(pillar_key, _nd_community_qa)
+    # Same data gate as the Facebook generator: no sample, no statistics.
+    if not stats.get('data_backed'):
+        gen = _nd_community_qa
+    else:
+        gen = generators.get(pillar_key, _nd_community_qa)
     title, body, topic_key = gen(stats, target_date, city, db_session)
 
     body += ND_CTA
@@ -301,8 +313,8 @@ def generate_nextdoor_post(pillar_key: str, stats: dict,
 
 
 def _nd_what_were_seeing(stats, dt, city, db_session):
-    avg_repair = stats.get('avg_repair_cost', 18500)
-    deal_pct   = stats.get('deal_breakers_pct', 16)
+    avg_repair = stats['avg_repair_cost']
+    deal_pct   = stats['deal_breakers_pct']
     title = f"Home inspection data in {city} right now"
     body = f"""For neighbors who are buying or thinking about buying —
 
@@ -318,7 +330,7 @@ Anyone currently in escrow with questions? Happy to share what we've learned."""
 
 
 def _nd_first_timer(stats, dt, city, db_session):
-    transparency = stats.get('avg_transparency_score', 64)
+    transparency = stats['avg_transparency_score']
     title = f"Tip for first-time buyers in {city}"
     body = f"""Buying your first home here and feeling overwhelmed by the inspection report?
 
@@ -331,7 +343,7 @@ Happy to answer questions about navigating the inspection process — just went 
 
 
 def _nd_did_you_know(stats, dt, city, db_session):
-    transparency = stats.get('avg_transparency_score', 64)
+    transparency = stats['avg_transparency_score']
     title = f"Did you know: the disclosure gap in {city} homes"
     body = f"""Quick one for neighbors considering buying:
 
@@ -346,7 +358,7 @@ Anyone want to share their experience with {city} disclosure practices?"""
 
 
 def _nd_real_numbers(stats, dt, city, db_session):
-    avg_repair = stats.get('avg_repair_cost', 18500)
+    avg_repair = stats['avg_repair_cost']
     title = f"What repairs actually cost in {city} (real data)"
     body = f"""For neighbors weighing a home purchase —
 
@@ -387,8 +399,8 @@ Any tips, warnings, or things you'd do differently?"""
 
 
 def _nd_weekly_digest(stats, dt, city, db_session):
-    avg_repair = stats.get('avg_repair_cost', 18500)
-    deal_pct   = stats.get('deal_breakers_pct', 16)
+    avg_repair = stats['avg_repair_cost']
+    deal_pct   = stats['deal_breakers_pct']
     title = f"Weekly {city} real estate note"
     body = f"""Quick update for neighbors following the {city} market:
 

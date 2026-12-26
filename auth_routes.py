@@ -104,6 +104,17 @@ class _LazyList:
     def __len__(self): return len(self._resolve())
 
 DEVELOPER_EMAILS = _LazyList('DEVELOPER_EMAILS')
+ADMIN_EMAILS_GUARD = _LazyList('ADMIN_EMAILS')
+
+
+def _mark_email_verified(user):
+    """v5.89.354: record mailbox proof. Called only from flows that prove it:
+    OAuth callbacks, magic-link consumption, completed password reset."""
+    try:
+        if user is not None and not getattr(user, 'email_verified_at', None):
+            user.email_verified_at = datetime.utcnow()
+    except Exception:
+        pass
 
 # v5.89.317: free credits granted to a new signup. Raised 1 -> 10 because 1 analysis
 # isn't enough to reach the product's value moment (the disclosure-vs-inspection
@@ -124,6 +135,24 @@ _api_admin_required = DeferredDecorator(lambda: _api_admin_required_ref[0])
 _api_login_required = DeferredDecorator(lambda: _api_login_required_ref[0])
 _dev_only_gate = DeferredDecorator(lambda: _dev_only_gate_ref[0])
 _limiter = make_deferred_limiter(lambda: _limiter_ref[0])
+
+
+def _safe_internal_redirect(candidate, default='/inspector-onboarding'):
+    """Return candidate only if it is a same-site path, else default.
+
+    Rejects protocol-relative URLs ('//evil.com'), backslash variants that
+    browsers normalise to '//' ('/\\evil.com'), scheme-bearing strings and
+    control characters. A bare '/' prefix check let a magic link bounce a
+    freshly signed-in user to any host the attacker chose.
+    """
+    c = (candidate or '').strip()
+    if not c or not c.startswith('/'):
+        return default
+    if c.startswith('//') or '\\' in c or ':' in c.split('?', 1)[0]:
+        return default
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in c):
+        return default
+    return c
 
 
 def init_auth_blueprint(app, admin_required_fn, api_admin_required_fn,
@@ -478,6 +507,7 @@ def google_callback():
             logging.info("")
         
         # Log the user in
+        _mark_email_verified(user)
         login_user(user)
         user.last_login = datetime.utcnow()
         db.session.commit()
@@ -563,27 +593,29 @@ def auth_register():
     if len(name) < 1:
         return jsonify({'error': 'Please enter your name.'}), 400
     
-    # Check if email already exists
+    # v5.89.354: an existing account is never claimed from this endpoint, whether
+    # or not it has a password. Before this, an OAuth or magic-link account with
+    # no password_hash could be taken over by anyone who knew the email: the
+    # submitted password was attached and the caller logged in. The honest way
+    # to add a password to such an account is the forgot-password flow, which
+    # proves control of the mailbox first.
     existing = User.query.filter_by(email=email).first()
     if existing:
-        if existing.password_hash:
-            return jsonify({'error': 'An account with this email already exists. Please sign in.'}), 409
-        else:
-            # User exists via OAuth but no password set - let them add one
-            existing.set_password(password)
-            if not existing.name and name:
-                existing.name = name
-            db.session.commit()
-            login_user(existing)
-            existing.last_login = datetime.utcnow()
-            db.session.commit()
-            
-            needs_onboarding, redirect_url = check_user_needs_onboarding(existing)
-            return jsonify({
-                'success': True,
-                'redirect': redirect_url if redirect_url else '/settings?tab=analyses',
-                'message': 'Password added to your existing account.'
-            })
+        return jsonify({
+            'error': 'An account with this email already exists. Sign in, or use '
+                     '"Forgot password" to set a password for it.',
+            'code': 'account_exists',
+        }), 409
+
+    # Admin and developer addresses are provisioned only through flows that
+    # prove the mailbox (Google, magic link). A password signup for one of
+    # them would otherwise create an unverified privileged account.
+    _e = (email or '').strip().lower()
+    if _e in {a.lower() for a in ADMIN_EMAILS_GUARD} or _e in {d.lower() for d in DEVELOPER_EMAILS}:
+        return jsonify({
+            'error': 'This address must sign in with Google or an email sign-in link.',
+            'code': 'verified_flow_required',
+        }), 403
     
     # --- New user signup (mirrors Google OAuth flow) ---
     logging.info("NEW USER SIGNUP (Email/Password)")
@@ -783,6 +815,7 @@ def auth_login_email():
 
 
 @auth_bp.route('/auth/forgot-password', methods=['POST'])
+@_limiter.limit("5 per hour")  # SECURITY: unauthenticated email sender
 def auth_forgot_password():
     """Send password reset email"""
     data = request.get_json(silent=True) or {}
@@ -824,7 +857,7 @@ def auth_forgot_password():
         """
         
         try:
-            send_email(email, "Reset Your OfferWise Password", html_content)
+            send_email(email, "Reset Your OfferWise Password", html_content, email_type='password_reset')
             logging.info(f"Password reset email sent to {email}")
         except Exception as e:
             logging.error(f"Failed to send reset email: {e}")
@@ -875,6 +908,7 @@ def auth_reset_password(token):
     if not user.auth_provider or user.auth_provider in ('google', 'facebook', 'apple'):
         user.auth_provider = 'email'  # Now they can use email login too
     link.mark_used()
+    _mark_email_verified(user)
     db.session.commit()
     
     login_user(user)
@@ -1078,6 +1112,7 @@ def facebook_callback():
             if _attribute_inspector_referral(_share_token, user):
                 db.session.commit()
         # Log the user in
+        _mark_email_verified(user)
         login_user(user)
         user.last_login = datetime.utcnow()
         db.session.commit()
@@ -1110,6 +1145,7 @@ def facebook_callback():
 #       GET  /auth/magic/<token>  → validates token → logs user in → redirects
 
 @auth_bp.route('/api/auth/magic-link', methods=['POST'])
+@_limiter.limit("5 per hour")  # SECURITY: unauthenticated email sender; creates accounts
 def send_magic_link():
     """
     Create a passwordless login link and email it to the user.
@@ -1124,11 +1160,8 @@ def send_magic_link():
     data = request.get_json(silent=True) or {}
     email   = (data.get('email') or '').strip().lower()
     name    = (data.get('name') or '').strip()[:120]
-    redirect_to = (data.get('redirect') or '/inspector-onboarding').strip()
-
-    # Only allow safe internal redirects
-    if not redirect_to.startswith('/'):
-        redirect_to = '/inspector-onboarding'
+    # Only allow safe internal redirects (no '//host', no backslashes, no scheme)
+    redirect_to = _safe_internal_redirect(data.get('redirect'))
 
     if not email or '@' not in email or '.' not in email:
         return jsonify({'error': 'Please enter a valid email address.'}), 400
@@ -1219,7 +1252,7 @@ def send_magic_link():
         </div>
         """
 
-        send_email(email, "Sign in to OfferWise — Your InterNACHI Portal", html)
+        send_email(email, "Sign in to OfferWise — Your InterNACHI Portal", html, email_type='magic_link')
         logging.info(f"📧 Magic link email sent to {email}")
 
         return jsonify({
@@ -1238,9 +1271,7 @@ def consume_magic_link(token):
     Validate a magic link token, log the user in, and redirect.
     Query param ?redirect= controls final destination (default /inspector-onboarding).
     """
-    redirect_to = request.args.get('redirect', '/inspector-onboarding').strip()
-    if not redirect_to.startswith('/'):
-        redirect_to = '/inspector-onboarding'
+    redirect_to = _safe_internal_redirect(request.args.get('redirect'))
 
     link = MagicLink.query.filter_by(token=token).first()
 
@@ -1257,6 +1288,7 @@ def consume_magic_link(token):
     link.mark_used()
 
     # Log the user in
+    _mark_email_verified(user)
     login_user(user, remember=True)
     user.last_login = datetime.utcnow()
     db.session.commit()

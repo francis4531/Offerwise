@@ -251,8 +251,18 @@ class RiskScoringModel:
                 buyer_profile
             )
         
-        # Determine risk tier
-        risk_tier = self._determine_risk_tier(buyer_adjusted_score)
+        # Determine risk tier from the PROPERTY's score (v5.89.355). The tier
+        # drives contingencies, the negotiation posture and the inspection
+        # window; multiplying it by buyer psychology (1.3x for low tolerance,
+        # 0.7x for "afraid of losing the house") made the same house a
+        # different tier for different buyers. buyer_adjusted_score is still
+        # reported as its own field for the Match section.
+        risk_tier = self._determine_risk_tier(overall_score)
+        # Three or more deal-breaker categories is CRITICAL whatever the
+        # average says; an average hides a house where several systems have
+        # failed. This is a property fact, not a buyer multiplier.
+        if len(deal_breakers) >= 3 and risk_tier != "CRITICAL":
+            risk_tier = "CRITICAL"
         
         return PropertyRiskScore(
             property_address="",  # To be filled by caller
@@ -664,25 +674,14 @@ class RiskScoringModel:
     ) -> float:
         """Calculate the price above which the deal doesn't make sense"""
         
-        # Base threshold: asking price minus repairs
+        # v5.89.355: asking minus documented repairs, bounded by the buyer's
+        # budget. The 10% / 5% / 3% of asking that used to be subtracted here
+        # were flat percentages no line item defends; the offer strategy now
+        # publishes the walk-away ceiling it derives from its own components
+        # (offerwise_intelligence) and this value is only the fallback.
         threshold = property_price - total_repair_cost
-        
-        # Adjust for risk score
-        # Higher risk = lower threshold (need bigger discount)
-        if risk_score > 75:
-            threshold -= property_price * 0.10  # Additional 10% discount
-        elif risk_score > 50:
-            threshold -= property_price * 0.05  # Additional 5% discount
-        
-        # Apply buyer profile
-        if buyer_profile:
-            # If buyer has low repair tolerance, lower threshold
-            if buyer_profile.repair_tolerance == "low":
-                threshold -= property_price * 0.03
-            
-            # If buyer's max budget is constraint
-            if buyer_profile.max_budget:
-                threshold = min(threshold, buyer_profile.max_budget)
+        if buyer_profile and buyer_profile.max_budget:
+            threshold = min(threshold, buyer_profile.max_budget)
         
         return max(0, threshold)
 

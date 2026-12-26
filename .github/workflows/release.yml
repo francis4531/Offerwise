@@ -1,0 +1,171 @@
+name: Release (staging -> production)
+
+# One push does the whole release.
+#
+#   git push origin staging
+#     -> Render auto-deploys the staging service from the `staging` branch
+#     -> this workflow: gates (guards, integrity, unit tests)
+#                       waits until staging serves the pushed VERSION
+#                       smoke-tests staging (app mounts, API answers)
+#                       fast-forwards `main` to the same commit
+#     -> Render auto-deploys the production service from `main`
+#     -> this workflow waits until production serves the VERSION and smokes it
+#
+# Promotion is fast-forward only and refuses a VERSION lower than what main
+# already carries, so a stale branch can never roll production back. Nothing
+# here needs a Render API key: deploy completion is observed through
+# /api/version on each service, which is the same signal a person would check.
+#
+# Manual escape hatches:
+#   - workflow_dispatch with promote=false deploys staging only.
+#   - Pushing to main directly still works (Render deploys it) but skips the
+#     staging gate; keep that for emergencies.
+
+on:
+  push:
+    branches: ["staging"]
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: "Promote to production after staging passes"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  STAGING_URL: https://offerwise-staging.onrender.com
+  PROD_URL: https://www.getofferwise.ai
+  DISABLE_SCHEDULER: "1"
+  FLASK_ENV: testing
+  DATABASE_URL: sqlite:///test_coverage.db
+  SECRET_KEY: ci-release-secret
+
+jobs:
+  gate:
+    name: Gates (guards, integrity, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: ver
+        name: Read VERSION and refuse a regression against main
+        run: |
+          set -euo pipefail
+          VER="$(cat VERSION | tr -d '[:space:]')"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          git fetch origin main --depth=1 || true
+          MAIN_VER="$(git show origin/main:VERSION 2>/dev/null | tr -d '[:space:]' || echo 0.0.0)"
+          echo "staging VERSION=$VER  main VERSION=$MAIN_VER"
+          if [ "$(printf '%s\n%s\n' "$MAIN_VER" "$VER" | sort -V | tail -1)" != "$VER" ]; then
+            echo "::error::VERSION $VER is lower than main's $MAIN_VER. Bump VERSION before pushing."; exit 1
+          fi
+          if [ "$VER" = "$MAIN_VER" ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::VERSION $VER already shipped from a different commit. Bump VERSION."; exit 1
+          fi
+          grep -q "offerwise-v$VER" static/sw.js || { echo "::error::static/sw.js CACHE_NAME is not stamped $VER"; exit 1; }
+          grep -q "^## v$VER" CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for v$VER"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install pytest vcrpy
+
+      - name: Static guards
+        run: |
+          node scripts/check_jsx.js static/app.html
+          node scripts/check_dup_declarations.js
+          node scripts/check_frontend.js
+          python scripts/check_html_js.py
+          python scripts/prepackage_guard.py
+
+      - name: Integrity suite
+        run: python run_ci_integrity.py
+
+      - name: Unit tests
+        run: python -m pytest -q -p no:cacheprovider -m "not e2e" --maxfail=20
+
+  staging:
+    name: Wait for staging and smoke it
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Wait until staging serves v${{ needs.gate.outputs.version }}
+        run: bash scripts/ci/wait_for_version.sh "$STAGING_URL" "${{ needs.gate.outputs.version }}" 1800
+      - name: Install Playwright
+        run: |
+          pip install playwright requests
+          python -m playwright install --with-deps chromium
+      - name: App mounts on staging
+        run: python scripts/smoke_test.py --url "$STAGING_URL/static/app.html" --timeout 40
+      - name: API answers on staging
+        run: bash scripts/ci/http_smoke.sh "$STAGING_URL"
+
+  promote:
+    name: Fast-forward main
+    needs: [gate, staging]
+    if: ${{ github.event_name == 'push' || github.event.inputs.promote == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push the verified commit to main (fast-forward only)
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main has commits that are not on staging. Rebase staging onto main and push again."; exit 1
+          fi
+          if [ "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" ]; then
+            echo "main already at this commit"; exit 0
+          fi
+          git push origin HEAD:main
+          echo "main -> $(git rev-parse --short HEAD) (v${{ needs.gate.outputs.version }})"
+
+  production:
+    name: Wait for production and smoke it
+    needs: [gate, promote]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Wait until production serves v${{ needs.gate.outputs.version }}
+        run: bash scripts/ci/wait_for_version.sh "$PROD_URL" "${{ needs.gate.outputs.version }}" 1800
+      - name: Install Playwright
+        run: |
+          pip install playwright requests
+          python -m playwright install --with-deps chromium
+      - name: App mounts on production
+        run: python scripts/smoke_test.py --url "$PROD_URL/static/app.html" --timeout 40
+      - name: API answers on production
+        run: bash scripts/ci/http_smoke.sh "$PROD_URL"
+      - name: Summary
+        run: echo "### v${{ needs.gate.outputs.version }} is live on production" >> "$GITHUB_STEP_SUMMARY"

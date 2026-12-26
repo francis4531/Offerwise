@@ -550,7 +550,11 @@ class OfferWiseIntelligence:
         # Analyze buyer's free-text input to understand their priorities
         logger.info("🎯 Analyzing buyer concerns...")
         t0 = time.time()
-        buyer_concerns = detect_buyer_concerns(buyer_profile.biggest_regret, self.anthropic_api_key)
+        # v5.89.355: keyword detection only. The Sonnet call that used to run
+        # here produced primary_concerns that reached a log line and nothing
+        # else (v5.89.250 removed them from the price). One fewer model call
+        # per analysis.
+        buyer_concerns = detect_buyer_concerns(buyer_profile.biggest_regret, None)
         timing['buyer_concerns'] = time.time() - t0
         
         # ✨ PHASE 1: FIX OCR ERRORS BEFORE PARSING
@@ -813,68 +817,21 @@ class OfferWiseIntelligence:
             except Exception as cp_err:
                 logger.debug(f"ML cost prediction skipped: {cp_err}")
         
-        # ✨ PHASE 1: ADD CONFIDENCE SCORES TO FINDINGS
-        if self.ai_helper.enabled and inspection_doc.inspection_findings:
-            logger.info(f"🎯 Calculating confidence scores for {len(inspection_doc.inspection_findings)} findings...")
-            
-            t0 = time.time()
-            # Verify top 1 most expensive finding (SPEED OPTIMIZATION: reduced from 2)
-            sorted_findings = sorted(
-                inspection_doc.inspection_findings,
-                key=lambda f: f.estimated_cost_high or 0,
-                reverse=True
-            )[:1]
-            
-            for idx, finding in enumerate(sorted_findings, 1):
-                logger.info(f"  Verifying finding {idx}/1: {finding.description[:60]}...")
-                
-                # Verify against source
-                verification = self.ai_helper.verify_finding_against_source(
-                    finding_description=finding.description,
-                    source_text=inspection_report_text
-                )
-                
-                # Calculate confidence
-                confidence = self.ai_helper.calculate_confidence_score(
-                    finding={
-                        'description': finding.description,
-                        'location': finding.location,
-                        'severity': finding.severity.value if hasattr(finding.severity, 'value') else str(finding.severity),
-                        'estimated_cost_low': finding.estimated_cost_low
-                    },
-                    ocr_quality=inspection_quality,
-                    verification=verification
-                )
-                
-                # Update finding with confidence data
-                finding.confidence = confidence
-                finding.confidence_explanation = self.ai_helper.generate_confidence_explanation(
-                    confidence=confidence,
-                    finding={
-                        'description': finding.description,
-                        'location': finding.location,
-                        'estimated_cost_low': finding.estimated_cost_low
-                    },
-                    verification=verification
-                )
-                finding.verified = verification['supported']
-                finding.evidence = verification.get('evidence', [])
-                
-                confidence_emoji = "✅" if confidence >= 0.85 else "⚠️" if confidence >= 0.65 else "❌"
-                logger.info(f"    {confidence_emoji} Confidence: {confidence:.0%} - {finding.confidence_explanation[:50]}...")
-            
-            timing['confidence_scoring'] = time.time() - t0
-            
-            # Add default confidence for remaining findings
-            remaining_findings = [f for f in inspection_doc.inspection_findings if f not in sorted_findings]
-            for finding in remaining_findings:
-                finding.confidence = 0.7  # Default medium confidence
-                finding.confidence_explanation = "MEDIUM CONFIDENCE: Not verified (cost optimization)"
-                finding.verified = False
-                finding.evidence = []
-        else:
-            timing['confidence_scoring'] = 0
-        
+        # v5.89.355: per-finding "verification" removed. The provenance gate in
+        # document_parser already marks every kept finding verified=True because
+        # its text was found in the document, a stronger check than the single
+        # Sonnet call this block made on the most expensive finding (which also
+        # passed on any exception). The block then overwrote every OTHER finding
+        # with verified=False / "Not verified (cost optimization)", so 'verified'
+        # meant three different things. One fewer model call per analysis.
+        for _f in (inspection_doc.inspection_findings or []):
+            if getattr(_f, 'verified', False):
+                _f.confidence = 1.0
+                _f.confidence_explanation = "Quoted from the inspection report"
+                if not getattr(_f, 'evidence', None):
+                    _f.evidence = [getattr(_f, 'raw_text', '') or getattr(_f, 'description', '')]
+        timing['confidence_scoring'] = 0
+
         # Step 2: Cross-reference disclosures vs inspection
         logger.info("Cross-referencing documents...")
         t0 = time.time()
@@ -973,12 +930,10 @@ class OfferWiseIntelligence:
                         import os as _os2, requests as _req2, re as _re2
                         _rc_key = _os2.environ.get('RENTCAST_API_KEY', '')
                         if _rc_key and property_address:
-                            _avm2 = _req2.get(
-                                'https://api.rentcast.io/v1/avm/value',
+                            from rentcast_cache import rentcast_get as _rc_get2  # v5.89.356
+                            _avm2 = _rc_get2('avm/value',
                                 params={'address': property_address, 'compCount': 10, 'maxRadius': 5, 'daysOld': 180},
-                                headers={'X-Api-Key': _rc_key, 'Accept': 'application/json'},
-                                timeout=8
-                            )
+                                timeout=8, api_key=_rc_key)
                             if _avm2.status_code == 200:
                                 _avmd = _avm2.json()
                                 _comps2 = []
@@ -996,9 +951,8 @@ class OfferWiseIntelligence:
                                 _zm2 = _re2.match(r'(\d{5})', _xz2(property_address))
                                 if _zm2:
                                     try:
-                                        _msr2 = _req2.get('https://api.rentcast.io/v1/markets',
-                                            params={'zipCode': _zm2.group(1), 'historyRange': 1},
-                                            headers={'X-Api-Key': _rc_key}, timeout=6)
+                                        _msr2 = _rc_get2('markets', params={'zipCode': _zm2.group(1), 'historyRange': 1},
+                                                         timeout=6, api_key=_rc_key)
                                         if _msr2.status_code == 200:
                                             _sd2 = _msr2.json().get('saleData', _msr2.json())
                                             _ms2 = {'zip_code': _zm2.group(1),
@@ -1053,11 +1007,11 @@ class OfferWiseIntelligence:
         )
         
         negotiation_strategy = self._generate_negotiation_strategy(
-            property_price, risk_score, cross_ref, buyer_profile
+            property_price, risk_score, cross_ref, buyer_profile, offer_strategy
         )
         
         decision_framework = self._generate_decision_framework(
-            property_price, risk_score, cross_ref, buyer_profile
+            property_price, risk_score, cross_ref, buyer_profile, offer_strategy
         )
         timing['strategy_generation'] = time.time() - t0
         
@@ -1079,7 +1033,9 @@ class OfferWiseIntelligence:
                 'biggest_regret': buyer_profile.biggest_regret,
                 'max_budget': buyer_profile.max_budget
             },
-            market_context=offer_strategy.get('market_context')
+            market_context=offer_strategy.get('market_context'),
+            recommended_offer=offer_strategy.get('recommended_offer'),
+            walk_away_price=offer_strategy.get('walk_away_price'),
         )
         
         # Convert strategic options to dicts for JSON serialization
@@ -1235,46 +1191,13 @@ class OfferWiseIntelligence:
         # ═══ AI INTELLIGENCE LAYER ═══════════════════════════════════════════════
         # Runs LLM intelligence on top of rule-based analysis.
         # Does NOT replace anything — enhances, verifies, and catches missed items.
-        logger.info("🤖 Running AI Intelligence Layer...")
-        t0 = time.time()
+        # v5.89.355: the hybrid_ai layer (three more Sonnet calls: a second
+        # parse of the first and last 6k characters, a contradiction pass, a
+        # cost pass) was removed. Its output had no consumer in the report, its
+        # cost pass always received rule_cost_breakdown=None, and its un-gated
+        # merged findings were stored in result_json. hybrid_ai stays None.
         hybrid_result = None
-        try:
-            from hybrid_ai import enhance_analysis
-            # Convert rule findings to dicts for the hybrid layer
-            rule_finding_dicts = []
-            for f in (inspection_doc.inspection_findings or []):
-                rule_finding_dicts.append({
-                    'category': f.category.value if hasattr(f.category, 'value') else str(f.category),
-                    'severity': f.severity.value if hasattr(f.severity, 'value') else str(f.severity),
-                    'description': f.description,
-                    'location': getattr(f, 'location', ''),
-                    'raw_text': getattr(f, 'raw_text', ''),
-                    'safety_concern': getattr(f, 'safety_concern', False),
-                    'requires_specialist': getattr(f, 'requires_specialist', False),
-                })
-
-            # Get cost breakdown if available
-            rule_cost_breakdown = None
-            if hasattr(risk_score, 'repair_estimate') and risk_score.repair_estimate:
-                rule_cost_breakdown = getattr(risk_score.repair_estimate, 'breakdown', None)
-
-            hybrid_result = enhance_analysis(
-                inspection_text=inspection_report_text,
-                disclosure_text=seller_disclosure_text,
-                rule_findings=rule_finding_dicts,
-                rule_cost_breakdown=rule_cost_breakdown,
-                zip_code=getattr(risk_score, 'zip_code', '') or '',
-                property_year_built=None,
-            )
-            stats = hybrid_result.get('stats', {})
-            logger.info(f"   ✅ AI Layer: {stats.get('llm_new_findings', 0)} new findings, "
-                        f"{stats.get('llm_verified', 0)} verified, "
-                        f"{stats.get('contradictions_found', 0)} contradictions, "
-                        f"{stats.get('costs_adjusted', 0)} cost adjustments")
-        except Exception as e:
-            logger.warning(f"   ⚠️ AI layer failed (non-fatal): {e}")
-        timing['ai_layer'] = time.time() - t0
-        # ═══ END AI INTELLIGENCE LAYER ══════════════════════════════════════════
+        timing['ai_layer'] = 0.0
 
         logger.info("=" * 60)
         logger.info("✅ ALL INNOVATIONS GENERATED SUCCESSFULLY")
@@ -1522,6 +1445,20 @@ class OfferWiseIntelligence:
 
         # Round to whole dollar — no floating point decimals
         recommended_offer = round(recommended_offer)
+
+        # ── Walk-away ceiling (v5.89.355) ────────────────────────────────────
+        # The most you should pay and still have the LOW end of the documented
+        # repairs plus the hidden-issue reserve covered. Built from the same
+        # components as the offer, never from a percentage of asking (the risk
+        # model used to subtract 10%, 5% or 3% of price on top of repairs). It
+        # is never below the recommended offer and never above asking or the
+        # buyer's maximum budget.
+        walk_away_price = property_price - cost_low - risk_discount + market_adjustment
+        walk_away_price = max(recommended_offer, walk_away_price)
+        walk_away_price = min(property_price, walk_away_price)
+        if buyer_profile.max_budget:
+            walk_away_price = min(walk_away_price, buyer_profile.max_budget)
+        walk_away_price = round(max(0, walk_away_price))
         
         logging.info("=" * 80)
         logging.info("📊 OFFER CALCULATION COMPLETE")
@@ -1579,7 +1516,8 @@ class OfferWiseIntelligence:
             "market_context": market_context,
             "contingencies": contingencies,
             "escalation_cap": min(property_price, buyer_profile.max_budget or property_price),
-            "walk_away_price": risk_score.walk_away_threshold,
+            "walk_away_price": walk_away_price,
+            "walk_away_basis": "asking minus the low end of documented repairs and the hidden-issue reserve",
             "confidence_level": self._calculate_confidence(risk_score, cross_ref)
         }
     
@@ -1645,9 +1583,11 @@ class OfferWiseIntelligence:
         property_price: float,
         risk_score: PropertyRiskScore,
         cross_ref: CrossReferenceReport,
-        buyer_profile: BuyerProfile
+        buyer_profile: BuyerProfile,
+        offer_strategy: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """Generate tactical negotiation approach"""
+        offer_strategy = offer_strategy or {}
         
         # Determine negotiation posture
         if risk_score.risk_tier == "CRITICAL":
@@ -1702,7 +1642,7 @@ class OfferWiseIntelligence:
             "talking_points": talking_points,
             "negotiation_options": options,
             "leverage_score": self._calculate_leverage(risk_score, cross_ref),
-            "walk_away_threshold": risk_score.walk_away_threshold,
+            "walk_away_threshold": offer_strategy.get('walk_away_price', risk_score.walk_away_threshold),
             "timeline": {
                 "inspection_period": "10 days" if risk_score.risk_tier in ["HIGH", "CRITICAL"] else "7 days",
                 "response_deadline": "3 business days after inspection report"
@@ -1714,9 +1654,11 @@ class OfferWiseIntelligence:
         property_price: float,
         risk_score: PropertyRiskScore,
         cross_ref: CrossReferenceReport,
-        buyer_profile: BuyerProfile
+        buyer_profile: BuyerProfile,
+        offer_strategy: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """Generate decision tree for buyer"""
+        offer_strategy = offer_strategy or {}
         
         # Immediate decisions
         if len(risk_score.deal_breakers) > 2:
@@ -1742,7 +1684,7 @@ class OfferWiseIntelligence:
         scenarios = {
             "best_case": {
                 "seller_response": "Accepts price reduction",
-                "final_price": risk_score.walk_away_threshold + (property_price - risk_score.walk_away_threshold) * 0.3,
+                "final_price": offer_strategy.get('walk_away_price', risk_score.walk_away_threshold),
                 "total_investment": "final_price + low_repair_costs",
                 "outcome": "Good deal with manageable repairs"
             },

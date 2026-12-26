@@ -1090,228 +1090,7 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;font-wei
 </div><!-- /view-today -->
 
 <!-- ─── POST QUEUE ─── -->
-<div class="view" id="view-posting">
-  <div class="section-head">
-    <div>
-      <div class="section-title">📣 Posting</div>
-      <div class="section-sub">Create original posts for each channel · generate · copy · open → paste</div>
-    </div>
-    <button class="btn btn-primary btn-sm" onclick="generateAllPosts()">✨ Generate all channels</button>
-  </div>
-
-  <div class="g2">
-    <!-- Reddit r/OfferWise -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🤖 Reddit — r/OfferWise</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Original posts to r/OfferWiseAI community</div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="redditGenBtn" onclick="generateRedditPost()">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="pqLoadDrafts('draft',this)">Drafts</button>
-        <button class="btn btn-ghost btn-sm" onclick="pqLoadDrafts('approved',this)">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="pqLoadDrafts('posted',this)">Posted</button>
-      </div>
-      <div id="pqDraftsContainer"><div class="loading-msg"><span class="spinner"></span></div></div>
-      <!-- Content calendar — collapsed by default -->
-      <div style="border-top:1px solid var(--border)">
-        <button onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none';this.textContent=this.textContent.includes('▶')?'▼ Content calendar &amp; schedule':'▶ Content calendar &amp; schedule'"
-          class="btn btn-ghost btn-sm" style="width:100%;text-align:left;border-radius:0;padding:9px 14px;font-size:11px;">▶ Content calendar &amp; schedule</button>
-        <div style="display:none;padding:12px 14px">
-          <div id="lastRunInfo" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-            <div class="metric" style="flex:1;min-width:70px"><div class="metric-val" id="statDrafts">—</div><div class="metric-label">Drafts</div></div>
-            <div class="metric" style="flex:1;min-width:70px"><div class="metric-val" id="statApprovedContent" style="color:var(--green)">—</div><div class="metric-label">Approved</div></div>
-            <div class="metric" style="flex:1;min-width:70px"><div class="metric-val" id="statPostedContent" style="color:var(--blue)">—</div><div class="metric-label">Posted</div></div>
-            <div class="metric" style="flex:1;min-width:70px"><div class="metric-val" id="statSkippedContent" style="color:var(--muted)">—</div><div class="metric-label">Skipped</div></div>
-          </div>
-          <div class="g2">
-            <div>
-              <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">📅 Next 7 Days</div>
-              <div id="contentCalendar" style="font-size:12px"></div>
-            </div>
-            <div>
-              <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">📖 Pillar Schedule</div>
-              <div style="font-size:12px;color:var(--muted);line-height:1.9">
-                Mon — 📊 What We're Seeing<br>
-                Tue — 🏠 First-Timer Tuesday<br>
-                Wed — 🔍 Did You Know<br>
-                Thu — 💰 Real Numbers<br>
-                Fri — 🚩 Red Flag Friday<br>
-                Sat — 💬 Community Q&amp;A<br>
-                Sun — 📋 Weekly Digest
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BiggerPockets -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🏠 BiggerPockets</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Real estate investor community</div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="bpGenBtn" onclick="generateBPPost()">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="pqLoadBPDrafts('draft',this)">Drafts</button>
-        <button class="btn btn-ghost btn-sm" onclick="pqLoadBPDrafts('approved',this)">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="pqLoadBPDrafts('posted',this)">Posted</button>
-      </div>
-      <div id="pqBPDraftsContainer"><div class="loading-msg"><span class="spinner"></span></div></div>
-      <!-- BP Blog generator — collapsed by default -->
-      <div style="border-top:1px solid var(--border)">
-        <button onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none';this.textContent=this.textContent.includes('▶')?'▼ Generate blog post (HTML)':'▶ Generate blog post (HTML)'"
-          class="btn btn-ghost btn-sm" style="width:100%;text-align:left;border-radius:0;padding:9px 14px;font-size:11px;">▶ Generate blog post (HTML)</button>
-        <div style="display:none;padding:12px 14px">
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
-            <button class="btn btn-ghost btn-sm" id="legacy-bpBlogBtn" onclick="generateBPBlog()">✨ Generate 700-word post</button>
-            <span style="font-size:11px;color:var(--muted)">Outputs clean HTML — paste into BP rich-text editor</span>
-          </div>
-          <div id="legacy-bpBlogContainer">
-            <div class="empty" style="padding:16px"><div class="icon">✍️</div>Click Generate to create a 700-word HTML post for BiggerPockets.</div>
-          </div>
-          <div id="legacy-bpBlogPreview" style="display:none;padding:0">
-            <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
-              <span id="legacy-bpBlogSource" class="badge badge-muted"></span>
-              <button class="btn btn-sm" style="background:var(--orange);color:#fff" onclick="copyBPBlogAndOpen()">📋 Copy HTML &amp; Open BP →</button>
-              <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('bpBlogRaw').value);showToast('📋 HTML copied!')">📋 Copy HTML only</button>
-            </div>
-            <textarea id="legacy-bpBlogRaw" style="width:100%;min-height:220px;font-size:11px;line-height:1.5;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-family:var(--mono)"></textarea>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Facebook Groups -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">👥 Facebook Groups</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Target groups from Communities</div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="fbGenBtn" onclick="generateFacebookPost()">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="loadFBPosts('draft')">Drafts</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadFBPosts('approved')">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadFBPosts('posted')">Posted</button>
-      </div>
-      <div id="legacy-fbPostsContainer" style="max-height:280px;overflow-y:auto">
-        <div class="empty"><div class="icon">📝</div>Click Generate to create today's post.</div>
-      </div>
-    </div>
-
-    <!-- Nextdoor -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🏘 Nextdoor</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Neighborhood communities</div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="ndGenBtn" onclick="generateNextdoorPost()">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="loadNDPosts('draft')">Drafts</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadNDPosts('approved')">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadNDPosts('posted')">Posted</button>
-      </div>
-      <div id="legacy-ndPostsContainer" style="max-height:280px;overflow-y:auto">
-        <div class="empty"><div class="icon">📝</div>Click Generate to create today's post.</div>
-      </div>
-    </div>
-  </div>
-</div><!-- /view-posting -->
-
 <!-- ─── REPLY DRAFTS ─── -->
-<div class="view" id="view-responding">
-  <div class="section-head">
-    <div>
-      <div class="section-title">💬 Responding</div>
-      <div class="section-sub">Reply to real conversations with genuine insight · no direct promotion · bio link does the work</div>
-    </div>
-  </div>
-
-  <div class="g2">
-    <!-- Reddit -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🤖 Reddit</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Scan threads · generate value-add replies · no direct promotion</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="generateRedditReplies(this)">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="loadRespondDrafts('reddit','pending',this)" id="legacy-rdRedditPending">Pending</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('reddit','approved',this)">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('reddit','posted',this)">Posted</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('reddit','skipped',this)">Skipped</button>
-      </div>
-      <div id="respondRedditContainer"><div class="loading-msg"><span class="spinner"></span> Loading…</div></div>
-    </div>
-
-    <!-- BiggerPockets -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🏠 BiggerPockets</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Scan threads · generate value-add replies · no direct promotion</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="generateBPReplies(this)">✨ Generate</button>
-      </div>
-      <div style="padding:10px 14px;display:flex;gap:5px;border-bottom:1px solid var(--border)">
-        <button class="btn btn-ghost btn-sm active" onclick="loadRespondDrafts('bp','pending',this)" id="legacy-rdBPPending">Pending</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('bp','approved',this)">Approved</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('bp','posted',this)">Posted</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadRespondDrafts('bp','skipped',this)">Skipped</button>
-      </div>
-      <div id="respondBPContainer"><div class="loading-msg"><span class="spinner"></span> Loading…</div></div>
-    </div>
-
-    <!-- Facebook Groups -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">👥 Facebook Groups</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Paste a post URL to generate a reply</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="generateFBReply()">✨ Generate Reply</button>
-      </div>
-      <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center">
-        <input id="fbReplyUrl" type="url" placeholder="Paste Facebook post URL…"
-          style="flex:1;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none">
-      </div>
-      <div id="fbReplyContainer">
-        <div class="empty" style="padding:20px"><div class="icon">🔗</div>Paste a post URL above, then click Generate Reply.</div>
-      </div>
-    </div>
-
-    <!-- Nextdoor -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">🏘 Nextdoor</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Paste a post URL to generate a reply</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="generateNDReply()">✨ Generate Reply</button>
-      </div>
-      <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center">
-        <input id="ndReplyUrl" type="url" placeholder="Paste Nextdoor post URL…"
-          style="flex:1;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;outline:none">
-      </div>
-      <div id="ndReplyContainer">
-        <div class="empty" style="padding:20px"><div class="icon">🔗</div>Paste a post URL above, then click Generate Reply.</div>
-      </div>
-    </div>
-  </div>
-</div><!-- /view-responding -->
-
 <!-- ─── REVENUE ─── -->
 <div class="view" id="view-revenue">
   <div class="section-head">
@@ -1422,56 +1201,6 @@ label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;font-wei
     </table>
   </div>
 
-  <!-- v5.88.07: Cost data corrections — Zillow / Nextdoor / INTERNACHI -->
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">💰 Cost Data Corrections</div>
-      <div style="font-size:11px;color:var(--muted)">One-time data fixes for ad spend tracking</div>
-    </div>
-    <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-
-      <!-- Zillow -->
-      <div style="border:1px solid var(--border);border-radius:6px;padding:14px;background:var(--surface2)">
-        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">🏠 Zillow</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px">
-          One-time prepaid campaign: <strong>$501.00</strong> on 2026-03-31 (ran Mar 31 → Apr 30, 71,571 impressions, 68 clicks, CTR 0.1%). No recurring payments.
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" onclick="costCorrectionPreview('zillow')">👀 Preview</button>
-          <button class="btn btn-primary btn-sm" onclick="costCorrectionApply('zillow')">✅ Apply correction</button>
-        </div>
-      </div>
-
-      <!-- Nextdoor -->
-      <div style="border:1px solid var(--border);border-radius:6px;padding:14px;background:var(--surface2)">
-        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">🏘 Nextdoor</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px">
-          Never signed up — remove all Nextdoor entries entirely from spend tracking and campaign config.
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" onclick="costCorrectionPreview('nextdoor')">👀 Preview</button>
-          <button class="btn btn-danger btn-sm" onclick="costCorrectionApply('nextdoor')">🗑 Remove all</button>
-        </div>
-      </div>
-
-      <!-- INTERNACHI -->
-      <div style="border:1px solid var(--border);border-radius:6px;padding:14px;background:var(--surface2)">
-        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">🛡 INTERNACHI</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px">
-          $49/month recurring. Auto-billing cron added (1st of every month at 3am PT). Backfill historical months from a start date.
-        </div>
-        <div style="margin-bottom:8px">
-          <input type="date" id="internachi-start-date" style="font-size:11px;padding:4px 8px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:4px;width:100%" placeholder="Membership start date" />
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" onclick="costCorrectionPreview('internachi')">👀 Preview</button>
-          <button class="btn btn-primary btn-sm" onclick="costCorrectionApply('internachi')">✅ Backfill</button>
-        </div>
-      </div>
-
-    </div>
-    <div id="cost-correction-result" style="padding:0 14px 14px"></div>
-  </div>
 
   <!-- B2B API -->
   <div class="card">
@@ -2253,7 +1982,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
       const endpoint = (window._gscChannel === 'paid')
         ? '/api/admin/gsc-fetch-paid'
         : '/api/admin/gsc-fetch';
-      fetch(endpoint + '?days=' + days + '&admin_key=' + encodeURIComponent(adminKey),
+      fetch(endpoint + '?days=' + days,
             { method: 'POST' })
         .then(r => r.json())
         .then(d => {
@@ -2512,7 +2241,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
       document.getElementById('twLoading').style.display = 'block';
 
       var adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
-      fetch('/api/admin/topbar-widget?days=' + days + '&admin_key=' + encodeURIComponent(adminKey))
+      fetch('/api/admin/topbar-widget?days=' + days)
         .then(function(r) { return r.json(); })
         .then(function(d) {
           document.getElementById('twLoading').style.display = 'none';
@@ -2612,7 +2341,6 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
             <option value="zillow_ads">Zillow Ads</option>
             <option value="reddit_ads">Reddit Ads</option>
             <option value="google_ads">Google Ads</option>
-            <option value="nextdoor">Nextdoor</option>
           </select>
         </div>
         <div>
@@ -2663,7 +2391,6 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
             <option value="zillow_ads">Zillow Ads</option>
             <option value="reddit_ads">Reddit Ads</option>
             <option value="google_ads">Google Ads</option>
-            <option value="nextdoor">Nextdoor</option>
           </select>
         </div>
         <div>
@@ -2769,7 +2496,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
 <div class="view" id="view-insights">
   <div class="section-head">
     <div class="section-title">💡 Insights</div>
-    <a id="insightsFullLink" href="/admin/insights?admin_key=__adminKey__" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
+    <a id="insightsFullLink" href="/admin/insights" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
   </div>
   <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;height:calc(100vh - 160px)">
     <iframe id="insightsFrame" src="" style="width:100%;height:100%;border:none;background:var(--bg)"></iframe>
@@ -2780,7 +2507,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
 <div class="view" id="view-sharedanalyses">
   <div class="section-head">
     <div class="section-title">🔗 Shared Analyses</div>
-    <a id="sharedAnalysesFullLink" href="/admin/shared-analyses?admin_key=__adminKey__" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
+    <a id="sharedAnalysesFullLink" href="/admin/shared-analyses" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
   </div>
   <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;height:calc(100vh - 160px)">
     <iframe id="sharedAnalysesFrame" src="" style="width:100%;height:100%;border:none;background:var(--bg)"></iframe>
@@ -2801,7 +2528,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
 <div class="view" id="view-supportinbox">
   <div class="section-head">
     <div class="section-title">🆘 Support Inbox</div>
-    <a id="supportInboxFullLink" href="/admin/support-shares?admin_key=__adminKey__" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
+    <a id="supportInboxFullLink" href="/admin/support-shares" target="_blank" class="btn btn-ghost btn-sm ml">Open full page ↗</a>
   </div>
   <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;height:calc(100vh - 160px)">
     <iframe id="supportInboxFrame" src="" style="width:100%;height:100%;border:none;background:var(--bg)"></iframe>
@@ -4036,7 +3763,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
       <span style="margin-left:8px"></span>
       <span id="refresh-ts" style="font-size:11px;color:var(--muted)"></span>
       <button class="btn btn-ghost btn-sm" onclick="if(window.OfferWiseApiCosts)OfferWiseApiCosts.load()">↻ Refresh</button>
-      <a id="apiCostsOpenLink" href="/admin/api-costs?admin_key=__ADMIN_KEY__" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px">Open full page ↗</a>
+      <a id="apiCostsOpenLink" href="/admin/api-costs" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px">Open full page ↗</a>
     </div>
   </div>
   <div id="costs-panel-api">
@@ -4192,7 +3919,7 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
     <div class="ml" style="display:flex;gap:8px;align-items:center">
       <span id="infra-refresh-ts" style="font-size:11px;color:var(--muted)"></span>
       <button class="btn btn-ghost btn-sm" onclick="if(window.OfferWiseInfraCosts)OfferWiseInfraCosts.load()">↻ Refresh</button>
-      <a id="infraCostsOpenLink" href="/admin/infra-costs?admin_key=__ADMIN_KEY__" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px">Open full page ↗</a>
+      <a id="infraCostsOpenLink" href="/admin/infra-costs" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px">Open full page ↗</a>
     </div>
   </div>
   <div class="infra-costs-view">
@@ -4447,20 +4174,6 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
 </main><!-- /main -->
 </div><!-- /shell -->
 
-<!-- ─── INSPECTOR OUTREACH MODAL ─── -->
-<div class="modal-overlay" id="outreachModal">
-  <div class="modal">
-    <div class="modal-head">
-      <span class="modal-title">✉️ Draft Outreach Email</span>
-      <button class="modal-close" onclick="closeOutreachModal()">✕</button>
-    </div>
-    <div id="outreachModalBody"></div>
-    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:16px">
-      <button class="btn btn-ghost" onclick="closeOutreachModal()">Cancel</button>
-      <button class="btn btn-green" onclick="copyOutreachEmail()">📋 Copy email</button>
-    </div>
-  </div>
-</div>
 
 
 <!-- ─── POST EDITOR MODAL ─── -->
@@ -4594,6 +4307,27 @@ details.an-drill[open] .an-chev{transform:rotate(90deg)}
 var adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
 var allInspectors = [], allContractors = [], allLeads = [];
 
+// ── The ONE global fetch wrapper ─────────────────────────────────
+// SECURITY: the admin key travels in the X-Admin-Key header on every same-origin
+// /api/ and /admin/ request. It is never appended to URLs (browser history,
+// referrers, access logs, iframes). Page navigations rely on the admin's login
+// session, which is_admin() checks first.
+(function(){
+  var _origFetch = window.fetch;
+  window.fetch = function(url){
+    var args = Array.prototype.slice.call(arguments, 1);
+    var opts = args[0] || {};
+    if (typeof url === 'string' && (url.indexOf('/api/') === 0 || url.indexOf('/admin/') === 0)) {
+      opts.headers = opts.headers || {};
+      if (opts.headers instanceof Headers) { opts.headers.set('X-Admin-Key', adminKey); }
+      else { opts.headers['X-Admin-Key'] = adminKey; }
+      if (!opts.credentials) opts.credentials = 'include';
+      args[0] = opts;
+    }
+    return _origFetch.apply(this, [url].concat(args));
+  };
+})();
+
 // HTML-escape helper. Used wherever we inject user/training/log text into innerHTML
 // so untrusted strings can't break layout or inject script tags.
 function _esc(s) {
@@ -4608,11 +4342,20 @@ function _esc(s) {
 
 // ── Secure fetch wrapper ──────────────────────────────────────
 function apiFetch(path, opts) {
+  // Auth is the X-Admin-Key header (set by the global fetch wrapper below) or
+  // the admin's login session. The key is never appended to URLs.
   opts = opts || {};
   opts.credentials = opts.credentials || 'include';
   opts.headers = Object.assign({'X-Requested-With': 'XMLHttpRequest'}, opts.headers || {});
-  var sep = path.indexOf('?') >= 0 ? '&' : '?';
-  return fetch(path + sep + 'admin_key=' + adminKey, opts);
+  return fetch(path, opts);
+}
+
+// Returns parsed JSON and throws on a non-2xx status. Shared by the API-costs
+// and infra-costs panels (each used to carry its own copy of this helper).
+async function apiFetchJson(url, opts) {
+  var r = await apiFetch(url, opts);
+  if (!r.ok) { var err = await r.json().catch(function(){return {}}); throw new Error(err.error || 'HTTP ' + r.status); }
+  return r.json();
 }
 
 // ── Panel load instrumentation (v5.89.116) ───────────────────
@@ -4638,7 +4381,7 @@ async function fetchWithTimeout(url, ms, opts) {
   var fetchOpts = Object.assign({credentials:'include'}, opts || {}, {signal:controller.signal});
   var t0 = (performance && performance.now) ? performance.now() : Date.now();
   try {
-    var r = await fetch(url + (url.indexOf('?')>=0?'&':'?') + 'admin_key=' + adminKey, fetchOpts);
+    var r = await fetch(url, fetchOpts);
     clearTimeout(tid);
     var dt = ((performance && performance.now) ? performance.now() : Date.now()) - t0;
     if (!r.ok) _recordPanel(url, dt, 'failed', 'HTTP ' + r.status);
@@ -4704,11 +4447,6 @@ function showToast(msg) {
 function fmtDate(s) {
   if (!s) return '—';
   try { return new Date(s).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'2-digit'}); }
-  catch(e) { return s; }
-}
-function fmtDateTime(s) {
-  if (!s) return '—';
-  try { return new Date(s).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); }
   catch(e) { return s; }
 }
 function escHtml(s) {
@@ -4786,7 +4524,7 @@ function showView(view, el) {
   if (view === 'reasoning')    { loadShadowSummary(); }
   if (view === 'costs') {
     var lnk = document.getElementById('apiCostsOpenLink');
-    if (lnk) lnk.href = '/admin/api-costs?admin_key=' + adminKey;
+    if (lnk) lnk.href = '/admin/api-costs';
     (function tryApiLoad(attempts) {
       if (window.OfferWiseApiCosts) { OfferWiseApiCosts.load(); }
       else if (attempts > 0) { setTimeout(function(){ tryApiLoad(attempts-1); }, 100); }
@@ -4800,22 +4538,22 @@ function showView(view, el) {
     // the parent document URL when reading .src on an iframe with empty
     // src attribute, which made the truthy check skip the assignment
     var iframeS = document.getElementById('supportInboxFrame');
-    if (iframeS && !iframeS.getAttribute('src')) iframeS.src = '/admin/support-shares?admin_key=' + adminKey;
+    if (iframeS && !iframeS.getAttribute('src')) iframeS.src = '/admin/support-shares';
   }
   if (view === 'ops')          { loadReasoningHealth(); loadReasoningFlag(); loadEmailEngagement(); loadIntelStats(); }
   if (view === 'analytics') {
     // v5.88.33: set Shared Analyses + Insights iframe srcs when Analytics opens
     // v5.88.41: use getAttribute('src') — see supportInbox fix above
     var iframeSh = document.getElementById('sharedAnalysesFrame');
-    if (iframeSh && !iframeSh.getAttribute('src')) iframeSh.src = '/admin/shared-analyses?admin_key=' + adminKey;
+    if (iframeSh && !iframeSh.getAttribute('src')) iframeSh.src = '/admin/shared-analyses';
     var iframeIn = document.getElementById('insightsFrame');
-    if (iframeIn && !iframeIn.getAttribute('src')) iframeIn.src = '/admin/insights?admin_key=' + adminKey;
+    if (iframeIn && !iframeIn.getAttribute('src')) iframeIn.src = '/admin/insights';
   }
   if (view === 'debug') {
     var frmD = document.getElementById('debugFrame');
-    if (frmD) frmD.src = '/debug?admin_key=' + adminKey;
+    if (frmD) frmD.src = '/debug';
     var lnkD = document.getElementById('debugFullLink');
-    if (lnkD) lnkD.href = '/debug?admin_key=' + adminKey;
+    if (lnkD) lnkD.href = '/debug';
   }
 }
 
@@ -4824,14 +4562,14 @@ function showView(view, el) {
 function openDiagsPage(evt) {
   if (evt) evt.preventDefault();
   var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-  window.open('/admin/diags?admin_key=' + encodeURIComponent(key), '_blank', 'noopener');
+  window.open('/admin/diags', '_blank', 'noopener');
 }
 
 // v5.89.39: same pattern for access-requests admin page.
 function openAccessRequestsPage(evt) {
   if (evt) evt.preventDefault();
   var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-  window.open('/admin/access-requests?admin_key=' + encodeURIComponent(key), '_blank', 'noopener');
+  window.open('/admin/access-requests', '_blank', 'noopener');
 }
 
 // v5.89.42: open the label-audit page in a new tab.
@@ -4839,7 +4577,7 @@ function openAccessRequestsPage(evt) {
 function openLabelAuditPage(evt) {
   if (evt) evt.preventDefault();
   var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-  window.open('/admin/labels/audit?admin_key=' + encodeURIComponent(key), '_blank', 'noopener');
+  window.open('/admin/labels/audit', '_blank', 'noopener');
 }
 
 // v5.89.47: open the bulk relabel page in a new tab.
@@ -4847,7 +4585,7 @@ function openLabelAuditPage(evt) {
 function openRelabelPage(evt) {
   if (evt) evt.preventDefault();
   var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-  window.open('/admin/relabel?admin_key=' + encodeURIComponent(key), '_blank', 'noopener');
+  window.open('/admin/relabel', '_blank', 'noopener');
 }
 
 // v5.89.50: open the unified labeling hub. This is the canonical entry
@@ -4855,7 +4593,7 @@ function openRelabelPage(evt) {
 function openLabelingHub(evt) {
   if (evt) evt.preventDefault();
   var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-  window.open('/admin/labeling?admin_key=' + encodeURIComponent(key), '_blank', 'noopener');
+  window.open('/admin/labeling', '_blank', 'noopener');
 }
 
 // ── Reparenting helper ──
@@ -4909,7 +4647,7 @@ function loadMetaAudit() {
   contentEl.style.display = 'none';
 
   var adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
-  var url = '/api/admin/meta-audit?admin_key=' + encodeURIComponent(adminKey);
+  var url = '/api/admin/meta-audit';
 
   fetch(url, { credentials: 'include' })
     .then(function(r) { return r.json(); })
@@ -5032,7 +4770,7 @@ function applyMetaTitle(filename, newTitle, btnEl) {
   btnEl.disabled = true;
 
   var adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
-  var url = '/api/admin/meta-apply-title?admin_key=' + encodeURIComponent(adminKey);
+  var url = '/api/admin/meta-apply-title';
 
   fetch(url, {
     method: 'POST',
@@ -5080,7 +4818,7 @@ function loadSeoPages() {
   contentEl.style.display = 'none';
 
   const adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
-  const url = '/api/admin/gsc-pages?days=' + days + '&admin_key=' + encodeURIComponent(adminKey);
+  const url = '/api/admin/gsc-pages?days=' + days;
 
   fetch(url, { method: 'GET', credentials: 'include' })
     .then(function(r) { return r.json(); })
@@ -5193,7 +4931,7 @@ function loadSeoPageQueries(pageUrl, containerId, btnEl) {
   const adminKey = new URLSearchParams(window.location.search).get('admin_key') || '';
   const days = document.getElementById('seoPagesDays').value || '90';
   const url = '/api/admin/gsc-page-queries?page=' + encodeURIComponent(pageUrl) +
-              '&days=' + days + '&admin_key=' + encodeURIComponent(adminKey);
+              '&days=' + days;
 
   fetch(url, { credentials: 'include' })
     .then(function(r) { return r.json(); })
@@ -5299,7 +5037,7 @@ function showCostsTab(tab) {
   if (infraBtn) { infraBtn.style.fontWeight = tab === 'infra' ? '700' : '500'; infraBtn.style.borderBottom = tab === 'infra' ? '2px solid var(--blue)' : 'none'; }
   if (tab === 'infra') {
     var lnk2 = document.getElementById('infraCostsOpenLink');
-    if (lnk2) lnk2.href = '/admin/infra-costs?admin_key=' + adminKey;
+    if (lnk2) lnk2.href = '/admin/infra-costs';
     (function tryInfraLoad(attempts) {
       if (window.OfferWiseInfraCosts) { OfferWiseInfraCosts.load(); }
       else if (attempts > 0) { setTimeout(function(){ tryInfraLoad(attempts-1); }, 100); }
@@ -5358,10 +5096,6 @@ function setupTopbar() {
   var opts = {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'};
   document.getElementById('tbDate').textContent = now.toLocaleString('en-US', opts);
 
-  // Inject admin_key into cost page links
-  document.querySelectorAll('a[href*="__adminKey__"]').forEach(function(a){
-    a.href = a.href.replace('__adminKey__', encodeURIComponent(adminKey));
-  });
 }
 
 // ── System health ─────────────────────────────────────────────
@@ -5371,6 +5105,7 @@ async function loadSystemHealth() {
     var d = await r.json();
     var badge = document.getElementById('healthBadge');
     var pill  = document.getElementById('versionPill');
+    if (d.version) window.__appVersion = String(d.version);
     if (pill) {
       var buildDate = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
       pill.textContent = 'v' + (d.version || '—') + ' · ' + buildDate;
@@ -5662,7 +5397,7 @@ async function runHeadToHead() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ running…'; }
   out.innerHTML = '<span class="spinner"></span> running head-to-head (real Opus 4.8 pass)…';
   try {
-    var r = await fetchWithTimeout('/api/admin/benchmark/pendleton?admin_key=' + encodeURIComponent(adminKey), 120000, { method: 'POST' });
+    var r = await fetchWithTimeout('/api/admin/benchmark/pendleton', 120000, { method: 'POST' });
     var d = await r.json();
     if (!d.ok) { out.innerHTML = '<span style="color:var(--amber)">⚠ ' + (d.error || 'failed') + '</span>'; return; }
     var rs = d.reasoning || {}, rc = d.raw_claude || {};
@@ -5776,7 +5511,7 @@ async function generateVipLink() {
   if (!email || email.indexOf('@') < 0) { out.innerHTML = '<span style="color:var(--amber)">Enter a valid email.</span>'; return; }
   out.innerHTML = '<span class="spinner"></span> generating…';
   try {
-    var r = await fetchWithTimeout('/api/admin/access-requests/generate-link?admin_key=' + encodeURIComponent(adminKey), 20000, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:email, name:name}) });
+    var r = await fetchWithTimeout('/api/admin/access-requests/generate-link', 20000, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:email, name:name}) });
     var d = await r.json();
     if (!d.ok) { out.innerHTML = '<span style="color:var(--amber)">\u26a0 '+(d.error||'failed')+'</span>'; return; }
     out.innerHTML = '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px">'
@@ -5798,7 +5533,7 @@ async function generateAdvisorSnapshot() {
   box.style.display = 'block';
   box.innerHTML = '<span class="spinner"></span> pulling current metrics…';
   try {
-    var r = await fetchWithTimeout('/api/admin/metrics-snapshot?admin_key=' + encodeURIComponent(adminKey), 30000);
+    var r = await fetchWithTimeout('/api/admin/metrics-snapshot', 30000);
     var d = await r.json();
     window.__advisorSnapshot = d;
     box.innerHTML = buildSnapshotDoc(d)
@@ -5985,34 +5720,6 @@ async function loadTodayMetrics() {
       '</div>';
     }).join('');
   } catch(e) { console.error('loadTodayMetrics:', e); }
-}
-
-async function loadTodayDraftsPreview() {
-  var container = document.getElementById('todayDraftsPreview');
-  if (!container) return;
-  try {
-    var r = await fetchWithTimeout('/api/gtm/drafts?status=pending&limit=3', 8000);
-    if (!r.ok) throw new Error('API ' + r.status);
-    var drafts = await r.json();
-    var count = document.getElementById('pendingDraftCount');
-    if (count) {
-      if (drafts.length) { count.textContent = drafts.length; count.style.display = 'inline-flex'; }
-      else count.style.display = 'none';
-    }
-    // Update nav badge
-    var navBadge = document.getElementById('nav-badge-drafts');
-    if (navBadge) { navBadge.textContent = drafts.length; navBadge.style.display = drafts.length ? 'inline-flex' : 'none'; }
-    // Update metrics card
-    var metricEl = document.getElementById('metricDrafts');
-    if (metricEl) metricEl.innerHTML = '<div class="metric-val" style="color:var(--blue)">' + drafts.length + '</div><div class="metric-label">Reply drafts</div><div class="metric-delta ' + (drafts.length ? 'dw' : 'dn') + '">' + (drafts.length ? 'need review →' : 'all clear') + '</div>';
-
-    if (!drafts.length) { container.innerHTML = '<div class="empty" style="padding:20px"><div class="icon">&#128205;</div>No pending drafts. <a href="#" onclick="triggerScan(&quot;reddit&quot;)" style="color:var(--blue)">Scan Reddit &#8594;</a></div>'; return; }
-    container.innerHTML = drafts.map(function(d){ return renderDraft(d, 'pending'); }).join('');
-  } catch(e) {
-    if (container) container.innerHTML = '<div class="empty" style="padding:16px;color:var(--muted)">Could not load drafts.</div>';
-    var metricEl = document.getElementById('metricDrafts');
-    if (metricEl) metricEl.innerHTML = '<div class="metric-val" style="color:var(--muted)">—</div><div class="metric-label">Reply drafts</div><div class="metric-delta dn">unavailable</div>';
-  }
 }
 
 async function loadTodayFunnel() {
@@ -6353,27 +6060,13 @@ async function pqMarkPosted(id, platform) {
   } catch(e) { showToast('❌ ' + e.message); }
 }
 
-async function generateAllPosts() {
-  showToast('⏳ Generating all posts…');
-  try {
-    await Promise.allSettled([
-      fetch(apiUrl('/api/gtm/content/generate'), {method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:'{}'}),
-      fetch(apiUrl('/api/gtm/facebook/generate'), {method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:'{}'}),
-      fetch(apiUrl('/api/gtm/nextdoor/generate'), {method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:'{}'}),
-    ]);
-    showToast('✅ Posts generated — review in Post Queue');
-    loadTodayPostQueue();
-    loadPostQueue();
-  } catch(e) { showToast('❌ Generation failed: ' + e.message); }
-}
-
 // ── POSTING: Reddit generate (content engine, reddit platform) ──────────────
 async function generateRedditPost() {
   var btn = document.getElementById('redditGenBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating…'; }
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/content/generate?admin_key=' + ak, {
+    var r = await fetch('/api/gtm/content/generate', {
       method: 'POST', headers: {'Content-Type':'application/json','X-Admin-Key':ak},
       body: JSON.stringify({platform: 'reddit'})
     });
@@ -6391,7 +6084,7 @@ async function generateBPPost() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating…'; }
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/content/generate?admin_key=' + ak, {
+    var r = await fetch('/api/gtm/content/generate', {
       method: 'POST', headers: {'Content-Type':'application/json','X-Admin-Key':ak},
       body: JSON.stringify({platform: 'biggerpockets'})
     });
@@ -6459,7 +6152,7 @@ async function generateRedditReplies(btn) {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
     var controller = new AbortController();
     var timer = setTimeout(function(){ controller.abort(); }, 300000);
-    var r = await fetch('/api/gtm/scan?admin_key=' + ak, {
+    var r = await fetch('/api/gtm/scan', {
       method: 'POST',
       headers: {'Content-Type':'application/json','X-Admin-Key':ak,'X-Requested-With':'XMLHttpRequest'},
       body: '{}',
@@ -6512,7 +6205,7 @@ async function generateBPReplies(btn) {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
     var controller = new AbortController();
     var timer = setTimeout(function(){ controller.abort(); }, 300000);
-    var r = await fetch('/api/gtm/scan/bp?admin_key=' + ak, {
+    var r = await fetch('/api/gtm/scan/bp', {
       method: 'POST',
       headers: {'Content-Type':'application/json','X-Admin-Key':ak,'X-Requested-With':'XMLHttpRequest'},
       body: JSON.stringify({reset: true}),
@@ -6563,101 +6256,6 @@ async function generateBPReplies(btn) {
   }
 }
 
-// ── RESPONDING: Facebook reply generator ─────────────────────────────────────
-async function generateFBReply() {
-  var urlInput = document.getElementById('fbReplyUrl');
-  var postUrl  = (urlInput && urlInput.value.trim()) || '';
-  var btn = document.querySelector('[onclick="generateFBReply()"]');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating…'; }
-  var el = document.getElementById('fbReplyContainer');
-  if (el) el.innerHTML = '<div class="loading-msg"><span class="spinner"></span> Generating value-add reply…</div>';
-
-  try {
-    var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/social-reply/generate?admin_key=' + ak, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','X-Admin-Key':ak},
-      body: JSON.stringify({platform: 'facebook', post_url: postUrl})
-    });
-    var d = await r.json();
-    if (d.error) { if (el) el.innerHTML = '<div class="empty" style="color:var(--red)">❌ ' + escHtml(d.error) + '</div>'; return; }
-    renderSocialReply(el, d, postUrl || 'https://www.facebook.com');
-  } catch(e) {
-    if (el) el.innerHTML = '<div class="empty" style="color:var(--red)">❌ ' + escHtml(e.message) + '</div>';
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Reply'; }
-  }
-}
-
-// ── RESPONDING: Nextdoor reply generator ─────────────────────────────────────
-async function generateNDReply() {
-  var urlInput = document.getElementById('ndReplyUrl');
-  var postUrl  = (urlInput && urlInput.value.trim()) || '';
-  var btn = document.querySelector('[onclick="generateNDReply()"]');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating…'; }
-  var el = document.getElementById('ndReplyContainer');
-  if (el) el.innerHTML = '<div class="loading-msg"><span class="spinner"></span> Generating value-add reply…</div>';
-
-  try {
-    var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/social-reply/generate?admin_key=' + ak, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','X-Admin-Key':ak},
-      body: JSON.stringify({platform: 'nextdoor', post_url: postUrl})
-    });
-    var d = await r.json();
-    if (d.error) { if (el) el.innerHTML = '<div class="empty" style="color:var(--red)">❌ ' + escHtml(d.error) + '</div>'; return; }
-    renderSocialReply(el, d, postUrl || 'https://nextdoor.com');
-  } catch(e) {
-    if (el) el.innerHTML = '<div class="empty" style="color:var(--red)">❌ ' + escHtml(e.message) + '</div>';
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Reply'; }
-  }
-}
-
-// ── RESPONDING: render a FB/ND reply draft ───────────────────────────────────
-function renderSocialReply(container, data, openUrl) {
-  var text = data.reply_text || data.body || '';
-  var divId = 'socialReply-' + Date.now();
-  // Store URL on button via data attribute to avoid quote escaping issues
-  container.innerHTML =
-    '<div style="padding:14px">' +
-    '<div id="' + divId + '" style="font-size:13px;line-height:1.7;color:var(--text);background:var(--surface2);' +
-    'border:1px solid var(--border);border-radius:8px;padding:14px;white-space:pre-wrap;margin-bottom:12px">' +
-    escHtml(text) +
-    '</div>' +
-    '<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Value-add reply — no direct promotion. Bio link brings curious readers to you.</div>' +
-    '<div style="display:flex;gap:8px">' +
-    '<button class="btn btn-sm" style="background:var(--orange,#f97316);color:#fff;font-weight:700"' +
-    ' data-elemid="' + divId + '" data-url="' + escHtml(openUrl || '') + '"' +
-    ' onclick="copyAndOpenReply(this.dataset.elemid,this.dataset.url)">' +
-    '📋 Copy &amp; Open →</button>' +
-    '</div>' +
-    '</div>';
-}
-
-// ── Copy reply text + open the source post ───────────────────────────────────
-async function copyAndOpenReply(elemId, openUrl) {
-  var el = document.getElementById(elemId);
-  var text = el ? el.innerText : '';
-  try { await navigator.clipboard.writeText(text); } catch(e) {}
-  showToast('📋 Copied — opening post…');
-  if (openUrl && openUrl !== '#') window.open(openUrl, '_blank');
-}
-
-
-function filterTodayDrafts(status) {
-  loadDrafts(status);
-}
-
-// Post queue view helpers
-async function loadPostQueue() {
-  loadTodayPostQueue();
-  loadFBPosts('draft');
-  loadNDPosts('draft');
-  pqLoadDrafts('pending', null);
-}
-
 async function pqLoadDrafts(status, btn) {
   if (btn) {
     var row = btn.closest('div');
@@ -6680,191 +6278,6 @@ async function pqLoadDrafts(status, btn) {
   } catch(e) { container.innerHTML = '<div class="empty" style="color:var(--red)">Error loading posts: ' + e.message + '</div>'; }
 }
 
-// ── Inspector outreach ─────────────────────────────────────────
-async function loadTodayOutreach() {
-  var el = document.getElementById('todayOutreach');
-  if (!el) return;
-  try {
-    var r = await fetch('/api/admin/inspectors?admin_key=' + adminKey, {credentials:'include'});
-    var data = await r.json();
-    if (data.error) { el.innerHTML = '<div style="padding:16px;font-size:12px;color:var(--muted)">Sign in as admin to see inspectors.</div>'; return; }
-    var inspectors = (data.inspectors || [])
-      .filter(function(i){ return (i.total_buyers_converted || 0) > 0 || (i.total_reports || 0) >= 5; })
-      .sort(function(a,b){ return (b.total_buyers_converted||0) - (a.total_buyers_converted||0); })
-      .slice(0, 5);
-    if (!inspectors.length) {
-      el.innerHTML = '<div style="padding:16px;font-size:12px;color:var(--muted)">No inspector data yet. Wait for first reports to be sent.</div>';
-      return;
-    }
-    el.innerHTML = inspectors.map(function(i) {
-      var converted = i.total_buyers_converted || 0;
-      var reports   = i.total_reports || 0;
-      var dotColor  = converted >= 5 ? 'var(--green)' : converted >= 2 ? 'var(--amber)' : 'var(--muted)';
-      return '<div class="or-row">' +
-        '<div class="or-dot" style="background:' + dotColor + '"></div>' +
-        '<div class="or-info">' +
-          '<div class="or-name">' + escHtml(i.business_name || i.name || '—') + '</div>' +
-          '<div class="or-email">' + escHtml(i.email || '') + '</div>' +
-        '</div>' +
-        '<div class="or-stats">' +
-          '<span><b>' + converted + '</b> converted</span>' +
-          '<span><b>' + reports + '</b> reports</span>' +
-        '</div>' +
-        '<div class="or-acts">' +
-          '<button class="btn btn-primary btn-sm" onclick="openOutreachModal(\'' + escHtml(i.name||'') + '\',\'' + escHtml(i.business_name||'') + '\',\'' + escHtml(i.email||'') + '\',' + converted + ',' + reports + ')">✉️ Draft email</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    // Alert if there are high-value uninspected ones
-    var topConverters = inspectors.filter(function(i){ return (i.total_buyers_converted||0) >= 3; });
-    if (topConverters.length) {
-      var alertEl = document.getElementById('todayAlert');
-      if (alertEl) {
-        alertEl.style.display = 'flex';
-        alertEl.className = 'alert alert-blue';
-        alertEl.innerHTML = '<span>💡</span><div><strong>' + topConverters.length + ' inspector' + (topConverters.length>1?'s':'') + ' with 3+ buyer conversions</strong> — email them personally this week. One inspector at 20 reports/month = 1,200 buyer opportunities/year at $0 CAC.</div>';
-      }
-    }
-  } catch(e) { if (el) el.innerHTML = '<div style="padding:16px;font-size:12px;color:var(--muted)">Could not load inspector data.</div>'; }
-}
-
-// Unconverted signups loader
-async function loadTodayUnconverted() {
-  var el = document.getElementById('todayUnconverted');
-  if (!el) return;
-  try {
-    var r = await fetchWithTimeout('/api/admin/users', 8000);
-    var data = await r.json();
-    var users = (data.users || [])
-      .filter(function(u){ return (!u.tier || u.tier === 'free') && !u.purchased; })
-      .filter(function(u){ return u.terms_accepted; })
-      .filter(function(u){ return u.email && u.email.indexOf('@') > 0
-                                  && u.email.indexOf('@test.offerwise') < 0
-                                  && u.email.indexOf('@getofferwise.ai') < 0; })
-      .sort(function(a,b){ return new Date(b.joined||0) - new Date(a.joined||0); })
-      .slice(0, 6);
-    if (!users.length) {
-      el.innerHTML = '<div style="padding:12px 0;font-size:12px;color:var(--muted)">No unconverted signups yet.</div>';
-      return;
-    }
-    el.innerHTML = users.map(function(u) {
-      var name = escHtml(u.email.split('@')[0]);
-      var date = u.joined ? u.joined.slice(0,10) : '—';
-      var analyses = u.analyses || 0;
-      var src = u.signup_source || 'direct';
-      var srcColor = src === 'google' ? '#4285f4' : src === 'reddit' ? '#ff4500' : src === 'direct' ? '#64748b' : '#94a3b8';
-      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</div>' +
-          '<div style="color:var(--muted);font-size:10px">' + date + ' · ' + analyses + ' analyses · <span style="color:' + srcColor + '">' + escHtml(src) + '</span></div>' +
-        '</div>' +
-        '<button onclick="openAdminEmailModal(' + JSON.stringify(u.email) + ',\'Quick question about OfferWise\',\'Hi there,\\n\\nI noticed you signed up for OfferWise but haven\\u2019t upgraded yet. Is there anything I can help with?\\n\\n\\u2014 The OfferWise Team\')" ' +
-          'style="padding:3px 8px;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.3);border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">✉ Email</button>' +
-      '</div>';
-    }).join('');
-  } catch(e) { if(el) el.innerHTML = '<div style="padding:12px 0;font-size:12px;color:var(--muted)">Could not load.</div>'; }
-}
-
-// Agents & Contractors loader
-async function loadTodayB2B() {
-  var el = document.getElementById('todayB2B');
-  if (!el) return;
-  try {
-    var [agentRes, contractorRes] = await Promise.all([
-      fetchWithTimeout('/api/admin/agents?limit=50', 8000),
-      fetchWithTimeout('/api/admin/contractors?limit=50', 8000)
-    ]);
-    var agentData = await agentRes.json();
-    var contractorData = await contractorRes.json();
-    var agents = (agentData.agents || []).slice(0,3);
-    var contractors = (contractorData.contractors || []).filter(function(c){ return c.status !== 'suspended'; }).slice(0,3);
-    var rows = [];
-    agents.forEach(function(a) {
-      var name = escHtml(a.agent_name || a.email.split('@')[0]);
-      var subject = 'OfferWise Agent Partnership';
-      rows.push('<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + ' <span style="font-size:10px;color:var(--muted);font-weight:400">Agent</span></div>' +
-          '<div style="color:var(--muted);font-size:10px">' + escHtml(a.business_name||'') + ' · ' + (a.total_shares||0) + ' shares</div>' +
-        '</div>' +
-        '<button onclick="openAdminEmailModal(' + JSON.stringify(a.email) + ',\'OfferWise Agent Partnership\',\'Hi ' + (a.agent_name||'').split(' ')[0] + ',\\n\\nI wanted to personally reach out about the OfferWise agent network.\\n\\n\\u2014 The OfferWise Team\')" ' +
-          'style="padding:3px 8px;background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:5px;font-size:10px;font-weight:700;text-decoration:none;flex-shrink:0">✉</a>' +
-      '</div>');
-    });
-    contractors.forEach(function(c) {
-      var name = escHtml(c.business_name || c.name);
-      var subject = 'OfferWise Contractor Network';
-      rows.push('<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + ' <span style="font-size:10px;color:var(--muted);font-weight:400">Contractor</span></div>' +
-          '<div style="color:var(--muted);font-size:10px">' + escHtml((c.trades||[]).slice(0,2).join(', ')||'—') + ' · ' + (c.leads_sent_total||0) + ' leads</div>' +
-        '</div>' +
-        '<button onclick="openAdminEmailModal(' + JSON.stringify(c.email) + ',\'OfferWise Contractor Network\',\'Hi ' + (c.name||c.business_name||'').split(' ')[0] + ',\\n\\nI wanted to personally reach out about contractor leads in your area.\\n\\n\\u2014 The OfferWise Team\')" ' +
-          'style="padding:3px 8px;background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.3);border-radius:5px;font-size:10px;font-weight:700;text-decoration:none;flex-shrink:0">✉</a>' +
-      '</div>');
-    });
-    if (!rows.length) {
-      el.innerHTML = '<div style="padding:12px 0;font-size:12px;color:var(--muted)">No agents or contractors yet.</div>';
-    } else {
-      el.innerHTML = rows.join('');
-    }
-  } catch(e) { if(el) el.innerHTML = '<div style="padding:12px 0;font-size:12px;color:var(--muted)">Could not load.</div>'; }
-}
-
-// Inspector outreach modal
-function openOutreachModal(name, business, email, converted, reports) {
-  var modal = document.getElementById('outreachModal');
-  var body  = document.getElementById('outreachModalBody');
-  var firstName = escHtml(name.split(' ')[0] || name);
-  var convNote = converted > 0
-    ? ', and ' + converted + ' of those buyers went on to use our analysis tool'
-    : '';
-  var emailBody = [
-    'Hi ' + firstName + ',',
-    '',
-    "I'm the founder of OfferWise. I noticed you've sent " + reports + ' inspection reports through OfferWise' + convNote + '.',
-    '',
-    "I wanted to reach out personally to say thank you — and to offer you something. I'd love to give you white-label branding on every report you send through OfferWise at no cost. Your name and business would appear on the analysis your buyers receive.",
-    '',
-    "Would you be open to a quick 15-minute call this week? I'd love to understand what's working for you and how we can make OfferWise more valuable for your clients.",
-    '',
-    'Best,',
-    'The OfferWise Team',
-    'OfferWise AI',
-    'www.getofferwise.ai'
-  ].join('\n');
-  body.innerHTML =
-    '<div style="margin-bottom:14px;padding:12px;background:var(--surface2);border-radius:6px;font-size:12px">' +
-      '<div style="font-weight:700;font-size:14px;margin-bottom:4px">' + escHtml(business || name) + '</div>' +
-      '<div style="color:var(--muted)">' + escHtml(email) + '</div>' +
-      '<div style="color:var(--muted);margin-top:4px;font-family:var(--mono);font-size:10px">' +
-        converted + ' buyers converted · ' + reports + ' reports sent' +
-      '</div>' +
-    '</div>' +
-    '<div class="form-row"><label>To</label><input id="outreachTo" value="' + escHtml(email) + '"></div>' +
-    '<div class="form-row"><label>Subject</label><input id="outreachSubject" value="Quick question about OfferWise + your inspection reports"></div>' +
-    '<div class="form-row"><label>Email body</label><textarea id="outreachBody" rows="10"></textarea></div>';
-  document.getElementById('outreachBody').value = emailBody;
-  window._outreachEmail = email;
-  modal.classList.add('open');
-}
-
-function closeOutreachModal() {
-  document.getElementById('outreachModal').classList.remove('open');
-}
-
-function copyOutreachEmail() {
-  var to = document.getElementById('outreachTo').value;
-  var sub = document.getElementById('outreachSubject').value;
-  var body = document.getElementById('outreachBody').value;
-  var full = 'To: ' + to + '\nSubject: ' + sub + '\n\n' + body;
-  navigator.clipboard.writeText(full).then(function(){
-    showToast('📋 Email copied — paste into Gmail / Mail');
-    closeOutreachModal();
-  }).catch(function(){ showToast('❌ Copy failed'); });
-}
-
 // ── Load everything on Today view ─────────────────────────────
 async function loadToday() {
   loadSystemHealth();
@@ -6872,133 +6285,13 @@ async function loadToday() {
   loadTodayFunnel();
   loadDailyChart();
   loadCacLtv();
-  loadTodayOutreach();
-  loadTodayUnconverted();
   loadUsersList();
   loadTrafficSources();
   loadConsent();
   loadAIStats();
-  loadTodayB2B();
-  loadTodayDraftsPreview();
 }
 
-// ── Revenue: fix duplicate CAC tbody ─────────────────────────
-var _originalLoadCacLtv = null;
 // ── PERSONA LAB ──────────────────────────────────────────────────────────────
-
-async function loadPersonas() {
-  const grid = document.getElementById('personaGrid');
-  if (!grid) return;
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas'), {credentials:'include'});
-    const d = await r.json();
-    const personas = d.personas || [];
-    if (!personas.length) { grid.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:12px">No personas defined.</div>'; return; }
-    grid.innerHTML = personas.map(p => `
-      <div style="background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <div>
-            <div style="font-size:13px;font-weight:700;color:var(--text)">${p.icon} ${p.label}</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px">${p.description}</div>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
-            ${p.seeded
-              ? `<span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(34,197,94,.1);color:var(--green);font-weight:700">✓ Seeded</span>`
-              : `<span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(51,65,85,.4);color:var(--muted)">Not seeded</span>`
-            }
-            ${p.plan ? `<span style="font-size:10px;color:var(--muted);font-family:var(--mono)">${p.plan}</span>` : ''}
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <code style="font-size:10px;color:var(--muted);font-family:var(--mono);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.email}</code>
-          <button class="btn btn-ghost btn-sm" onclick="seedPersona('${p.key}')" style="font-size:11px;white-space:nowrap">
-            ${p.seeded ? '↺ Reset' : '▶ Seed'}
-          </button>
-          ${p.seeded ? `<button class="btn btn-ghost btn-sm" onclick="loginAsPersona('${p.email}')" style="font-size:11px;color:var(--blue);white-space:nowrap">🔑 Login</button>` : ''}
-        </div>
-        ${p.credits != null ? `<div style="font-size:10px;color:var(--muted)">Credits: <strong style="color:var(--text)">${p.credits}</strong></div>` : ''}
-      </div>
-    `).join('');
-  } catch(e) {
-    if (grid) grid.innerHTML = `<div style="padding:20px;color:var(--red);font-size:12px">Failed: ${e.message}</div>`;
-  }
-}
-
-async function seedPersona(key) {
-  try {
-    showToast(`Seeding ${key}…`);
-    const r = await fetch(apiUrl('/api/admin/personas/seed'), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-      body: JSON.stringify({key}),
-      credentials: 'include'
-    });
-    const d = await r.json();
-    if (!r.ok) { showToast('❌ ' + (d.error || 'Failed')); return; }
-    showToast(`✅ ${d.message}`);
-    loadPersonas();
-  } catch(e) { showToast('❌ ' + e.message); }
-}
-
-async function seedAllPersonas() {
-  const keys = ['buyer_free','buyer_starter','buyer_pro','buyer_no_credits',
-                 'contractor_free','contractor_starter','contractor_starter_capped',
-                 'contractor_pro','contractor_enterprise',
-                 'inspector_free','inspector_pro','agent'];
-  showToast(`Seeding ${keys.length} personas…`);
-  let ok = 0, fail = 0;
-  for (const key of keys) {
-    try {
-      const r = await fetch(apiUrl('/api/admin/personas/seed'), {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-        body: JSON.stringify({key}),
-        credentials: 'include'
-      });
-      if (r.ok) ok++; else fail++;
-    } catch(e) { fail++; }
-  }
-  showToast(`✅ Seeded ${ok} personas${fail ? ` · ❌ ${fail} failed` : ''}`);
-  loadPersonas();
-}
-
-async function cleanupPersonas() {
-  if (!confirm('Delete all @persona.offerwise.ai test accounts?')) return;
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas/cleanup'), {
-      method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'include'
-    });
-    const d = await r.json();
-    if (r.ok) { showToast(`🗑 Deleted ${d.deleted} persona accounts`); loadPersonas(); }
-    else showToast('❌ ' + d.error);
-  } catch(e) { showToast('❌ ' + e.message); }
-}
-
-function loginAsPersona(email) {
-  // Copy login info to clipboard and open login page
-  navigator.clipboard.writeText(email).catch(()=>{});
-  showToast(`Email copied!`);
-  window.open('/login', '_blank');
-}
-
-async function logTodayRedditSpend() {
-  var spend = parseFloat(document.getElementById('todayRedditSpend').value) || 0;
-  var clicks = parseInt(document.getElementById('todayRedditClicks').value) || 0;
-  if (!spend) { showToast('Enter a spend amount first'); return; }
-  var today = new Date().toISOString().slice(0, 10);
-  try {
-    var r = await fetch(apiUrl('/api/gtm/ads/entry'), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-      body: JSON.stringify({channel: 'reddit_ads', date: today, spend: spend, clicks: clicks})
-    });
-    if (!r.ok) { var e = await r.json(); throw new Error(e.error || 'Failed'); }
-    showToast('✅ Reddit spend $' + spend.toFixed(2) + ' logged');
-    document.getElementById('todayRedditSpend').value = '';
-    document.getElementById('todayRedditClicks').value = '';
-    loadCacLtv();
-  } catch(e) { showToast('❌ ' + e.message); }
-}
 
 async function loadCacLtv() {
   var days = (document.getElementById('cacDaysSelect') || {}).value || 30;
@@ -7008,7 +6301,7 @@ async function loadCacLtv() {
     if (el) el.innerHTML = '<tr><td colspan="10" class="tbl-empty"><span class="spinner"></span></td></tr>';
   });
   try {
-    var res = await fetch('/api/admin/cac-ltv?admin_key=' + adminKey + '&days=' + days, {credentials:'include'});
+    var res = await fetch('/api/admin/cac-ltv?days=' + days, {credentials:'include'});
     var data = await res.json();
     var channels = data.channels || [];
     var html = channels.length ? channels.map(function(ch){
@@ -7125,62 +6418,6 @@ async function loadSourceUsers() {
   }
 }
 
-// ── v5.88.07: Cost data corrections ────────────────────────────
-// Three endpoints: zillow, nextdoor, internachi. All accept dry_run mode
-// (preview) and apply mode (commit). The result panel below the cards
-// shows what would happen / what happened.
-
-async function costCorrectionPreview(channel) {
-  return _costCorrectionRun(channel, false);
-}
-async function costCorrectionApply(channel) {
-  var label = channel === 'nextdoor' ? 'remove all Nextdoor data'
-            : channel === 'zillow' ? 'replace Zillow with the canonical $501 entry'
-            : 'backfill INTERNACHI monthly $49 entries';
-  if (!confirm('This will ' + label + '. Continue?')) return;
-  return _costCorrectionRun(channel, true);
-}
-async function _costCorrectionRun(channel, apply) {
-  var resultEl = document.getElementById('cost-correction-result');
-  if (!resultEl) return;
-  resultEl.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:12px"><span class="spinner"></span> ' + (apply ? 'Applying' : 'Previewing') + ' ' + channel + '…</div>';
-
-  var body = {apply: apply};
-  if (channel === 'internachi') {
-    var startEl = document.getElementById('internachi-start-date');
-    var startDate = (startEl && startEl.value) || '';
-    if (!startDate) {
-      resultEl.innerHTML = '<div style="padding:12px 14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:6px;color:var(--red);font-size:12px">⚠️ Pick the INTERNACHI membership start date first.</div>';
-      return;
-    }
-    body.start_date = startDate;
-  }
-
-  try {
-    var r = await fetch(apiUrl('/api/admin/cost-correction/' + channel), {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
-      body: JSON.stringify(body),
-    });
-    var d = await r.json();
-    if (!r.ok) {
-      resultEl.innerHTML = '<div style="padding:12px 14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:6px;color:var(--red);font-size:12px">Error: ' + escapeHtml(d.error || r.statusText) + '</div>';
-      return;
-    }
-    var icon = apply ? '✅' : '👀';
-    var label = apply ? 'Applied' : 'Preview only — nothing changed yet';
-    var bg = apply ? 'rgba(34,197,94,.06)' : 'rgba(96,165,250,.06)';
-    var border = apply ? 'rgba(34,197,94,.3)' : 'rgba(96,165,250,.3)';
-    resultEl.innerHTML =
-      '<div style="padding:12px 14px;background:' + bg + ';border:1px solid ' + border + ';border-radius:6px;font-size:12px;margin-top:6px">' +
-        '<div style="font-weight:700;margin-bottom:6px">' + icon + ' ' + escapeHtml(channel.toUpperCase()) + ' — ' + label + '</div>' +
-        '<pre style="margin:0;font-family:var(--mono);font-size:11px;white-space:pre-wrap;color:var(--muted);max-height:300px;overflow-y:auto">' + escapeHtml(JSON.stringify(d, null, 2)) + '</pre>' +
-      '</div>';
-  } catch (e) {
-    resultEl.innerHTML = '<div style="padding:12px 14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:6px;color:var(--red);font-size:12px">Network error: ' + escapeHtml(e.message) + '</div>';
-  }
-}
-
 // ── loadEmailEngagement ───────────────────────────────────────
 async function loadEmailEngagement() {
   var el = document.getElementById('engagementMetrics2');
@@ -7268,7 +6505,7 @@ async function saveApiDefaults() {
 async function invoiceAllB2B() {
   if (!confirm('Generate invoices for all B2B API keys for the current month?')) return;
   try {
-    var r = await fetch('/api/admin/revenue/b2b/invoice-all?admin_key=' + adminKey, {method:'POST',credentials:'include'});
+    var r = await fetch('/api/admin/revenue/b2b/invoice-all', {method:'POST',credentials:'include'});
     var d = await r.json();
     showToast('✅ ' + (d.message || 'Invoices generated'));
   } catch(e) { showToast('❌ Invoice error'); }
@@ -7279,7 +6516,7 @@ async function revUpdateB2B(keyId, fieldOrObj, value) {
     var payload = (typeof fieldOrObj === 'object' && fieldOrObj !== null)
       ? fieldOrObj
       : {[fieldOrObj]: value};
-    var r = await fetch('/api/admin/revenue/b2b/' + keyId + '?admin_key=' + adminKey, {
+    var r = await fetch('/api/admin/revenue/b2b/' + keyId + '', {
       method:'PATCH', credentials:'include',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify(payload)
@@ -7294,7 +6531,7 @@ async function loadSurveys() {
   if (!el) return;
   try {
     // PMF data lives in /api/survey/stats, not /api/analytics
-    var r = await fetchWithTimeout('/api/survey/stats?admin_key=' + adminKey, 15000);
+    var r = await fetchWithTimeout('/api/survey/stats', 15000);
     var d = await r.json();
     var pmf = d.pmf || {};
     var score = pmf.score || 0;
@@ -7576,7 +6813,7 @@ async function runMLAgent() {
   btn.disabled = true; btn.textContent = '⏳ Running...';
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-agent-run?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-agent-run', {
       method: 'POST', credentials: 'include'
     });
     var d = await r.json();
@@ -7651,7 +6888,7 @@ async function loadAgentHistory() {
   if (!el) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-agent-history?admin_key=' + encodeURIComponent(key), 5000);
+    var r = await fetchWithTimeout('/api/admin/ml-agent-history', 5000);
     var d = await r.json();
     var runs = d.runs || [];
 
@@ -7730,7 +6967,7 @@ async function checkAgentStatus() {
   // Check if agent is running on page load, and poll while it is
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-agent-status?admin_key=' + encodeURIComponent(key), {credentials: 'include'});
+    var r = await fetch('/api/admin/ml-agent-status', {credentials: 'include'});
     var d = await r.json();
     var banner = document.getElementById('ml-agent-live-banner');
     var phaseEl = document.getElementById('ml-agent-live-phase');
@@ -7778,7 +7015,7 @@ async function checkPendingTraining() {
 
     if (!storedJobId) return;  // no stored job — nothing to resume
 
-    var url = '/api/admin/ml-train-status?admin_key=' + encodeURIComponent(key) + '&job_id=' + storedJobId;
+    var url = '/api/admin/ml-train-status?job_id=' + storedJobId;
     var r = await fetch(url, {credentials: 'include'});
     // v5.86.95: Guard against non-JSON response on reconnect. If the server
     // returned HTML (Render 502 during bootup), silently skip reconnect rather
@@ -7851,7 +7088,7 @@ async function resumeTrainingUI(jobId) {
       var statusResp;
       var statusData;
       try {
-        statusResp = await fetch('/api/admin/ml-train-status?job_id=' + jobId + '&admin_key=' + encodeURIComponent(key), {
+        statusResp = await fetch('/api/admin/ml-train-status?job_id=' + jobId, {
           credentials: 'include'
         });
       } catch (netErr) {
@@ -8101,7 +7338,7 @@ async function mlTrainNow() {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
 
     // Step 1: Start the training job (returns immediately)
-    var startResp = await fetch('/api/admin/ml-train?admin_key=' + encodeURIComponent(key), {
+    var startResp = await fetch('/api/admin/ml-train', {
       method: 'POST', credentials: 'include'
     });
     // v5.86.95: If server returned non-JSON (Render 502/504 HTML page, Flask
@@ -8121,7 +7358,7 @@ async function mlTrainNow() {
       } else if (startResp.status === 404) {
         hint = 'Endpoint not found — check that /api/admin/ml-train is deployed. ';
       } else if (startResp.status === 403 || startResp.status === 401) {
-        hint = 'Admin auth failed — check admin_key in URL. ';
+        hint = 'Admin auth failed. Reload the admin page and sign in again. ';
       }
       throw new Error(`${hint}HTTP ${startResp.status}. Server returned: ${snippet}`);
     }
@@ -8175,7 +7412,7 @@ async function mlTrainNow() {
       var statusResp;
       var statusData;
       try {
-        statusResp = await fetch('/api/admin/ml-train-status?job_id=' + jobId + '&admin_key=' + encodeURIComponent(key), {
+        statusResp = await fetch('/api/admin/ml-train-status?job_id=' + jobId, {
           credentials: 'include'
         });
       } catch (netErr) {
@@ -8426,10 +7663,10 @@ async function loadDataSources() {
     // banner from the AbortController, even though the endpoint would
     // have returned correctly given another few seconds.
     var [healthResp, costResp, corpusResp, archiveResp] = await Promise.allSettled([
-      fetchWithTimeout('/api/admin/ml-health?admin_key=' + encodeURIComponent(key), 15000).then(function(r){ return r.json(); }),
-      fetchWithTimeout('/api/admin/ml-cost-data-stats?admin_key=' + encodeURIComponent(key), 10000).then(function(r){ return r.json(); }),
-      fetchWithTimeout('/api/admin/ml-corpus-stats?admin_key=' + encodeURIComponent(key), 15000).then(function(r){ return r.json(); }),
-      fetchWithTimeout('/api/admin/ml-crawled-archive?admin_key=' + encodeURIComponent(key), 8000).then(function(r){ return r.json(); }),
+      fetchWithTimeout('/api/admin/ml-health', 15000).then(function(r){ return r.json(); }),
+      fetchWithTimeout('/api/admin/ml-cost-data-stats', 10000).then(function(r){ return r.json(); }),
+      fetchWithTimeout('/api/admin/ml-corpus-stats', 15000).then(function(r){ return r.json(); }),
+      fetchWithTimeout('/api/admin/ml-crawled-archive', 8000).then(function(r){ return r.json(); }),
     ]);
 
     var health = healthResp.status === 'fulfilled' ? healthResp.value : {};
@@ -8594,19 +7831,13 @@ async function loadDataSources() {
   }
 }
 
-function _statBox(val, label) {
-  return '<div style="text-align:center">' +
-    '<div style="font-size:18px;font-weight:700;color:var(--blue)">' + val + '</div>' +
-    '<div style="font-size:9px;color:var(--dim)">' + label + '</div></div>';
-}
-
 async function loadModelHealth() {
   var el = document.getElementById('model-health');
   if (!el) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
     // v5.89.56: 15s matches loadDataSources for consistency
-    var r = await fetchWithTimeout('/api/admin/ml-health?admin_key=' + encodeURIComponent(key), 15000);
+    var r = await fetchWithTimeout('/api/admin/ml-health', 15000);
     var d = await r.json();
 
     var html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">';
@@ -8886,7 +8117,7 @@ async function captureMLMetricsSnapshot(ev) {
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
     var r = await fetchWithTimeout(
-      '/api/admin/ml-snapshot-now?admin_key=' + encodeURIComponent(key),
+      '/api/admin/ml-snapshot-now',
       15000,
       {
         method: 'POST',
@@ -8917,7 +8148,7 @@ async function loadMLMetricsSnapshots() {
   if (!el) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-snapshots?admin_key=' + encodeURIComponent(key), 8000);
+    var r = await fetchWithTimeout('/api/admin/ml-snapshots', 8000);
     var d = await r.json();
     var snaps = d.snapshots || [];
     if (countEl) countEl.textContent = snaps.length + (snaps.length === 1 ? ' snapshot' : ' snapshots');
@@ -8981,8 +8212,7 @@ async function compareMLMetricsSnapshots(beforeId, afterId) {
   out.innerHTML = '<div class="loading-msg" style="font-size:10px"><span class="spinner"></span> Computing diff...</div>';
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var url = '/api/admin/ml-snapshot-compare?admin_key=' + encodeURIComponent(key) +
-              '&before_id=' + beforeId +
+    var url = '/api/admin/ml-snapshot-compare?before_id=' + beforeId +
               (afterId ? '&after_id=' + afterId : '');
     var r = await fetchWithTimeout(url, 12000);
     var d = await r.json();
@@ -9101,7 +8331,7 @@ async function runMLDiagnostics() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-diagnostics?admin_key=' + encodeURIComponent(key), 15000);
+    var r = await fetchWithTimeout('/api/admin/ml-diagnostics', 15000);
     var d = await r.json();
     window._lastDiagnostics = d;  // for the copy button
     _renderMLDiagnostics(d);
@@ -9135,7 +8365,7 @@ async function sweepStuckJobs() {
   btn.textContent = 'Sweeping...';
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-sweep-stuck?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-sweep-stuck', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: '{}',
@@ -9180,7 +8410,7 @@ async function forceFailJob(jobId, sourceLabel) {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-fail-job?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-fail-job', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({job_id: jobId, reason: 'Operator force-fail from admin UI'}),
@@ -9195,7 +8425,7 @@ async function forceFailJob(jobId, sourceLabel) {
     // relabel/synth (not a crawl) — resume only operates on queued crawl
     // jobs, so for non-crawl force-fails it's a no-op.
     try {
-      await fetch('/api/admin/ml-resume-queue?admin_key=' + encodeURIComponent(key), {
+      await fetch('/api/admin/ml-resume-queue', {
         method: 'POST',
       });
     } catch (resumeErr) {
@@ -9221,7 +8451,7 @@ async function resumeMLQueue(ev) {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Starting...'; }
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-resume-queue?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-resume-queue', {
       method: 'POST',
     });
     var d = await r.json();
@@ -9269,7 +8499,7 @@ async function clearMLQueue(ev) {
   if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-clear-queue?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-clear-queue', {
       method: 'POST',
     });
     var d = await r.json();
@@ -9411,165 +8641,6 @@ function copyMLTrainingLog(el) {
 //
 // Stores the last result on window._lastJunkScope for the Copy button.
 
-async function runMLJunkScope() {
-  var el = document.getElementById('ml-junk-results');
-  var btn = document.getElementById('ml-junk-btn');
-  if (!el) return;
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Scanning...';
-  }
-  el.innerHTML = '<div class="loading-msg"><span class="spinner"></span> Scanning training data for pollution...</div>';
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    // 60s timeout — the scan does N+1 COUNT queries which on a large table
-    // can take 10-20s on Postgres. Give it room.
-    var r = await fetchWithTimeout('/api/admin/ml-junk-scope?admin_key=' + encodeURIComponent(key), 60000);
-    var d = await r.json();
-    if (!d.ok) {
-      el.innerHTML = '<div style="color:#f87171;font-size:12px">Audit failed: ' + _esc(d.error || 'unknown error') + '</div>';
-      return;
-    }
-    window._lastJunkScope = d;
-    _renderMLJunkScope(d);
-    var copyBtn = document.getElementById('ml-junk-copy-btn');
-    if (copyBtn) copyBtn.style.display = '';
-  } catch(e) {
-    el.innerHTML = '<div style="color:#f87171;font-size:12px">Audit failed: ' + _esc(e.message) + '</div>';
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = '🧹 Run Audit';
-    }
-  }
-}
-
-function _renderMLJunkScope(d) {
-  var el = document.getElementById('ml-junk-results');
-  if (!el) return;
-
-  // Severity color based on junk percentage
-  var pctColor = d.junk_pct < 5 ? '#22c55e' : (d.junk_pct < 20 ? '#fbbf24' : '#ef4444');
-  var pctBg = d.junk_pct < 5 ? 'rgba(34,197,94,.08)' : (d.junk_pct < 20 ? 'rgba(251,191,36,.08)' : 'rgba(239,68,68,.08)');
-  var verdict = d.junk_pct < 5 ? 'CLEAN' : (d.junk_pct < 20 ? 'SOME POLLUTION' : 'HEAVY POLLUTION');
-
-  var html = '';
-
-  // Summary banner
-  html += '<div style="padding:10px 14px;background:' + pctBg + ';border:1px solid ' + pctColor + ';border-radius:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">';
-  html += '<div>';
-  html += '<div style="font-size:12px;font-weight:700;color:' + pctColor + ';letter-spacing:.05em">' + _esc(verdict) + ' · ' + d.junk_pct + '% junk</div>';
-  html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">' + d.junk_rows.toLocaleString() + ' junk / ' + d.total_rows.toLocaleString() + ' total · ' + d.clean_rows.toLocaleString() + ' clean</div>';
-  html += '</div>';
-  html += '<div style="font-size:24px;font-weight:700;color:' + pctColor + ';font-family:var(--mono)">' + d.junk_pct + '%</div>';
-  html += '</div>';
-
-  if (d.junk_rows === 0) {
-    html += '<div style="padding:12px;color:var(--dim);font-size:12px;text-align:center">✓ No junk detected. Training data is clean.</div>';
-    el.innerHTML = html;
-    return;
-  }
-
-  // By pattern
-  html += '<div style="margin-bottom:12px">';
-  html += '<div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px">By pattern (top 10)</div>';
-  html += '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:4px;overflow:hidden">';
-  (d.by_pattern || []).slice(0, 10).forEach(function(p, i) {
-    var borderTop = i > 0 ? 'border-top:1px solid var(--border);' : '';
-    html += '<div style="padding:6px 10px;' + borderTop + 'display:flex;justify-content:space-between;align-items:center;gap:12px">';
-    html += '<div style="flex:1;min-width:0">';
-    html += '<div style="font-size:11px;color:var(--text);font-family:var(--mono)">' + _esc(p.name) + '</div>';
-    html += '<div style="font-size:10px;color:var(--dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">example: ' + _esc(p.sample.slice(0, 120)) + '</div>';
-    html += '</div>';
-    html += '<div style="font-family:var(--mono);font-size:12px;color:var(--text);font-weight:600;min-width:60px;text-align:right">' + p.count.toLocaleString() + '</div>';
-    html += '</div>';
-  });
-  html += '</div>';
-  html += '</div>';
-
-  // Two-column: by source + by category
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">';
-
-  // By source
-  html += '<div>';
-  html += '<div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px">By source</div>';
-  html += '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:4px;overflow:hidden">';
-  (d.by_source || []).forEach(function(s, i) {
-    var borderTop = i > 0 ? 'border-top:1px solid var(--border);' : '';
-    var bar = '█'.repeat(Math.min(20, Math.floor(s.junk_pct / 5)));
-    html += '<div style="padding:5px 10px;' + borderTop + 'font-size:10px;font-family:var(--mono)">';
-    html += '<div style="display:flex;justify-content:space-between;color:var(--text)">';
-    html += '<span>' + _esc(s.source) + '</span>';
-    html += '<span>' + s.junk_count.toLocaleString() + ' / ' + s.total_count.toLocaleString() + ' (' + s.junk_pct + '%)</span>';
-    html += '</div>';
-    if (bar) html += '<div style="color:' + pctColor + ';font-size:9px;margin-top:1px">' + bar + '</div>';
-    html += '</div>';
-  });
-  html += '</div>';
-  html += '</div>';
-
-  // By category
-  html += '<div>';
-  html += '<div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px">By category</div>';
-  html += '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:4px;overflow:hidden">';
-  (d.by_category || []).forEach(function(c, i) {
-    var borderTop = i > 0 ? 'border-top:1px solid var(--border);' : '';
-    var bar = '█'.repeat(Math.min(20, Math.floor(c.junk_pct / 5)));
-    html += '<div style="padding:5px 10px;' + borderTop + 'font-size:10px;font-family:var(--mono)">';
-    html += '<div style="display:flex;justify-content:space-between;color:var(--text)">';
-    html += '<span>' + _esc(c.category) + '</span>';
-    html += '<span>' + c.junk_count.toLocaleString() + ' / ' + c.total_count.toLocaleString() + ' (' + c.junk_pct + '%)</span>';
-    html += '</div>';
-    if (bar) html += '<div style="color:' + pctColor + ';font-size:9px;margin-top:1px">' + bar + '</div>';
-    html += '</div>';
-  });
-  html += '</div>';
-  html += '</div>';
-
-  html += '</div>';  // end two-column
-
-  // Sample junk rows
-  html += '<div style="margin-bottom:8px">';
-  html += '<div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px">Sample junk rows <span style="color:var(--dim);font-weight:400">— sanity check these before cleanup</span></div>';
-  html += '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:4px">';
-  (d.sample_junk || []).forEach(function(s, i) {
-    var borderTop = i > 0 ? 'border-top:1px solid var(--border);' : '';
-    html += '<div style="padding:6px 10px;' + borderTop + '">';
-    html += '<div style="font-size:10px;color:var(--dim);font-family:var(--mono);margin-bottom:2px">[' + _esc(s.category) + '/' + _esc(s.severity) + '] · ' + _esc(s.source) + '</div>';
-    html += '<div style="font-size:11px;color:var(--text);line-height:1.4">' + _esc(s.text) + '</div>';
-    html += '</div>';
-  });
-  html += '</div>';
-  html += '</div>';
-
-  el.innerHTML = html;
-}
-
-function copyMLJunkScope() {
-  var d = window._lastJunkScope;
-  if (!d) { alert('Run audit first.'); return; }
-  var text = JSON.stringify(d, null, 2);
-  navigator.clipboard.writeText(text).then(function() {
-    var btn = document.getElementById('ml-junk-copy-btn');
-    if (btn) {
-      var orig = btn.textContent;
-      btn.textContent = '✓ Copied';
-      setTimeout(function() { btn.textContent = orig; }, 2000);
-    }
-  }).catch(function() {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    alert('Copied to clipboard');
-  });
-}
-
-
 // ── Data Ingestion Panel (v5.86.77) ─────────────────────────────────
 // Shows recent MLIngestionJob rows plus corpus composition by source_version.
 // Read-only for now — future versions will let you kick off jobs from the UI.
@@ -9591,7 +8662,7 @@ async function loadMLIngestionJobs(opts) {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-ingestion-jobs?admin_key=' + encodeURIComponent(key), 15000);
+    var r = await fetchWithTimeout('/api/admin/ml-ingestion-jobs', 15000);
     var d = await r.json();
     if (!d.ok) {
       // On a silent failure, keep existing content rather than wiping with an
@@ -9621,15 +8692,6 @@ async function loadMLIngestionJobs(opts) {
 // Polling interval handle is stored on window so we can clear it when
 // the job finishes or the user navigates away.
 
-// v5.87.23: top-level "Re-label All Unlabeled" button — wraps startMLRelabel
-// after explicitly clearing the advanced filter input so the call always means
-// "all unlabeled rows" regardless of whether someone left text in the filter.
-async function startMLRelabelAll() {
-  var filterEl = document.getElementById('ml-relabel-filter');
-  if (filterEl) filterEl.value = '';
-  return startMLRelabel();
-}
-
 async function startMLRelabel() {
   // v5.87.23: works against new top button (ml-relabel-all-primary-btn)
   // OR the old advanced-drawer button (ml-relabel-start-btn). The new
@@ -9656,7 +8718,7 @@ async function startMLRelabel() {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
     var body = {prompt_version: promptVersion};
     if (filterVal) body.filter = filterVal;
-    var r = await fetch('/api/admin/ml-relabel-start?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-relabel-start', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(body),
@@ -9681,74 +8743,6 @@ async function startMLRelabel() {
   }
 }
 
-// v5.86.93: Start state-diverse synthetic data generation.
-// Reads per_state + states from UI, POSTs to /api/admin/ml-synthesize-start,
-// which spawns a background Batch API job.
-async function startMLSynthesize() {
-  var btn = document.getElementById('ml-synth-start-btn');
-  if (!btn) return;
-
-  var statesEl = document.getElementById('ml-synth-states');
-  var perStateEl = document.getElementById('ml-synth-per-state');
-  var statesRaw = (statesEl ? statesEl.value : '').trim();
-  var perState = parseInt((perStateEl ? perStateEl.value : '500'), 10) || 500;
-
-  // Parse comma-separated states; empty = all 10
-  var states = [];
-  if (statesRaw) {
-    states = statesRaw.split(',').map(function(s) { return s.trim().toUpperCase(); }).filter(function(s) { return s.length === 2; });
-  }
-
-  var scope = states.length ? states.join(', ') + ' (' + states.length + ' states)' : 'all 10 states';
-  var totalRows = (states.length || 10) * perState;
-
-  var ok = confirm(
-    'Start synthetic data generation?\n\n' +
-    'Scope: ' + scope + '\n' +
-    'Per state: ' + perState + ' findings\n' +
-    'Total: ' + totalRows.toLocaleString() + ' rows\n' +
-    'Cost: ~$' + (totalRows * 0.0006).toFixed(2) + ' via Haiku 4.5 + Batch API\n' +
-    'Runtime: 15-45 min\n\n' +
-    'Job runs server-side — you can close this tab and come back later.'
-  );
-  if (!ok) return;
-
-  btn.disabled = true;
-  btn.textContent = 'Starting...';
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var body = {per_state: perState};
-    if (states.length) body.states = states;
-    var r = await fetch('/api/admin/ml-synthesize-start?admin_key=' + encodeURIComponent(key), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    });
-    var d = await r.json();
-    if (!d.ok) {
-      alert('Failed to start: ' + (d.error || 'unknown'));
-      btn.disabled = false;
-      btn.textContent = '🌎 Generate';
-      return;
-    }
-
-    btn.textContent = '⏳ Running...';
-    alert('Synthesis started! Check Data Ingestion jobs below for progress. Typically 15-45 min.');
-    loadMLIngestionJobs();
-    // Re-enable button after 3 seconds so user can kick off another run
-    // (the backend will reject if one is already running)
-    setTimeout(function() {
-      btn.disabled = false;
-      btn.textContent = '🌎 Generate';
-    }, 3000);
-  } catch(e) {
-    alert('Failed to start: ' + e.message);
-    btn.disabled = false;
-    btn.textContent = '🌎 Generate';
-  }
-}
-
 // v5.86.97: Start a municipal data crawler (Path 2 of geographic coverage).
 // Reads source from UI dropdown, POSTs to /api/admin/ml-crawl-start.
 // v5.87.2: Dynamically populate the Municipal Crawler dropdown from the
@@ -9761,7 +8755,7 @@ async function loadMLCrawlList() {
   if (!select) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-crawl-list?admin_key=' + encodeURIComponent(key));
+    var r = await fetch('/api/admin/ml-crawl-list');
     var d = await r.json();
     if (!d.ok || !Array.isArray(d.crawlers)) return;
 
@@ -9893,7 +8887,7 @@ async function verifyMLCrawl() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-crawl-verify?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-crawl-verify', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({source: source}),
@@ -9984,7 +8978,7 @@ async function discoverArcGISHub() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-discover-arcgis?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-discover-arcgis', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({hub_domain: hub}),
@@ -10076,7 +9070,7 @@ async function startMLCrawl() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-crawl-start?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-crawl-start', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({source: source}),
@@ -10133,7 +9127,7 @@ async function startMLCrawlAll() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-crawl-all?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-crawl-all', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: '{}',
@@ -10188,7 +9182,7 @@ async function _handleCrawlAllConflict(queuedCount, runningCount, key) {
 
   // Resume the existing queue. Auto-spawns a fresh drain worker.
   try {
-    var rr = await fetch('/api/admin/ml-resume-queue?admin_key=' + encodeURIComponent(key), {
+    var rr = await fetch('/api/admin/ml-resume-queue', {
       method: 'POST',
     });
     var rd = await rr.json();
@@ -10205,51 +9199,6 @@ async function _handleCrawlAllConflict(queuedCount, runningCount, key) {
 // v5.86.88: live preview count + cost estimate as the user types a filter.
 // Debounced so we don't spam the backend on every keystroke.
 var _relabelPreviewTimer = null;
-function onRelabelFilterChange() {
-  if (_relabelPreviewTimer) clearTimeout(_relabelPreviewTimer);
-  _relabelPreviewTimer = setTimeout(_runRelabelPreview, 300);
-}
-
-async function _runRelabelPreview() {
-  var filterEl = document.getElementById('ml-relabel-filter');
-  var btn = document.getElementById('ml-relabel-start-btn');
-  var preview = document.getElementById('ml-relabel-preview');
-  if (!filterEl || !preview) return;
-
-  var filterVal = filterEl.value.trim();
-  if (!filterVal) {
-    preview.innerHTML = '<span style="color:var(--dim)">Leave filter empty to label rows that haven\'t been processed yet. Type a filter to target specific rows — preview updates as you type.</span>';
-    if (btn) btn.textContent = '🔄 Re-label All';
-    return;
-  }
-
-  preview.innerHTML = '<span style="color:var(--dim)">Calculating…</span>';
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-relabel-preview?admin_key=' + encodeURIComponent(key), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({filter: filterVal}),
-    });
-    var d = await r.json();
-    if (!d.ok) {
-      preview.innerHTML = '<span style="color:#ef4444">✗ ' + _esc(d.error || 'preview failed') + '</span>';
-      if (btn) btn.textContent = '🔄 Re-label Filtered';
-      return;
-    }
-    var rows = d.matching_rows;
-    if (rows === 0) {
-      preview.innerHTML = '<span style="color:#f59e0b">No rows match this filter.</span>';
-    } else {
-      preview.innerHTML = '<span style="color:#10b981">Matches ' + rows.toLocaleString() + ' rows · ~$' + d.estimated_cost_usd + ' · ~' + d.estimated_minutes_min + '-' + d.estimated_minutes_max + ' min</span>';
-    }
-    if (btn) btn.textContent = '🔄 Re-label ' + rows.toLocaleString();
-  } catch(e) {
-    preview.innerHTML = '<span style="color:#ef4444">✗ ' + _esc(e.message) + '</span>';
-  }
-}
-
 function _startRelabelStatusPolling() {
   if (window._relabelPollInterval) clearInterval(window._relabelPollInterval);
   // Poll immediately once, then every 15 seconds
@@ -10260,7 +9209,7 @@ function _startRelabelStatusPolling() {
 async function _pollRelabelStatus() {
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-relabel-status?admin_key=' + encodeURIComponent(key));
+    var r = await fetch('/api/admin/ml-relabel-status');
     var d = await r.json();
     if (!d.ok) return;
 
@@ -10329,7 +9278,7 @@ async function loadMLCorpusComposition() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-corpus-composition?admin_key=' + encodeURIComponent(key), 30000);
+    var r = await fetchWithTimeout('/api/admin/ml-corpus-composition', 30000);
     var d = await r.json();
     if (!d.ok) {
       el.innerHTML = '<div style="color:#f87171;font-size:12px">Load failed: ' + _esc(d.error || 'unknown') + '</div>';
@@ -10458,7 +9407,7 @@ async function deleteSource(source, total, real, junk) {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-delete-source?admin_key=' + encodeURIComponent(key), {
+    var r = await fetch('/api/admin/ml-delete-source', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({source: source, confirm: true}),
@@ -10708,7 +9657,7 @@ async function loadMLHistory() {
   if (!el) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/ml-training-history?admin_key=' + encodeURIComponent(key));
+    var r = await fetch('/api/admin/ml-training-history');
     var d = await r.json();
     if (!d.runs || d.runs.length === 0) {
       el.innerHTML = '<div style="color:var(--dim);font-size:12px;padding:8px 0">No training runs yet. Click "Train Now" to start.</div>';
@@ -10933,7 +9882,7 @@ async function loadMLSnapshots() {
   if (!el) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-snapshot/list?admin_key=' + encodeURIComponent(key), 5000);
+    var r = await fetchWithTimeout('/api/admin/ml-snapshot/list', 5000);
     var d = await r.json();
     var snaps = d.snapshots || [];
 
@@ -10994,7 +9943,7 @@ async function loadMLSnapshots() {
       html += '<td style="padding:6px 8px;text-align:right;color:var(--muted)">' + s.size_mb + ' MB</td>';
       html += '<td style="padding:6px 8px;color:var(--dim)">' + localTime + '</td>';
       html += '<td style="padding:6px 8px;text-align:right">';
-      html += '<a href="/api/admin/ml-snapshot/download/' + encodeURIComponent(s.filename) + '?admin_key=' + encodeURIComponent(key) + '" ' +
+      html += '<a href="/api/admin/ml-snapshot/download/' + encodeURIComponent(s.filename) + '' + '" ' +
         'style="padding:3px 10px;font-size:11px;background:var(--blue);color:white;border:none;border-radius:4px;text-decoration:none;font-weight:600;margin-right:6px">⬇ Download</a>';
       html += '<button onclick="deleteMLSnapshot(\'' + s.filename + '\')" ' +
         'style="padding:3px 10px;font-size:11px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px;cursor:pointer">🗑</button>';
@@ -11016,7 +9965,7 @@ async function generateMLSnapshot() {
   btn.innerHTML = '<span class="spinner" style="width:10px;height:10px;margin-right:4px"></span> Exporting...';
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-snapshot?admin_key=' + encodeURIComponent(key), 60000, {method: 'POST'});
+    var r = await fetchWithTimeout('/api/admin/ml-snapshot', 60000, {method: 'POST'});
     var d = await r.json();
     if (!d.ok) throw new Error(d.error || 'Export failed');
     // Brief success flash, then reload list
@@ -11040,7 +9989,7 @@ async function deleteMLSnapshot(filename) {
   if (!confirm('Delete snapshot ' + filename + '?\n\nThis cannot be undone. Snapshots are your training data insurance.')) return;
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-snapshot/' + encodeURIComponent(filename) + '?admin_key=' + encodeURIComponent(key), 8000, {method: 'DELETE'});
+    var r = await fetchWithTimeout('/api/admin/ml-snapshot/' + encodeURIComponent(filename) + '', 8000, {method: 'DELETE'});
     var d = await r.json();
     if (!d.ok) throw new Error(d.error || 'Delete failed');
     loadMLSnapshots();
@@ -11056,371 +10005,9 @@ async function deleteMLSnapshot(filename) {
 
 var _auditPending = {};  // {ruleName: [correction objects approved but not yet applied]}
 
-async function runMLAudit() {
-  var el = document.getElementById('ml-audit-results');
-  var btn = document.getElementById('ml-audit-btn');
-  if (!el || !btn) return;
-  var origText = btn.textContent;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner" style="width:10px;height:10px;margin-right:4px"></span> Scanning...';
-  el.innerHTML = '<div style="padding:12px;font-size:11px;color:var(--dim)"><span class="spinner" style="width:10px;height:10px;margin-right:6px"></span>Running audit rules across the dataset (~10-30s)...</div>';
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-audit/scan?admin_key=' + encodeURIComponent(key) + '&limit_per_rule=100', 60000);
-    var d = await r.json();
-    if (d.error) throw new Error(d.error);
-
-    _auditPending = {};
-    _renderAuditResults(d);
-
-    btn.textContent = origText;
-    btn.disabled = false;
-  } catch(e) {
-    el.innerHTML = '<div style="padding:12px;font-size:11px;color:#ef4444">Audit failed: ' + _esc(e.message) + '</div>';
-    btn.textContent = origText;
-    btn.disabled = false;
-  }
-}
-
-function _renderAuditResults(d) {
-  var el = document.getElementById('ml-audit-results');
-  if (!el) return;
-  var html = '';
-
-  // Summary banner with MEGA approve+apply button
-  // This bulk-approves every candidate across every rule AND commits in one click.
-  // Keep the per-rule buttons for users who want to review one rule at a time
-  // and skip risky ones (e.g., cost outliers where false positives are likelier).
-  html += '<div style="padding:10px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:6px;margin-bottom:12px">';
-  html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">';
-  html += '<div style="flex:1">';
-  html += '<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">Audit complete: ' + d.summary.total_candidates + ' candidates across ' + Object.keys(d.summary.by_rule).length + ' rules</div>';
-  html += '<div style="font-size:10px;color:var(--muted)">Review and approve per-rule below, OR use <strong>Approve + Apply All</strong> to commit every candidate at once. Make sure you have a recent snapshot first.</div>';
-  html += '</div>';
-  if (d.summary.total_candidates > 0) {
-    html += '<button onclick="auditApproveAndApplyAll()" id="mega-approve-btn" ';
-    html += 'style="padding:8px 16px;font-size:12px;background:linear-gradient(90deg,#22c55e,#16a34a);color:white;border:none;border-radius:6px;cursor:pointer;font-weight:700;flex-shrink:0;white-space:nowrap">';
-    html += '✓✓✓ Approve + Apply All (' + d.summary.total_candidates + ')</button>';
-  }
-  html += '</div>';
-  html += '</div>';
-
-  d.rules.forEach(function(rule) {
-    var ruleId = rule.name.replace(/[^a-z0-9]/gi, '_');
-    html += '<div style="border:1px solid var(--border);border-radius:6px;margin-bottom:12px;overflow:hidden">';
-    // Rule header
-    html += '<div style="padding:10px 14px;background:rgba(0,0,0,.15);border-bottom:1px solid var(--border)">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:center">';
-    html += '<div>';
-    html += '<div style="font-size:12px;font-weight:700;color:var(--text)">' + _esc(rule.name) + ' <span style="color:var(--dim);font-weight:400;margin-left:6px">' + rule.count + ' rows</span></div>';
-    html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">' + _esc(rule.description) + '</div>';
-    html += '</div>';
-    if (rule.count > 0) {
-      html += '<div style="display:flex;gap:6px;align-items:center">';
-      html += '<button onclick="auditApproveAll(\'' + rule.name + '\')" id="approve-all-btn-' + ruleId + '" ';
-      html += 'style="padding:4px 10px;font-size:11px;background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3);border-radius:4px;cursor:pointer;font-weight:600">✓✓ Approve all (' + rule.count + ')</button>';
-      html += '<button onclick="auditApplyApproved(\'' + rule.name + '\')" id="apply-btn-' + ruleId + '" ';
-      html += 'style="padding:4px 12px;font-size:11px;background:var(--green);color:white;border:none;border-radius:4px;cursor:pointer;font-weight:600" disabled>Apply approved (0)</button>';
-      html += '</div>';
-    }
-    html += '</div>';
-    html += '</div>';
-
-    // Candidate list
-    if (rule.count === 0) {
-      html += '<div style="padding:12px 14px;font-size:11px;color:var(--green)">✓ No candidates — this rule found no issues</div>';
-    } else {
-      html += '<div id="candidates-' + ruleId + '" style="max-height:400px;overflow-y:auto">';
-      rule.candidates.forEach(function(c, idx) {
-        var candId = ruleId + '_' + idx;
-        html += '<div id="cand-' + candId + '" style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px" data-rule="' + _esc(rule.name) + '" data-row-id="' + c.id + '" data-table="' + _esc(c.table) + '" data-field="' + _esc(c.change_field) + '" data-change-to="' + _esc(c.change_to) + '">';
-        html += '<div style="color:var(--text);margin-bottom:4px;font-family:var(--mono);font-size:10px">"' + _esc(c.finding_text) + '"</div>';
-        html += '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">';
-        html += '<div style="flex:1;min-width:0">';
-        html += '<div style="font-size:10px;color:var(--muted)"><span style="color:#ef4444">Current:</span> ' + _esc(c.current_value) + '</div>';
-        html += '<div style="font-size:10px;color:var(--muted)"><span style="color:var(--green)">Suggested:</span> ' + _esc(c.suggested_value) + '</div>';
-        html += '<div style="font-size:9px;color:var(--dim);margin-top:2px;font-style:italic">' + _esc(c.rationale) + '</div>';
-        html += '</div>';
-        html += '<div style="display:flex;gap:4px;flex-shrink:0">';
-        html += '<button onclick="auditApprove(\'' + candId + '\')" id="approve-' + candId + '" style="padding:3px 8px;font-size:10px;background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3);border-radius:3px;cursor:pointer">✓ Approve</button>';
-        html += '<button onclick="auditReject(\'' + candId + '\')" id="reject-' + candId + '" style="padding:3px 8px;font-size:10px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:3px;cursor:pointer">✗ Skip</button>';
-        html += '</div>';
-        html += '</div>';
-        html += '</div>';
-      });
-      html += '</div>';
-    }
-    html += '</div>';
-  });
-
-  el.innerHTML = html;
-}
-
-function auditApprove(candId) {
-  var row = document.getElementById('cand-' + candId);
-  if (!row) return;
-  var ruleName = row.getAttribute('data-rule');
-  var correction = {
-    table: row.getAttribute('data-table'),
-    row_id: parseInt(row.getAttribute('data-row-id'), 10),
-    change_field: row.getAttribute('data-field'),
-    change_to: row.getAttribute('data-change-to'),
-  };
-  if (!_auditPending[ruleName]) _auditPending[ruleName] = [];
-  // Avoid duplicates
-  var alreadyApproved = _auditPending[ruleName].some(function(c) {
-    return c.row_id === correction.row_id && c.table === correction.table;
-  });
-  if (!alreadyApproved) _auditPending[ruleName].push(correction);
-
-  // Visual: dim the row, change button
-  row.style.opacity = '0.5';
-  row.style.background = 'rgba(34,197,94,.04)';
-  var approveBtn = document.getElementById('approve-' + candId);
-  if (approveBtn) { approveBtn.textContent = '✓ Approved'; approveBtn.disabled = true; }
-
-  _updateApplyButton(ruleName);
-}
-
-// Bulk-approve every candidate currently shown for a rule.
-// Iterates the rendered DOM rows so it respects any rejections (hidden rows
-// are skipped). Useful when you've eyeballed a rule and trust the suggestions.
-function auditApproveAll(ruleName) {
-  var ruleId = ruleName.replace(/[^a-z0-9]/gi, '_');
-  var container = document.getElementById('candidates-' + ruleId);
-  if (!container) return;
-  var rows = container.querySelectorAll('[data-rule]');
-  var approvedCount = 0;
-  rows.forEach(function(row) {
-    if (row.style.display === 'none') return;  // skip rejected
-    if (row.getAttribute('data-rule') !== ruleName) return;
-    var candId = row.id.replace('cand-', '');
-    var approveBtn = document.getElementById('approve-' + candId);
-    // Skip if already approved (button is disabled)
-    if (approveBtn && approveBtn.disabled) return;
-    auditApprove(candId);
-    approvedCount++;
-  });
-  // Visual feedback on the Approve All button itself
-  var allBtn = document.getElementById('approve-all-btn-' + ruleId);
-  if (allBtn) {
-    allBtn.textContent = '✓✓ Approved ' + approvedCount;
-    allBtn.disabled = true;
-    allBtn.style.opacity = '0.6';
-  }
-}
-
-function auditReject(candId) {
-  var row = document.getElementById('cand-' + candId);
-  if (!row) return;
-  // Just hide it
-  row.style.display = 'none';
-}
-
-function _updateApplyButton(ruleName) {
-  var ruleId = ruleName.replace(/[^a-z0-9]/gi, '_');
-  var btn = document.getElementById('apply-btn-' + ruleId);
-  if (!btn) return;
-  var n = (_auditPending[ruleName] || []).length;
-  btn.textContent = 'Apply approved (' + n + ')';
-  btn.disabled = (n === 0);
-}
-
-// Mega: bulk-approve EVERY visible candidate across EVERY rule, then commit in one
-// server call. Skips any rows the user already rejected (display:none rows).
-// Single confirm at the top; single apply-bulk call at the bottom.
-async function auditApproveAndApplyAll() {
-  // Collect every visible candidate across every rule
-  var allCorrections = [];
-  var rows = document.querySelectorAll('[data-rule]');
-  rows.forEach(function(row) {
-    if (row.style.display === 'none') return;  // user explicitly rejected
-    allCorrections.push({
-      table: row.getAttribute('data-table'),
-      row_id: parseInt(row.getAttribute('data-row-id'), 10),
-      change_field: row.getAttribute('data-field'),
-      change_to: row.getAttribute('data-change-to'),
-    });
-  });
-
-  if (allCorrections.length === 0) {
-    alert('No candidates to apply.');
-    return;
-  }
-
-  if (!confirm('Approve and apply all ' + allCorrections.length + ' corrections across every rule?\n\nThis modifies the training database. Changes are logged but not auto-reversible. Make sure you have a recent snapshot in the Backups card before proceeding.')) return;
-
-  var btn = document.getElementById('mega-approve-btn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Applying ' + allCorrections.length + '...';
-  }
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-audit/apply-bulk?admin_key=' + encodeURIComponent(key), 60000, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({corrections: allCorrections}),
-    });
-    var d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'Bulk apply failed');
-
-    if (btn) {
-      btn.textContent = '✓ Applied ' + d.applied + (d.failed ? ' (' + d.failed + ' failed)' : '');
-      btn.style.background = 'var(--green)';
-    }
-
-    // Also dim every row and update per-rule buttons to reflect the applied state
-    rows.forEach(function(row) {
-      if (row.style.display === 'none') return;
-      row.style.opacity = '0.4';
-      row.style.background = 'rgba(34,197,94,.04)';
-    });
-    Object.keys(_auditPending).forEach(function(ruleName) { _auditPending[ruleName] = []; });
-    document.querySelectorAll('[id^="apply-btn-"]').forEach(function(b) {
-      b.textContent = '✓ Applied';
-      b.disabled = true;
-    });
-    document.querySelectorAll('[id^="approve-all-btn-"]').forEach(function(b) {
-      b.disabled = true;
-      b.style.opacity = '0.6';
-    });
-
-    if (d.failed && d.errors && d.errors.length) {
-      setTimeout(function() {
-        alert('Some corrections failed:\n' + d.errors.map(function(e){ return 'Row ' + e.row_id + ': ' + e.error; }).join('\n'));
-      }, 100);
-    }
-  } catch(e) {
-    alert('Bulk apply failed: ' + e.message);
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = '✓✓✓ Approve + Apply All (' + allCorrections.length + ')';
-    }
-  }
-}
-
-async function auditApplyApproved(ruleName) {
-  var corrections = _auditPending[ruleName] || [];
-  if (corrections.length === 0) return;
-  if (!confirm('Apply ' + corrections.length + ' corrections from rule "' + ruleName + '"?\n\nThis modifies the training database. The change is logged but not auto-reversible. Make sure you have a recent snapshot in the Backups card before proceeding.')) return;
-
-  var ruleId = ruleName.replace(/[^a-z0-9]/gi, '_');
-  var btn = document.getElementById('apply-btn-' + ruleId);
-  if (btn) { btn.disabled = true; btn.textContent = 'Applying...'; }
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetchWithTimeout('/api/admin/ml-audit/apply-bulk?admin_key=' + encodeURIComponent(key), 30000, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({corrections: corrections}),
-    });
-    var d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'Apply failed');
-
-    if (btn) { btn.textContent = '✓ Applied ' + d.applied + (d.failed ? ' (' + d.failed + ' failed)' : ''); }
-    _auditPending[ruleName] = [];
-    if (d.failed && d.errors && d.errors.length) {
-      alert('Some corrections failed:\n' + d.errors.map(function(e){ return 'Row ' + e.row_id + ': ' + e.error; }).join('\n'));
-    }
-  } catch(e) {
-    alert('Apply failed: ' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = 'Apply approved (' + corrections.length + ')'; }
-  }
-}
-
 // ── Class Augmentation ────────────────────────────────────────────────
 // Generates synthetic critical-severity examples via Claude to fix the
 // 0.09% critical-class problem in training data.
-
-async function runMLAugmentCritical() {
-  var btn = document.getElementById('ml-aug-btn');
-  var el = document.getElementById('ml-augment-results');
-  if (!btn || !el) return;
-  if (!confirm('Generate ~300 critical-severity training examples via Claude?\n\nWalks through all 6 categories sequentially (~50 examples each, ~10-20s per call). Total time ~60-120s, total cost ~$0.50-1.50 in Anthropic API credit. Inserts rows into ml_finding_labels with source="ai_augmented". Take a snapshot first if you want a rollback point.')) return;
-
-  // Render's edge proxy hard-caps individual requests at ~100s, so we make
-  // ONE Claude call per HTTP request and loop client-side. Each request takes
-  // ~10-20s (well under 100s), and the full sequence runs ~60-120s wallclock.
-  var allCategories = ['foundation_structure', 'electrical', 'plumbing', 'roof_exterior', 'environmental', 'hvac_systems'];
-  var origText = btn.textContent;
-  btn.disabled = true;
-  var totalInserted = 0;
-  var totalSkipped = 0;
-  var perCat = {};
-  var failures = [];
-
-  function renderProgress(currentCat, idx, statusHtml) {
-    var html = '<div style="padding:10px 12px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.25);border-radius:6px">';
-    html += '<div style="font-size:11px;color:var(--text);margin-bottom:6px">';
-    html += '<strong>Generating critical examples — ' + (idx + 1) + ' of ' + allCategories.length + '</strong>';
-    html += '</div>';
-    html += '<div style="font-size:10px;color:var(--muted);margin-bottom:8px">Currently: ' + _esc(currentCat) + '</div>';
-    // Progress bar
-    var pct = Math.round((idx / allCategories.length) * 100);
-    html += '<div style="background:rgba(255,255,255,.05);height:6px;border-radius:3px;overflow:hidden;margin-bottom:8px">';
-    html += '<div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#8b5cf6,#7c3aed);transition:width .3s"></div>';
-    html += '</div>';
-    if (statusHtml) html += statusHtml;
-    html += '</div>';
-    el.innerHTML = html;
-  }
-
-  try {
-    var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    for (var i = 0; i < allCategories.length; i++) {
-      var cat = allCategories[i];
-      btn.innerHTML = '<span class="spinner" style="width:10px;height:10px;margin-right:4px"></span> ' + cat + ' (' + (i + 1) + '/' + allCategories.length + ')';
-      var statusLines = '<div style="font-size:10px;color:var(--dim)">Inserted so far: ' + totalInserted + '</div>';
-      renderProgress(cat, i, statusLines);
-
-      try {
-        // 60s timeout per category — more than enough since Render kills at 100s anyway
-        var r = await fetchWithTimeout(
-          '/api/admin/ml-augment-critical?admin_key=' + encodeURIComponent(key) + '&category=' + encodeURIComponent(cat),
-          60000,
-          {method: 'POST'}
-        );
-        var d = await r.json();
-        if (!d.ok) {
-          failures.push({category: cat, error: d.error || 'unknown'});
-          continue;
-        }
-        totalInserted += (d.inserted || 0);
-        totalSkipped += (d.skipped || 0);
-        perCat[cat] = d.inserted || 0;
-      } catch(callErr) {
-        failures.push({category: cat, error: callErr.message});
-      }
-    }
-
-    // Final results
-    var html = '<div style="padding:10px 12px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.25);border-radius:6px">';
-    html += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">✓ Generated ' + totalInserted + ' critical examples</div>';
-    if (Object.keys(perCat).length) {
-      html += '<div style="font-size:10px;color:var(--muted)">Categories: ' + Object.keys(perCat).map(function(k){ return _esc(k) + ' (' + perCat[k] + ')'; }).join(' · ') + '</div>';
-    }
-    if (totalSkipped) html += '<div style="font-size:10px;color:var(--dim);margin-top:4px">Skipped ' + totalSkipped + ' duplicates</div>';
-    if (failures.length) {
-      html += '<div style="font-size:10px;color:#fcd34d;margin-top:6px">⚠ ' + failures.length + ' categor' + (failures.length === 1 ? 'y' : 'ies') + ' failed:</div>';
-      failures.forEach(function(f) {
-        html += '<div style="font-size:9px;color:var(--dim);margin-left:12px">• ' + _esc(f.category) + ': ' + _esc(f.error) + '</div>';
-      });
-    }
-    html += '<div style="font-size:10px;color:var(--dim);margin-top:6px">Run training to incorporate the new examples.</div>';
-    html += '</div>';
-    el.innerHTML = html;
-
-    btn.textContent = origText;
-    btn.disabled = false;
-  } catch(e) {
-    el.innerHTML = '<div style="padding:12px;font-size:11px;color:#ef4444">Augmentation failed: ' + _esc(e.message) + '</div>';
-    btn.textContent = origText;
-    btn.disabled = false;
-  }
-}
 
 async function loadAIStats() {
   var el = document.getElementById('todayAIStats');
@@ -11806,7 +10393,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // ─── Config Check ───────────────────────────────────────────
         async function checkAllTestConfigs() {
             try {
-                const res = await fetchWithTimeout('/api/system-info?admin_key=' + adminKey);
+                const res = await fetchWithTimeout('/api/system-info');
                 const data = await res.json();
                 var html = '';
                 var checks = [
@@ -12217,7 +10804,7 @@ document.addEventListener('DOMContentLoaded', function() {
             opts = opts || {};
             var query = opts.query || {};
             var ak = (typeof adminKey !== 'undefined') ? adminKey : '';
-            var startRes = await fetch('/api/test/async/start?admin_key=' + encodeURIComponent(ak), {
+            var startRes = await fetch('/api/test/async/start', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ak, 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ path: path, method: opts.method || 'POST', query: query })
@@ -12230,7 +10817,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 await new Promise(function(r){ setTimeout(r, 2500); });
                 var st;
                 try {
-                    st = await fetch('/api/test/async/status/' + jobId + '?admin_key=' + encodeURIComponent(ak), {
+                    st = await fetch('/api/test/async/status/' + jobId + '', {
                         method: 'GET', headers: { 'X-Admin-Key': ak, 'X-Requested-With': 'XMLHttpRequest' }
                     });
                 } catch (e) { continue; } // transient network blip — keep polling
@@ -12254,7 +10841,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var allResults = [], totalElapsed = 0, validationStats = { total:0, passed:0, failed:0 };
             for (var i = 0; i < count; i++) {
                 var btn = document.getElementById('runAllTestsBtn');
-                var res = await fetch('/api/auto-test/run?admin_key=' + adminKey, {
+                var res = await fetch('/api/auto-test/run', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify({ count: 1, scenario: scenario })
                 });
@@ -12454,7 +11041,7 @@ document.addEventListener('DOMContentLoaded', function() {
         async function cleanupTestUsers() {
             if (!confirm('Delete all integrity_*@test.offerwise.ai users from the database?')) return;
             try {
-                const res = await fetch('/api/cleanup/integrity-test-users?admin_key=' + adminKey, {
+                const res = await fetch('/api/cleanup/integrity-test-users', {
                     method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
                 });
                 const data = await res.json();
@@ -12482,7 +11069,7 @@ document.addEventListener('DOMContentLoaded', function() {
         async function loadSessions() {
             const filter = document.getElementById('sessionFilter').value;
             try {
-                const res = await fetchWithTimeout('/api/turk/sessions?admin_key=' + adminKey + '&filter=' + filter + '&limit=50');
+                const res = await fetchWithTimeout('/api/turk/sessions?filter=' + filter + '&limit=50');
                 const data = await res.json();
                 if (data.error) { document.getElementById('sessionsTable').innerHTML = '<tr><td colspan="8" style="color:#ef4444;">'+escapeHtml(data.error)+'</td></tr>'; return; }
                 const sessions = data.sessions || [];
@@ -12510,7 +11097,7 @@ document.addEventListener('DOMContentLoaded', function() {
         async function cleanupStale() {
             if (!confirm('Remove sessions older than 24h with no activity?')) return;
             try {
-                const res = await fetch('/api/turk/cleanup-stale?admin_key=' + adminKey, { method: 'POST' });
+                const res = await fetch('/api/turk/cleanup-stale', { method: 'POST' });
                 const data = await res.json();
                 alert('Cleaned ' + (data.removed || 0) + ' stale sessions.');
                 loadSessions();
@@ -12554,7 +11141,7 @@ document.addEventListener('DOMContentLoaded', function() {
         async function loadAllBugs() {
             const status = document.getElementById('bugStatusFilter').value;
             try {
-                const res = await fetchWithTimeout('/api/bugs?admin_key=' + adminKey + '&status=' + status);
+                const res = await fetchWithTimeout('/api/bugs?status=' + status);
                 const data = await res.json();
                 
                 if (data.error) {
@@ -12621,7 +11208,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         async function openBugModal(bugId) {
             try {
-                const res = await fetch('/api/bugs/' + bugId + '?admin_key=' + adminKey);
+                const res = await fetch('/api/bugs/' + bugId + '');
                 const data = await res.json();
                 
                 if (data.error) {
@@ -12660,7 +11247,7 @@ document.addEventListener('DOMContentLoaded', function() {
             };
             
             try {
-                const url = bugId ? '/api/bugs/' + bugId + '?admin_key=' + adminKey : '/api/bugs?admin_key=' + adminKey;
+                const url = bugId ? '/api/bugs/' + bugId : '/api/bugs';
                 const method = bugId ? 'PUT' : 'POST';
                 
                 const res = await fetch(url, {
@@ -12685,7 +11272,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         async function copyAllBugsForClaude() {
             try {
-                const res = await fetch('/api/bugs?admin_key=' + adminKey + '&status=open');
+                const res = await fetch('/api/bugs?status=open');
                 const data = await res.json();
                 
                 if (!data.bugs || data.bugs.length === 0) {
@@ -12717,7 +11304,7 @@ document.addEventListener('DOMContentLoaded', function() {
         async function closeOldBugs() {
             // Get all open bugs and find unique versions
             try {
-                const res = await fetch('/api/bugs?admin_key=' + adminKey + '&status=open');
+                const res = await fetch('/api/bugs?status=open');
                 const data = await res.json();
                 
                 if (!data.bugs || data.bugs.length === 0) {
@@ -12733,8 +11320,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     versions[v]++;
                 });
                 
-                // Get current version
-                var currentVersion = '5.54.59'; // Will be updated
+                // Current version: from the system-info load, else /api/version.
+                var currentVersion = window.__appVersion || '';
+                if (!currentVersion) {
+                    try {
+                        var vr = await fetch('/api/version');
+                        var vd = await vr.json();
+                        currentVersion = String(vd.version || '');
+                    } catch (e) { currentVersion = ''; }
+                }
+                if (!currentVersion) {
+                    alert('Could not determine the current version; not closing any bugs.');
+                    return;
+                }
                 
                 // Find old versions (not current)
                 var oldVersions = Object.keys(versions).filter(function(v) {
@@ -12758,7 +11356,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Close each old version
                 var totalClosed = 0;
                 for (var i = 0; i < oldVersions.length; i++) {
-                    var closeRes = await fetch('/api/bugs/bulk-close?admin_key=' + adminKey, {
+                    var closeRes = await fetch('/api/bugs/bulk-close', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -12783,7 +11381,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         async function closeInProgressBugs() {
             try {
-                const res = await fetch('/api/bugs?admin_key=' + adminKey + '&status=in_progress');
+                const res = await fetch('/api/bugs?status=in_progress');
                 const data = await res.json();
                 
                 if (!data.bugs || data.bugs.length === 0) {
@@ -12798,7 +11396,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Get bug IDs
                 var bugIds = data.bugs.map(function(b) { return b.id; });
                 
-                var closeRes = await fetch('/api/bugs/bulk-close?admin_key=' + adminKey, {
+                var closeRes = await fetch('/api/bugs/bulk-close', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -12822,7 +11420,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Get bug count for tab
         async function updateBugCount() {
             try {
-                const res = await fetch('/api/bugs?admin_key=' + adminKey + '&status=open');
+                const res = await fetch('/api/bugs?status=open');
                 const data = await res.json();
                 if (data.stats) {
                     document.getElementById('openBugCount').textContent = data.stats.open || 0;
@@ -12837,7 +11435,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         async function loadDocRepo() {
             try {
-                var res = await fetchWithTimeout('/api/docrepo/catalog?admin_key=' + adminKey);
+                var res = await fetchWithTimeout('/api/docrepo/catalog');
                 var data = await res.json();
                 docRepoData = data;
                 renderDocRepo(data);
@@ -13027,7 +11625,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         async function viewDoc(docId) {
-            window.open('/api/docrepo/download/' + docId + '?admin_key=' + adminKey, '_blank');
+            window.open('/api/docrepo/download/' + docId + '', '_blank');
         }
         
         async function testDocParser(docId) {
@@ -13036,7 +11634,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
             
             try {
-                var res = await fetch('/api/docrepo/test/' + docId + '?admin_key=' + adminKey);
+                var res = await fetch('/api/docrepo/test/' + docId + '');
                 var data = await res.json();
                 
                 // Handle error responses (file not found, etc.)
@@ -13135,7 +11733,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (headerEl) headerEl.textContent = '🧪 Batch Parser Test: ' + (i+1) + '/' + selected.length + ' (' + Math.round(((i+1)/selected.length)*100) + '%)';
                     
                     try {
-                        var res = await fetch('/api/docrepo/test/' + docId + '?admin_key=' + adminKey);
+                        var res = await fetch('/api/docrepo/test/' + docId + '');
                         var data = await res.json();
                         if (data.error) {
                             failed++;
@@ -13176,7 +11774,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         async function anonymizeDoc(docId) {
             try {
-                var res = await fetch('/api/docrepo/anonymize/' + docId + '?admin_key=' + adminKey);
+                var res = await fetch('/api/docrepo/anonymize/' + docId + '');
                 var data = await res.json();
                 
                 if (data.error) {
@@ -13225,7 +11823,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking...'; }
             
             try {
-                var res = await fetch('/api/docrepo/check-sources?admin_key=' + adminKey);
+                var res = await fetch('/api/docrepo/check-sources');
                 var data = await res.json();
                 
                 var html = '<div style="text-align:left;max-height:600px;overflow-y:auto;">';
@@ -13297,7 +11895,7 @@ document.addEventListener('DOMContentLoaded', function() {
             resultsDiv.style.display = 'none';
 
             try {
-                var res = await fetch('/api/docrepo/crawler/scan?admin_key=' + adminKey);
+                var res = await fetch('/api/docrepo/crawler/scan');
                 var data = await res.json();
 
                 var html = '<div style="text-align:left;max-height:600px;overflow-y:auto;">';
@@ -13370,7 +11968,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 2000);
 
             try {
-                var res = await fetch('/api/docrepo/crawler/crawl?admin_key=' + adminKey, {method: 'POST'});
+                var res = await fetch('/api/docrepo/crawler/crawl', {method: 'POST'});
                 var data = await res.json();
 
                 clearInterval(progressInterval);
@@ -13401,7 +11999,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // Refresh docrepo count
                 try {
-                    var catRes = await fetchWithTimeout('/api/docrepo/catalog?admin_key=' + adminKey);
+                    var catRes = await fetchWithTimeout('/api/docrepo/catalog');
                     var catData = await catRes.json();
                     document.getElementById('docrepoTotal').textContent = catData.collection_stats ? catData.collection_stats.total_documents : 0;
                 } catch(e2) {}
@@ -13432,7 +12030,7 @@ document.addEventListener('DOMContentLoaded', function() {
             resultsDiv.style.display = 'none';
 
             try {
-                var res = await fetch('/api/docrepo/crawler/corpus?admin_key=' + adminKey);
+                var res = await fetch('/api/docrepo/crawler/corpus');
                 var data = await res.json();
 
                 var html = '<div style="text-align:left;max-height:600px;overflow-y:auto;">';
@@ -13523,7 +12121,7 @@ document.addEventListener('DOMContentLoaded', function() {
             badge.textContent = '⏳ Checking...';
             btn.disabled = true;
             try {
-                var res = await fetchWithTimeout('/api/system-info?admin_key=' + adminKey, 15000);
+                var res = await fetchWithTimeout('/api/system-info', 15000);
                 var data = await res.json();
                 var issues = [];
                 if (data.database_connected === false) issues.push('DB');
@@ -13550,7 +12148,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Load docrepo count on page load  
         (async function() {
             try {
-                var res = await fetchWithTimeout('/api/docrepo/catalog?admin_key=' + adminKey);
+                var res = await fetchWithTimeout('/api/docrepo/catalog');
                 var data = await res.json();
                 document.getElementById('docrepoTotal').textContent = data.collection_stats ? data.collection_stats.total_documents : 0;
             } catch(e) {}
@@ -13564,7 +12162,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // ─── Drip Campaign / Waitlist ────────────────────────────────
         async function loadWaitlist() {
             try {
-                var res = await fetchWithTimeout('/api/waitlist/stats?admin_key=' + adminKey, 15000);
+                var res = await fetchWithTimeout('/api/waitlist/stats', 15000);
                 var data = await res.json();
 
                 var total = data.total || 0;
@@ -13652,7 +12250,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Load email engagement data (opens, clicks per drip step)
             try {
-                var engRes = await fetchWithTimeout('/api/admin/email-engagement?admin_key=' + adminKey, 10000);
+                var engRes = await fetchWithTimeout('/api/admin/email-engagement', 10000);
                 var engData = await engRes.json();
                 var steps = engData.steps || [];
                 var totals = engData.totals || {};
@@ -13695,7 +12293,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Market Intelligence admin functions (v5.62.92)
         async function loadIntelStats() {
             try {
-                var res = await fetchWithTimeout('/api/admin/market-intel-stats?admin_key=' + adminKey);
+                var res = await fetchWithTimeout('/api/admin/market-intel-stats');
                 var el1 = document.getElementById('intelSnapshots');
                 var el2 = document.getElementById('intelAlerts');
                 var el3 = document.getElementById('intelPrefs');
@@ -13724,7 +12322,7 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 var controller = new AbortController();
                 var timeout = setTimeout(function(){ controller.abort(); }, 120000);
-                var res = await fetch('/api/admin/run-market-intel?admin_key=' + adminKey, {
+                var res = await fetch('/api/admin/run-market-intel', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal
@@ -13761,7 +12359,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var activeCloseLeadId = null;
 
     async function loadLeads() {
-        const res = await fetch(`/api/admin/leads?admin_key=${adminKey}`, { credentials: 'include' });
+        const res = await fetch(`/api/admin/leads`, { credentials: 'include' });
         const data = await res.json();
         allLeads = data.leads || [];
         const s = data.summary || {};
@@ -13850,7 +12448,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!confirm('Expire all leads that have been unclaimed for 48+ hours? Affected buyers will receive an email.')) return;
         btn.textContent = '⏳ Running...'; btn.disabled = true;
         try {
-            const res = await fetch(`/api/admin/leads/expire?admin_key=${adminKey}`, {
+            const res = await fetch(`/api/admin/leads/expire`, {
                 method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include', body: '{}'
             });
             const data = await res.json();
@@ -13899,12 +12497,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Set fee on lead first if provided
         if (fee > 0) {
-            await fetch(`/api/admin/leads/${activeSendLeadId}?admin_key=${adminKey}`, {
+            await fetch(`/api/admin/leads/${activeSendLeadId}`, {
                 method: 'PATCH', headers: {'Content-Type':'application/json'}, credentials: 'include',
                 body: JSON.stringify({ referral_fee_pct: fee })
             });
         }
-        const res = await fetch(`/api/admin/leads/${activeSendLeadId}/send?admin_key=${adminKey}`, {
+        const res = await fetch(`/api/admin/leads/${activeSendLeadId}/send`, {
             method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include',
             body: JSON.stringify({ contractor_id: parseInt(contractorId) })
         });
@@ -13950,7 +12548,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const notes = document.getElementById('closeJobNotes').value.trim();
         const btn = document.getElementById('closeJobConfirmBtn');
         btn.textContent = 'Saving...'; btn.disabled = true;
-        await fetch(`/api/admin/leads/${activeCloseLeadId}?admin_key=${adminKey}`, {
+        await fetch(`/api/admin/leads/${activeCloseLeadId}`, {
             method: 'PATCH', headers: {'Content-Type':'application/json'}, credentials: 'include',
             body: JSON.stringify({ status: 'closed', job_value: jobValue, referral_fee_pct: feePct, notes })
         });
@@ -13960,7 +12558,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function markPaid(leadId) {
-        await fetch(`/api/admin/leads/${leadId}?admin_key=${adminKey}`, {
+        await fetch(`/api/admin/leads/${leadId}`, {
             method: 'PATCH', headers: {'Content-Type':'application/json'}, credentials: 'include',
             body: JSON.stringify({ referral_paid: true })
         });
@@ -13984,7 +12582,7 @@ document.addEventListener('DOMContentLoaded', function() {
 var _allAgents = [];
 async function loadAgents() {
   try {
-    var r = await fetch('/api/admin/agents?admin_key=' + adminKey, {credentials:'include'});
+    var r = await fetch('/api/admin/agents', {credentials:'include'});
     var data = await r.json();
     _allAgents = data.agents || [];
     var agents = _allAgents;
@@ -14036,7 +12634,7 @@ function renderAgents(agents) {
 }
 async function setAgentField(id, field, value) {
   try {
-    await fetch('/api/admin/agents/' + id + '?admin_key=' + adminKey, {
+    await fetch('/api/admin/agents/' + id + '', {
       method: 'PATCH', credentials: 'include',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({[field]: value})
@@ -14047,7 +12645,7 @@ async function setAgentField(id, field, value) {
 }
 
 async function loadInspectors() {
-        const res = await fetch(`/api/admin/inspectors?admin_key=${adminKey}`, { credentials: 'include' });
+        const res = await fetch(`/api/admin/inspectors`, { credentials: 'include' });
         const data = await res.json();
         if (data.error) {
             console.error('loadInspectors error:', data.error);
@@ -14101,7 +12699,7 @@ async function loadInspectors() {
     }
 
     async function upgradeInspector(id, plan) {
-        const res = await fetch(`/api/admin/inspectors/${id}?admin_key=${adminKey}`, {
+        const res = await fetch(`/api/admin/inspectors/${id}`, {
             method: 'PATCH', headers: {'Content-Type':'application/json'},
             credentials: 'include',
             body: JSON.stringify({ plan })
@@ -14117,7 +12715,7 @@ async function loadInspectors() {
     // allContractors declared at top scope
 
     async function loadContractors() {
-        const res = await fetch(`/api/admin/contractors?admin_key=${adminKey}`, { credentials: 'include' });
+        const res = await fetch(`/api/admin/contractors`, { credentials: 'include' });
         const data = await res.json();
         if (data.error) {
             console.error('loadContractors error:', data.error);
@@ -14183,7 +12781,7 @@ async function loadInspectors() {
 
     async function setContractorPlan(id, plan) {
         const limits = { free:0, contractor_starter:5, contractor_pro:-1, contractor_enterprise:-1 };
-        await fetch(`/api/admin/contractors/${id}?admin_key=${adminKey}`, {
+        await fetch(`/api/admin/contractors/${id}`, {
             method:'PATCH', headers:{'Content-Type':'application/json'}, credentials:'include',
             body: JSON.stringify({ plan, monthly_lead_limit: limits[plan] ?? 0 })
         });
@@ -14192,7 +12790,7 @@ async function loadInspectors() {
     window.setContractorPlan = setContractorPlan;
 
     async function setContractorStatus(id, status) {
-        const res = await fetch(`/api/admin/contractors/${id}?admin_key=${adminKey}`, {
+        const res = await fetch(`/api/admin/contractors/${id}`, {
             method: 'PATCH', headers: {'Content-Type':'application/json'},
             credentials: 'include',
             body: JSON.stringify({ status })
@@ -14209,7 +12807,7 @@ async function loadInspectors() {
 
     async function loadRevenue() {
         loadApiDefaults();
-        const res = await fetch('/api/admin/revenue?admin_key=' + adminKey, { credentials: 'include' });
+        const res = await fetch('/api/admin/revenue', { credentials: 'include' });
         revData = await res.json();
         const s = revData.summary || {};
         document.getElementById('rev-total-mrr').textContent     = '$' + fmt(s.total_mrr || 0);
@@ -14357,21 +12955,7 @@ async function loadInspectors() {
 // ════════════════════════════════════════════════════════════════
 // GTM ENGINE JS (forum scanner, content, FB, ND, communities)
 // ════════════════════════════════════════════════════════════════
-const AK=(new URLSearchParams(location.search)).get('admin_key')||'';
-// SECURITY: Send admin key via X-Admin-Key header, not URL params
-function apiUrl(path){return path}
-// Secure fetch wrapper — injects X-Admin-Key header into every request
-const _origFetch=window.fetch;
-window.fetch=function(url,...args){
-  const opts=args[0]||{};
-  if(typeof url==='string' && (url.startsWith('/api/')||url.startsWith('/admin/'))){
-    opts.headers=opts.headers||{};
-    if(opts.headers instanceof Headers){opts.headers.set('X-Admin-Key',AK);}
-    else{opts.headers['X-Admin-Key']=AK;}
-    args[0]=opts;
-  }
-  return _origFetch.call(this,url,...args);
-};
+// (global X-Admin-Key fetch wrapper lives at the top of the admin shell script)
 
 // Fix nav links
 
@@ -14442,7 +13026,7 @@ async function deleteSub(id,name){
   if(!confirm('Remove '+name+' from target list?')) return;
   try{
     var ak=(new URLSearchParams(location.search)).get('admin_key')||'';
-    var r=await fetch('/api/gtm/subreddits/'+id+'?admin_key='+encodeURIComponent(ak),{method:'DELETE',credentials:'include'});
+    var r=await fetch('/api/gtm/subreddits/'+id+'',{method:'DELETE',credentials:'include'});
     if(!r.ok){showToast('❌ Delete failed ('+r.status+')');return;}
     loadSubreddits();showToast('🗑 '+name+' removed');
   }catch(e){showToast('❌ Failed')}
@@ -14479,62 +13063,10 @@ async function loadScanStats(){
     document.getElementById('statSkipped').textContent=d.skipped_drafts||0;
     if(d.last_run){
       const when=d.last_run.started_at?new Date(d.last_run.started_at).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}):'Never';
-      document.getElementById('lastRunInfo').innerHTML='Last scan: <strong>'+when+'</strong> · Scanned: '+d.last_run.posts_scanned+' · Drafted: '+d.last_run.drafts_created;
+      var lri=document.getElementById('lastRunInfo');
+      if(lri) lri.innerHTML='Last scan: <strong>'+when+'</strong> · Scanned: '+d.last_run.posts_scanned+' · Drafted: '+d.last_run.drafts_created;
     }
   }catch(e){console.error('Scan stats error:',e)}
-}
-
-async function triggerScan(platform){
-  const isReddit=platform==='reddit';
-  const btn=document.getElementById(isReddit?'scanBtn':'bpScanBtn');
-  const origText=btn.innerHTML;
-  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Scanning...';
-  try{
-    const endpoint=isReddit?'/api/gtm/scan':'/api/gtm/scan/bp';
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),120000);
-    const body=isReddit?{}:{reset:true};
-    const r=await fetch(apiUrl(endpoint),{method:'POST',headers:{'X-Requested-With':'XMLHttpRequest','Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
-    clearTimeout(timeout);
-    if(!r.ok) { const errData = await r.json().catch(()=>({})); throw new Error('API error '+r.status+': '+(errData.error||'')+(errData.traceback_line?' — '+errData.traceback_line:'')); }
-    const d=await r.json();
-    if(d.error){showToast('❌ '+d.error);return;}
-    const s=d.stats||{};
-    if(s.note) showToast('⚠️ '+s.note);
-    else {
-      let msg='✅ Scanned '+s.posts_scanned+' posts → '+s.posts_filtered+' qualified → '+(s.posts_scored||0)+' AI scored → '+s.drafts_created+' drafts' + (s.errors ? ' ('+s.errors+' errors)' : '');
-      if(s.diagnostic && s.diagnostic.length > 0) {
-        const matched = s.diagnostic.filter(d => d.score > 0);
-        msg += '\n\nDiag: ' + s.diagnostic.length + ' sampled, ' + matched.length + ' keyword matches';
-        if(matched.length > 0) msg += ': ' + matched.map(d => d.title.slice(0,40) + ' [' + d.score + ']').join(', ');
-        else if(s.diagnostic.length > 0) msg += '. Sample titles: ' + s.diagnostic.slice(0,3).map(d => '"' + d.title.slice(0,50) + '"').join(', ');
-      }
-      showToast(msg);
-      console.log('BP scan diagnostic:', s.diagnostic);
-      console.log('BP scan _debug:', s._debug);
-      console.log('BP scan _kw_debug:', s._kw_debug);
-    }
-    loadScanStats();loadRespondDrafts('reddit','pending');
-  }catch(e){
-    showToast(e.name==='AbortError'?'⏳ Scan timed out (>2 min) — check Render logs':'❌ Scan failed: '+e.message);
-  }finally{btn.disabled=false;btn.innerHTML=origText}
-}
-
-async function loadDrafts(status='pending'){
-  const container=document.getElementById('draftsContainer');
-  container.innerHTML='<div class="loading-overlay"><div class="spinner"></div> Loading...</div>';
-  try{
-    const r=await fetch(apiUrl('/api/gtm/drafts?status='+status+'&limit=20'));
-    if(!r.ok) throw new Error('API '+r.status);
-    const drafts=await r.json();
-    if(!Array.isArray(drafts)||!drafts.length){
-      container.innerHTML='<div class="empty"><div class="icon">📭</div>No '+status+' drafts</div>';
-      return;
-    }
-    container.innerHTML=drafts.map(d=>renderDraft(d,status)).join('');
-  }catch(e){
-    container.innerHTML='<div class="empty"><div class="icon">⚠️</div>'+escHtml(e.message)+'</div>';
-  }
 }
 
 function renderDraft(d,currentStatus){
@@ -14582,11 +13114,6 @@ async function updateDraft(id,status){
     showToast(status==='approved'?'✅ Draft approved':'⏭️ Draft skipped');
     loadRespondDrafts('reddit','pending'); loadRespondDrafts('bp','pending'); loadScanStats();
   }catch(e){showToast('❌ '+e.message)}
-}
-
-function copyDraftText(id){
-  const el=document.getElementById('draftBody-'+id);
-  if(el) navigator.clipboard.writeText(el.innerText).then(()=>showToast('📋 Copied to clipboard'));
 }
 
 async function copyAndOpenThread(id, threadUrl){
@@ -15665,101 +14192,7 @@ async function submitAdEntry(){
 }
 
 
-// ── PERSONA LAB ───────────────────────────────────────────────────────────
 const ROLE_COLORS = { buyer:'var(--blue)', contractor:'var(--orange)', inspector:'var(--purple)' };
-
-async function loadPersonas() {
-  const grid = document.getElementById('personaGrid');
-  if (!grid) return;
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas'), {credentials:'include'});
-    const d = await r.json();
-    const personas = d.personas || [];
-    
-    // Group by role
-    const groups = {};
-    personas.forEach(p => {
-      if (!groups[p.role]) groups[p.role] = [];
-      groups[p.role].push(p);
-    });
-
-    let html = '';
-    for (const [role, list] of Object.entries(groups)) {
-      const color = ROLE_COLORS[role] || 'var(--text)';
-      html += `<div style="margin-bottom:16px">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${color};margin-bottom:8px">${role}s</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px">`;
-      list.forEach(p => {
-        const exists = p.exists;
-        const planBadge = p.contractor_plan || p.inspector_plan || p.plan || 'none';
-        html += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
-            <div style="font-size:12px;font-weight:600;color:var(--text)">${p.label}</div>
-            <span style="font-size:10px;padding:2px 7px;border-radius:4px;background:${exists?'rgba(34,197,94,.1)':'rgba(100,116,139,.1)'};color:${exists?'var(--green)':'var(--muted)'}">${exists?'✓ seeded':'not seeded'}</span>
-          </div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5">${p.description}</div>
-          <div style="font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:8px;word-break:break-all">${p.email}</div>
-          ${exists ? `<div style="display:flex;gap:6px;font-size:11px;margin-bottom:8px">
-            ${p.credits !== null ? `<span style="padding:2px 7px;border-radius:4px;background:rgba(96,165,250,.08);color:var(--blue)">${p.credits} credits</span>` : ''}
-            ${planBadge !== 'none' && planBadge ? `<span style="padding:2px 7px;border-radius:4px;background:rgba(167,139,250,.08);color:var(--purple)">${planBadge}</span>` : ''}
-            ${p.leads_sent !== null ? `<span style="padding:2px 7px;border-radius:4px;background:rgba(245,158,11,.08);color:var(--amber)">${p.leads_sent} leads sent</span>` : ''}
-          </div>` : ''}
-          <div style="display:flex;gap:6px">
-            <button onclick="seedPersona('${p.key}')" class="btn btn-ghost btn-sm" style="font-size:11px">⚡ ${exists?'Reset':'Seed'}</button>
-            <a href="/login?prefill=${encodeURIComponent(p.email)}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px;${!exists?'opacity:.4;pointer-events:none;':''}" title="Open login page with this email">🔐 Login</a>
-            <button onclick="copyToClip('${p.email}')" class="btn btn-ghost btn-sm" style="font-size:11px" title="Copy email">📋</button>
-          </div>
-        </div>`;
-      });
-      html += '</div></div>';
-    }
-    grid.innerHTML = html || '<div style="color:var(--muted);font-size:12px">No personas defined</div>';
-  } catch(e) {
-    const grid = document.getElementById('personaGrid');
-    if (grid) grid.innerHTML = `<div style="color:var(--red);font-size:12px">Error: ${e.message}</div>`;
-  }
-}
-
-async function seedPersona(key) {
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas/seed'), {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({key})
-    });
-    const d = await r.json();
-    if (d.success) { showToast('✅ ' + d.message); loadPersonas(); }
-    else showToast('❌ ' + (d.error || 'Seed failed'));
-  } catch(e) { showToast('❌ ' + e.message); }
-}
-
-async function seedAllPersonas() {
-  showToast('⚡ Seeding all personas…');
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas/seed-all'), {
-      method: 'POST', headers: {'Content-Type':'application/json'}
-    });
-    const d = await r.json();
-    showToast(`✅ Seeded ${d.seeded}/${d.total} personas`);
-    loadPersonas();
-  } catch(e) { showToast('❌ ' + e.message); }
-}
-
-async function cleanupPersonas() {
-  if (!confirm('Delete all persona test accounts and their data?')) return;
-  try {
-    const r = await fetch(apiUrl('/api/admin/personas/cleanup'), {method:'POST'});
-    const d = await r.json();
-    if (d.success) { showToast(`🗑 Deleted ${d.deleted} persona accounts`); loadPersonas(); }
-    else showToast('❌ ' + (d.error || 'Cleanup failed'));
-  } catch(e) { showToast('❌ ' + e.message); }
-}
-
-function copyToClip(text) {
-  navigator.clipboard.writeText(text).then(()=>showToast('📋 Copied')).catch(()=>showToast('Copy failed'));
-}
-
-
 
 // ── PERSONA LAB ──────────────────────────────────────────────────────────────
 
@@ -15846,6 +14279,7 @@ const pillarColors={what_were_seeing:'var(--blue)',first_timer_tuesday:'var(--gr
 
 async function loadContentCalendar(){
   const container=document.getElementById('contentCalendar');
+  if(!container) return;  // legacy Posting view removed; calendar only renders where the container exists
   try{
     const r=await fetch(apiUrl('/api/gtm/content/calendar'));
     if(!r.ok) throw new Error('API error');
@@ -15870,10 +14304,9 @@ async function loadContentCalendar(){
     // Update stats
     let drafts=0,approved=0,posted=0,skipped=0;
     days.forEach(d=>{if(!d.has_post)return;if(d.post.status==='draft')drafts++;if(d.post.status==='approved')approved++;if(d.post.status==='posted')posted++;if(d.post.status==='skipped')skipped++;});
-    document.getElementById('statDrafts').textContent=drafts;
-    document.getElementById('statApprovedContent').textContent=approved;
-    document.getElementById('statPostedContent').textContent=posted;
-    document.getElementById('statSkippedContent').textContent=skipped;
+    [['statDrafts',drafts],['statApprovedContent',approved],['statPostedContent',posted],['statSkippedContent',skipped]].forEach(function(p){
+      var el=document.getElementById(p[0]); if(el) el.textContent=p[1];
+    });
     
   }catch(e){container.innerHTML='<div class="empty"><div class="icon">⚠️</div>Failed to load calendar<div style="font-size:.75rem;color:var(--gray);margin-top:8px">'+escHtml(e.message)+'</div></div>';}
 }
@@ -15954,15 +14387,6 @@ async function generateToday(){
   btn.disabled=false;btn.textContent='✨ Generate Today\'s Post';
 }
 
-async function generateWeek(){
-  try{
-    const r=await fetch(apiUrl('/api/gtm/content/batch'),{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({days:7})});
-    const d=await r.json();
-    showToast('Generated '+(d.generated?d.generated.length:0)+' posts, skipped '+(d.skipped?d.skipped.length:0)+' existing');
-    loadContentCalendar();loadContentPosts();
-  }catch(e){showToast('Error: '+e.message);}
-}
-
 // Inline GTM community loaders
 async function loadGtmCommunitiesInline(platform) {
   var el = document.getElementById('redditCommunitiesInline');
@@ -16003,7 +14427,7 @@ async function loadFBGroupsInline() {
 async function deleteFBGroupInline(id) {
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/subreddits/' + id + '?admin_key=' + encodeURIComponent(ak), {
+    var r = await fetch('/api/gtm/subreddits/' + id + '', {
       method: 'DELETE', headers: {'X-Requested-With':'XMLHttpRequest'}, credentials: 'include'
     });
     var d = await r.json();
@@ -16017,7 +14441,7 @@ async function wipeFBGroups() {
   try {
     var r = await fetch(apiUrl('/api/admin/wipe-communities'), {
       method: 'POST', headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'}, credentials: 'include',
-      body: JSON.stringify({platform: 'facebook'})
+      body: JSON.stringify({platform: 'facebook', confirm: true})
     });
     var d = await r.json();
     if (d.error) throw new Error(d.error);
@@ -16051,7 +14475,7 @@ async function loadNDHoodsInline() {
 async function deleteNDHood(id) {
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    var r = await fetch('/api/gtm/subreddits/' + id + '?admin_key=' + encodeURIComponent(ak), {
+    var r = await fetch('/api/gtm/subreddits/' + id + '', {
       method: 'DELETE', headers: {'X-Requested-With':'XMLHttpRequest'}, credentials: 'include'
     });
     var d = await r.json();
@@ -16065,7 +14489,7 @@ async function wipeNDHoods() {
   try {
     var r = await fetch(apiUrl('/api/admin/wipe-communities'), {
       method: 'POST', headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'}, credentials: 'include',
-      body: JSON.stringify({platform: 'nextdoor'})
+      body: JSON.stringify({platform: 'nextdoor', confirm: true})
     });
     var d = await r.json();
     if (d.error) throw new Error(d.error);
@@ -16146,25 +14570,6 @@ async function generateBPBlog(){
   btn.disabled=false;btn.textContent='🏠 Generate BP Blog Post';
 }
 
-function copyAndOpenRedditSubmit(){
-  const title = document.getElementById('editorTitle').value.trim();
-  const body  = document.getElementById('editorBody').value.trim();
-  // Copy full text to clipboard first
-  const full  = title + '\n\n' + body;
-  navigator.clipboard.writeText(full).then(()=>{
-    showToast('📋 Post copied — opening Reddit…');
-    // Build pre-filled submit URL (title + text)
-    const sub = window._editorTargetSub || 'OfferWiseAI';
-    const url = 'https://www.reddit.com/r/'+sub+'/submit?title='+encodeURIComponent(title)+'&text='+encodeURIComponent(body);
-    window.open(url,'_blank');
-  }).catch(()=>{
-    const sub = window._editorTargetSub || 'OfferWiseAI';
-    const url = 'https://www.reddit.com/r/'+sub+'/submit?title='+encodeURIComponent(title)+'&text='+encodeURIComponent(body);
-    window.open(url,'_blank');
-    showToast('Opened Reddit (clipboard unavailable)');
-  });
-}
-
 function openPostEditor(postId){
   // Find post in cache or fetch
   const post=_contentPostsCache.find(p=>p.id===postId);
@@ -16213,59 +14618,6 @@ async function _updatePost(data){
 
 async function savePostEdit(){
   await _updatePost({title:document.getElementById('editorTitle').value,edited_body:document.getElementById('editorBody').value});
-}
-
-async function approvePost(){await _updatePost({status:'approved'});}
-
-async function markPostPosted(){
-  const url=prompt('Paste the Reddit post URL (or leave blank):');
-  await _updatePost({status:'posted',posted_url:url||''});
-}
-
-async function skipPost(){
-  const reason=prompt('Skip reason (optional):');
-  await _updatePost({status:'skipped',skip_reason:reason||''});
-}
-
-async function deletePost(){
-  if(!confirm('Delete this post draft?'))return;
-  const id=document.getElementById('editorPostId').value;
-  try{
-    await fetch(apiUrl('/api/gtm/content/'+id),{method:'DELETE',headers:{'X-Requested-With':'XMLHttpRequest'}});
-    showToast('Post deleted');
-    closePostEditor();loadContentCalendar();loadContentPosts();
-  }catch(e){showToast('Error: '+e.message);}
-}
-
-// ── Copy functions for post cards ──
-function _getPostById(id){return _contentPostsCache.find(p=>p.id===id);}
-
-function copyPostTitle(id){
-  const p=_getPostById(id);
-  if(!p)return;
-  navigator.clipboard.writeText(p.title).then(()=>showToast('📋 Title copied'));
-}
-
-function copyPostBody(id){
-  const p=_getPostById(id);
-  if(!p)return;
-  navigator.clipboard.writeText(p.edited_body||p.body).then(()=>showToast('📋 Body copied'));
-}
-
-function copyPostFull(id){
-  const p=_getPostById(id);
-  if(!p)return;
-  const text=p.title+'\n\n'+(p.edited_body||p.body);
-  navigator.clipboard.writeText(text).then(()=>showToast('📋 Title + body copied'));
-}
-
-// ── Copy functions for editor modal ──
-function copyEditorTitle(){
-  navigator.clipboard.writeText(document.getElementById('editorTitle').value).then(()=>showToast('📋 Title copied'));
-}
-
-function copyEditorBody(){
-  navigator.clipboard.writeText(document.getElementById('editorBody').value).then(()=>showToast('📋 Body copied'));
 }
 
 function copyEditorFull(){
@@ -16391,8 +14743,6 @@ function showToast(msg){
   document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
 }
 
-function refreshAll(){loadScanStats();loadRespondDrafts('reddit','pending');loadSubreddits()}
-
 // ========== INIT ==========
 var _ed=document.getElementById('entryDate'); if(_ed) _ed.valueAsDate=new Date();
 loadSubreddits();
@@ -16411,7 +14761,7 @@ async function loadFBGroups() {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
     var controller = new AbortController();
     var timer = setTimeout(function(){ controller.abort(); }, 8000);
-    var r = await fetch('/api/gtm/facebook/groups?admin_key=' + encodeURIComponent(ak), {
+    var r = await fetch('/api/gtm/facebook/groups', {
       credentials: 'include',
       headers: {'X-Admin-Key': ak, 'X-Requested-With': 'XMLHttpRequest'},
       signal: controller.signal
@@ -16456,7 +14806,7 @@ async function addFBGroup() {
   if (!name) { showToast('⚠️ Enter a group name'); return; }
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    const r = await fetch('/api/gtm/facebook/groups?admin_key=' + encodeURIComponent(ak), {
+    const r = await fetch('/api/gtm/facebook/groups', {
       method: 'POST', credentials: 'include',
       headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
       body: JSON.stringify({name, url: url||'', priority: 5})
@@ -16474,7 +14824,7 @@ async function addFBGroup() {
 async function deleteFBGroup(id, name) {
   if (!confirm(`Remove "${name}"?`)) return;
   var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-  var r = await fetch('/api/gtm/facebook/groups/' + id + '?admin_key=' + encodeURIComponent(ak), {
+  var r = await fetch('/api/gtm/facebook/groups/' + id + '', {
     method: 'DELETE', headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'include'
   });
   if (!r.ok) { showToast('❌ Delete failed (' + r.status + ')'); return; }
@@ -16495,7 +14845,7 @@ async function generateFacebookPost() {
   } catch(e) {}
   try {
     var fbAk = (new URLSearchParams(location.search)).get('admin_key')||'';
-    const r = await fetch('/api/gtm/facebook/generate?admin_key='+fbAk, {
+    const r = await fetch('/api/gtm/facebook/generate', {
       method: 'POST', headers: {'Content-Type':'application/json','X-Admin-Key':fbAk},
       body: JSON.stringify({target_group: group})
     });
@@ -16539,10 +14889,6 @@ async function loadFBDrafts(status = 'pending') {
   } catch(e) { el.innerHTML = '<div class="empty">Error loading drafts</div>'; }
 }
 
-function triggerScanFacebook() {
-  showToast('ℹ️ Facebook: generate a post, copy it, paste into your group. No automated scanning needed.');
-}
-
 // ═══════════════════════════════════════════════════════════
 // NEXTDOOR FUNCTIONS
 // ═══════════════════════════════════════════════════════════
@@ -16555,7 +14901,7 @@ async function loadNDNeighborhoods() {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
     var controller2 = new AbortController();
     var timer2 = setTimeout(function(){ controller2.abort(); }, 8000);
-    var r = await fetch('/api/gtm/nextdoor/neighborhoods?admin_key=' + encodeURIComponent(ak), {
+    var r = await fetch('/api/gtm/nextdoor/neighborhoods', {
       credentials: 'include',
       headers: {'X-Admin-Key': ak, 'X-Requested-With': 'XMLHttpRequest'},
       signal: controller2.signal
@@ -16600,7 +14946,7 @@ async function addNDNeighborhood() {
   if (!name) { showToast('⚠️ Enter a neighborhood name'); return; }
   try {
     var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-    const r = await fetch('/api/gtm/nextdoor/neighborhoods?admin_key=' + encodeURIComponent(ak), {
+    const r = await fetch('/api/gtm/nextdoor/neighborhoods', {
       method: 'POST', credentials: 'include',
       headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
       body: JSON.stringify({name, url: url||'', priority: 5})
@@ -16618,7 +14964,7 @@ async function addNDNeighborhood() {
 async function deleteNDNeighborhood(id, name) {
   if (!confirm(`Remove "${name}"?`)) return;
   var ak = (new URLSearchParams(location.search)).get('admin_key') || '';
-  var r = await fetch('/api/gtm/nextdoor/neighborhoods/' + id + '?admin_key=' + encodeURIComponent(ak), {
+  var r = await fetch('/api/gtm/nextdoor/neighborhoods/' + id + '', {
     method: 'DELETE', headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'include'
   });
   if (!r.ok) { showToast('❌ Delete failed (' + r.status + ')'); return; }
@@ -16638,7 +14984,7 @@ async function generateNextdoorPost() {
   } catch(e) {}
   try {
     var ndAk = (new URLSearchParams(location.search)).get('admin_key')||'';
-    const r = await fetch('/api/gtm/nextdoor/generate?admin_key='+ndAk, {
+    const r = await fetch('/api/gtm/nextdoor/generate', {
       method: 'POST', headers: {'Content-Type':'application/json','X-Admin-Key':ndAk},
       body: JSON.stringify({target_neighborhood: neighborhood})
     });
@@ -16663,10 +15009,6 @@ async function loadNDPosts(status = 'draft') {
     }
     el.innerHTML = posts.map(p => renderSocialPost(p, 'nd')).join('');
   } catch(e) { el.innerHTML = '<div class="empty">Error loading posts</div>'; }
-}
-
-function triggerScanNextdoor() {
-  showToast('ℹ️ Nextdoor: generate a post, copy it, paste into your neighborhood feed. Write as yourself, not a business.');
 }
 
 // ── Shared renderer for FB + ND post drafts ──────────────────────
@@ -16709,19 +15051,6 @@ function renderSocialPost(p, prefix) {
         onclick="deleteSocialPost('${prefix}', ${p.id})">✕</button>
     </div>
   </div>`;
-}
-
-async function copySocialPost(prefix, id) {
-  const api = prefix === 'fb' ? `/api/gtm/facebook/posts/${id}` : `/api/gtm/nextdoor/posts/${id}`;
-  try {
-    const r = await fetch(apiUrl('/api/gtm/' + (prefix==='fb'?'facebook':'nextdoor') + '/posts?limit=50'));
-    const posts = await r.json();
-    const post = posts.find(p => p.id === id);
-    if (!post) { showToast('❌ Post not found'); return; }
-    const text = post.edited_body || post.body || '';
-    await navigator.clipboard.writeText(text);
-    showToast('📋 Copied to clipboard — paste directly into ' + (prefix==='fb'?'Facebook':'Nextdoor'));
-  } catch(e) { showToast('❌ Copy failed — try manually selecting the text'); }
 }
 
 async function copyAndOpenSocial(prefix, id, targetGroup) {
@@ -16986,20 +15315,9 @@ async function deleteContentPost(id) {
 
 <script>
 (function() {
-  var adminKey = (new URLSearchParams(window.location.search)).get('admin_key') || '';
-  var HEADERS = {'X-Admin-Key': adminKey, 'X-Requested-With': 'XMLHttpRequest'};
-  function apiUrl(path) {
-    var sep = path.indexOf('?') >= 0 ? '&' : '?';
-    return path + sep + 'admin_key=' + adminKey;
-  }
-  async function apiFetch(url, opts) {
-    opts = opts || {};
-    opts.credentials = 'include';
-    opts.headers = Object.assign({}, HEADERS, opts.headers || {});
-    var r = await fetch(apiUrl(url), opts);
-    if (!r.ok) { var err = await r.json().catch(function(){return {}}); throw new Error(err.error || 'HTTP ' + r.status); }
-    return r.json();
-  }
+  // Uses the page-level apiFetchJson helper; auth travels in the X-Admin-Key header.
+  var apiFetch = window.apiFetchJson;
+  function apiUrl(path) { return path; }
   function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 /* OfferWise API Cost Dashboard v5.74.21 */
 
@@ -17041,7 +15359,7 @@ function budgetBar(used, budget, color='var(--amber)') {
 }
 
 async function loadAll() {
-  document.getElementById('infra-refresh-ts').textContent = 'Refreshing…';
+  document.getElementById('refresh-ts').textContent = 'Refreshing…';
   try {
     const [costData, systemData, emailStats, analysisStats] = await Promise.allSettled([
       apiFetch(`/api/admin/ai-costs?days=${currentDays}`),
@@ -17066,9 +15384,9 @@ async function loadAll() {
     renderAuth(sys);
     renderProjection(cost, email, analysis);
 
-    document.getElementById('infra-refresh-ts').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    document.getElementById('refresh-ts').textContent = 'Updated ' + new Date().toLocaleTimeString();
   } catch(e) {
-    document.getElementById('infra-refresh-ts').textContent = 'Error: ' + e.message;
+    document.getElementById('refresh-ts').textContent = 'Error: ' + e.message;
   }
 }
 
@@ -17160,11 +15478,13 @@ function renderAnthropic(cost) {
     return;
   }
 
+  // Model labels come from the stats payload (by_endpoint[ep].models), never
+  // from a hardcoded list, so a model change in model_config.py shows here.
   const rows = [
-    { name: 'Full Analysis', desc: 'PDF parsing + offer strategy', endpoint: 'full-analysis', model: 'claude-sonnet-4-5' },
-    { name: 'Truth Check', desc: 'Seller disclosure verification', endpoint: 'truth-check', model: 'claude-sonnet-4-5' },
-    { name: 'Cross Reference', desc: 'Inspection vs disclosure match', endpoint: 'cross-reference', model: 'claude-sonnet-4' },
-    { name: 'Auto-Test / Debug', desc: 'Admin test runs', endpoint: 'auto-test', model: 'claude-sonnet-4' },
+    { name: 'Full Analysis', desc: 'PDF parsing + offer strategy', endpoint: 'full-analysis' },
+    { name: 'Truth Check', desc: 'Seller disclosure verification', endpoint: 'truth-check' },
+    { name: 'Cross Reference', desc: 'Inspection vs disclosure match', endpoint: 'cross-reference' },
+    { name: 'Auto-Test / Debug', desc: 'Admin test runs', endpoint: 'auto-test' },
   ];
 
   const byEp = cost.by_endpoint || {};
@@ -17176,9 +15496,10 @@ function renderAnthropic(cost) {
     const calls = ep.calls || 0;
     const epCost = ep.cost || 0;
     if (calls > 0) hasAny = true;
+    const modelLabel = (ep.models && ep.models.length) ? ep.models.join(', ') : '—';
     tbody += `<tr>
       <td><div class="api-name">${row.name}</div><div class="api-provider">${row.desc}</div></td>
-      <td><span style="font-family:var(--mono);font-size:12px;color:var(--indigo);">${row.model}</span></td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--indigo);">${modelLabel}</span></td>
       <td class="cost-cell ${calls ? '' : 'cost-zero'}">${fmtNum(calls)}</td>
       <td class="cost-cell cost-zero">${fmtNum(ep.input_tokens || 0)}</td>
       <td class="cost-cell cost-zero">${fmtNum(ep.output_tokens || 0)}</td>
@@ -17216,7 +15537,9 @@ function renderAnthropic(cost) {
   // Pricing note
   const note = document.createElement('div');
   note.style.cssText = 'padding:8px 20px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);';
-  note.textContent = 'Pricing: claude-sonnet-4-5 $3.00/M input · $15.00/M output · claude-sonnet-4 $3.00/M input · $15.00/M output · claude-haiku-4-5 $0.80/M input · $4.00/M output';
+  const pricing = cost.pricing || {};
+  const priceParts = Object.keys(pricing).map(m => m + ' $' + Number(pricing[m].input).toFixed(2) + '/M input · $' + Number(pricing[m].output).toFixed(2) + '/M output');
+  note.textContent = priceParts.length ? 'Pricing: ' + priceParts.join(' · ') : 'Pricing table unavailable';
 }
 
 function renderStripe(sys, analysis) {
@@ -17345,7 +15668,6 @@ function renderGoogle(sys, analysis) {
   const visionEnabled    = analysis?.google_vision_enabled    ?? false;
   const visionConfigured = analysis?.google_vision_configured ?? sys?.google_vision_configured ?? false;
   const airConfigured    = analysis?.airnow_configured        ?? sys?.airnow_configured        ?? false;
-  const gsConfigured     = analysis?.greatschools_configured  ?? sys?.greatschools_configured  ?? false;
   const mgConfigured     = analysis?.mailgun_configured       ?? sys?.mailgun_configured       ?? false;
   const rdConfigured     = analysis?.reddit_configured        ?? sys?.reddit_configured        ?? false;
 
@@ -17356,7 +15678,6 @@ function renderGoogle(sys, analysis) {
   const airTotal     = analysis?.airnow_total_calls     ?? 0;
   const airAnalysis  = analysis?.airnow_analysis_calls  ?? 0;
   const airRiskCheck = analysis?.airnow_riskcheck_calls ?? 0;
-  const gsCalls      = analysis?.greatschools_calls     ?? 0;
   const mgCalls      = analysis?.mailgun_calls          ?? 0;
   const mgCost       = analysis?.mailgun_cost_est       ?? 0;
 
@@ -17381,13 +15702,6 @@ function renderGoogle(sys, analysis) {
       <td>${statusDot(airConfigured, airConfigured ? 'Configured' : 'Missing')}</td>
       <td><span style="color:var(--green);font-size:12px;">Free (government API)</span></td>
       <td><span class="cost-zero">$0.00</span></td>
-    </tr>
-    <tr>
-      <td><div class="api-name">GreatSchools API</div><div class="api-provider">Nearby school ratings per analysis</div></td>
-      <td>${fmtNum(gsCalls)} calls</td>
-      <td>${statusDot(gsConfigured, gsConfigured ? 'Configured' : 'Missing — school data skipped')}</td>
-      <td><span class="pricing-note">Varies by plan · free legacy tier available</span></td>
-      <td>${gsConfigured ? '<span class="pricing-note">Check plan</span>' : '<span class="cost-zero">—</span>'}</td>
     </tr>
     <tr>
       <td><div class="api-name">Mailgun</div><div class="api-provider">Market intel drip emails only · all other emails use Resend</div></td>
@@ -17512,20 +15826,9 @@ function renderProjection(cost, email, analysis) {
 </script>
 <script>
 (function() {
-  var adminKey = (new URLSearchParams(window.location.search)).get('admin_key') || '';
-  var HEADERS = {'X-Admin-Key': adminKey, 'X-Requested-With': 'XMLHttpRequest'};
-  function apiUrl(path) {
-    var sep = path.indexOf('?') >= 0 ? '&' : '?';
-    return path + sep + 'admin_key=' + adminKey;
-  }
-  async function apiFetch(url, opts) {
-    opts = opts || {};
-    opts.credentials = 'include';
-    opts.headers = Object.assign({}, HEADERS, opts.headers || {});
-    var r = await fetch(apiUrl(url), opts);
-    if (!r.ok) { var err = await r.json().catch(function(){return {}}); throw new Error(err.error || 'HTTP ' + r.status); }
-    return r.json();
-  }
+  // Uses the page-level apiFetchJson helper; auth travels in the X-Admin-Key header.
+  var apiFetch = window.apiFetchJson;
+  function apiUrl(path) { return path; }
   function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 
@@ -17584,7 +15887,7 @@ async function loadAll() {
       var errDiv = mainCard.querySelector('#infra-error-state') || document.createElement('div');
       errDiv.id = 'infra-error-state';
       errDiv.style.cssText = 'padding:24px;text-align:center;color:var(--red,#ef4444);font-size:13px;background:rgba(239,68,68,.08);border-radius:8px;margin:16px 0';
-      errDiv.innerHTML = '❌ Failed to load infrastructure costs: ' + e.message + '<br><small style="color:var(--muted)">Check admin_key and that /api/admin/infra/vendors is accessible.</small>';
+      errDiv.innerHTML = '❌ Failed to load infrastructure costs: ' + e.message + '<br><small style="color:var(--muted)">Check admin auth and that /api/admin/infra/vendors is accessible.</small>';
       var summaryEl = document.getElementById('infra-summary-cards');
       if (summaryEl) summaryEl.parentNode.insertBefore(errDiv, summaryEl);
     }
@@ -17743,24 +16046,6 @@ function populateVendorSelects(vendors) {
 
 // ── MODALS ────────────────────────────────────────────────────────────────
 
-function openAddModal() {
-  document.getElementById('invoice-modal-title').textContent = 'Add Invoice';
-  document.getElementById('edit-invoice-id').value = '';
-  document.getElementById('inv-amount').value = '';
-  document.getElementById('inv-description').value = '';
-  document.getElementById('inv-ref').value = '';
-  document.getElementById('inv-file').value = '';
-  document.getElementById('upload-label').textContent = '📎 Click to attach invoice file';
-  document.getElementById('upload-zone').classList.remove('has-file');
-  // Default period: first of this month → last of this month
-  const now = new Date();
-  const y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
-  const lastDay = new Date(y, now.getMonth()+1, 0).getDate();
-  document.getElementById('inv-period-start').value = y + '-' + m + '-01';
-  document.getElementById('inv-period-end').value   = y + '-' + m + '-' + String(lastDay).padStart(2,'0');
-  document.getElementById('invoice-modal').classList.add('open');
-}
-
 async function importCardActivity(dryRun) {
   var raw = (document.getElementById('cardImportRaw').value || '').trim();
   var label = (document.getElementById('cardImportLabel').value || 'card').trim();
@@ -17768,7 +16053,7 @@ async function importCardActivity(dryRun) {
   if (!raw) { out.innerHTML = '<span style="color:var(--red)">Paste a CSV first.</span>'; return; }
   out.innerHTML = '<span class="spinner"></span> ' + (dryRun ? 'Previewing…' : 'Importing…');
   try {
-    var r = await fetch('/api/admin/infra/import-card?admin_key=__ADMIN_KEY__', {
+    var r = await fetch('/api/admin/infra/import-card', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ raw: raw, card_label: label, dry_run: dryRun })
@@ -17850,10 +16135,9 @@ async function submitInvoice() {
     fd.append('invoice_ref',  ref);
     if (file) fd.append('invoice_file', file);
 
-    const sep = '/api/admin/infra/invoices'.includes('?') ? '&' : '?';
-    const r = await fetch('/api/admin/infra/invoices' + sep + 'admin_key=' + adminKey, {
+    const r = await fetch('/api/admin/infra/invoices', {
       method: 'POST',
-      headers: { 'X-Admin-Key': adminKey, 'X-Requested-With': 'XMLHttpRequest' },
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
       body: fd,
     });
     if (!r.ok) {
@@ -17907,7 +16191,7 @@ async function deleteVendor(id, name) {
 }
 
 function viewFile(invoiceId) {
-  window.open('/api/admin/infra/invoices/' + invoiceId + '/file?admin_key=' + adminKey, '_blank');
+  window.open('/api/admin/infra/invoices/' + invoiceId + '/file', '_blank');
 }
 
 // ── HELPERS ───────────────────────────────────────────────────────────────
@@ -17992,16 +16276,9 @@ async function sendAdminEmail() {
 // v5.88.20: Cassette recording + Postgres tests
 // ─────────────────────────────────────────────────────────────────────
 
-function _adminKey() {
-  // Same pattern used by other admin endpoints — admin_key in query
-  // string. The test admin page already has it set in URL.
-  var u = new URL(window.location.href);
-  return u.searchParams.get('admin_key') || '';
-}
-
 function _adminUrl(path) {
-  var sep = path.indexOf('?') >= 0 ? '&' : '?';
-  return path + sep + 'admin_key=' + encodeURIComponent(_adminKey());
+  // Auth travels in the X-Admin-Key header (global fetch wrapper), not the URL.
+  return path;
 }
 
 function confirmRecordCassettes() {
@@ -18210,7 +16487,7 @@ async function loadPostgresTestHistory() {
 
   try {
     var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-    var r = await fetch('/api/admin/postgres-tests/history?admin_key=' + encodeURIComponent(key));
+    var r = await fetch('/api/admin/postgres-tests/history');
     var d = await r.json();
 
     if (d.error) {
@@ -18334,7 +16611,7 @@ async function togglePostgresHistoryRow(idx, runId) {
   if (body && !body.dataset.rendered) {
     try {
       var key = new URLSearchParams(window.location.search).get('admin_key') || '';
-      var r = await fetch('/api/admin/postgres-tests/history?run_id=' + runId + '&admin_key=' + encodeURIComponent(key));
+      var r = await fetch('/api/admin/postgres-tests/history?run_id=' + runId);
       var run = await r.json();
       if (run.error) {
         body.innerHTML = '<div style="color:#f87171">Could not load: ' + _esc(run.error) + '</div>';
@@ -18528,9 +16805,6 @@ window.togglePostgresHistoryRow = togglePostgresHistoryRow;
 </div>
 
 <script>
-// Reasoning Engine admin panel (v5.89.235). window.* assignments so inline
-// onclick works regardless of IIFE scope; rx-prefixed helpers avoid clobbering.
-function rxKey(){ return new URLSearchParams(window.location.search).get('admin_key') || ''; }
 function rxEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function rxTable(rows){
   if(!rows || !rows.length) return '<div style="color:var(--muted);font-size:12px">none</div>';
@@ -18556,7 +16830,7 @@ window.runExtractorDiag = function(){
   var verdict=document.getElementById('rx-diag-verdict'), results=document.getElementById('rx-diag-results');
   var text=(document.getElementById('rx-diag-text').value||'').trim();
   btn.disabled=true; status.textContent='Running extractor (one live LLM call)…'; verdict.innerHTML=''; results.innerHTML='';
-  fetch('/api/admin/reasoning/extractor-diagnostic?admin_key='+encodeURIComponent(rxKey()),{
+  fetch('/api/admin/reasoning/extractor-diagnostic',{
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})
   }).then(function(r){return r.json();}).then(function(d){
     btn.disabled=false; status.textContent='';
@@ -18578,8 +16852,8 @@ window.loadShadowSummary = function(){
   var sEl=document.getElementById('rx-shadow-summary'), rEl=document.getElementById('rx-shadow-rows');
   if(!sEl) return;
   sEl.innerHTML='<span style="color:var(--muted);font-size:12px">Loading…</span>'; rEl.innerHTML='';
-  fetch('/api/admin/reasoning-flag?admin_key='+encodeURIComponent(rxKey())).then(function(r){return r.json();}).then(function(fd){ window._reasoningAllowlist=fd.jurisdictions||''; }).catch(function(){}).then(function(){
-  fetch('/api/admin/reasoning/shadow-summary?admin_key='+encodeURIComponent(rxKey())).then(function(r){return r.json();}).then(function(d){
+  fetch('/api/admin/reasoning-flag').then(function(r){return r.json();}).then(function(fd){ window._reasoningAllowlist=fd.jurisdictions||''; }).catch(function(){}).then(function(){
+  fetch('/api/admin/reasoning/shadow-summary').then(function(r){return r.json();}).then(function(d){
     if(d.error){ sEl.innerHTML='<div style="color:var(--red)">Error: '+rxEsc(d.error)+'</div>'; return; }
     var s=d.summary||{};
     if(!s.count){ sEl.innerHTML='<div style="color:var(--muted);font-size:13px">No shadow rows yet. Set OFFERWISE_REASONING_SHADOW=1 and run analyses.</div>'; return; }
@@ -18634,7 +16908,7 @@ window.showShadowSamples = function(state){
   var el=document.getElementById('rx-shadow-samples');
   if(!el) return;
   el.innerHTML='<span style="color:var(--muted);font-size:12px">Loading '+rxEsc(state)+' comparisons…</span>';
-  fetch('/api/admin/reasoning/shadow-samples?state='+encodeURIComponent(state)+'&admin_key='+encodeURIComponent(rxKey()))
+  fetch('/api/admin/reasoning/shadow-samples?state='+encodeURIComponent(state))
     .then(function(r){return r.json();}).then(function(d){
       if(!d.ok){ el.innerHTML='<div style="color:var(--red)">Error: '+rxEsc(d.error||'failed')+'</div>'; return; }
       if(!d.samples||!d.samples.length){ el.innerHTML='<div style="color:var(--muted);font-size:12px">No finding-level comparisons for '+rxEsc(state)+' yet. Rows persisted before this feature have counts only; new '+rxEsc(state)+' two-document analyses will populate here.</div>'; return; }
@@ -18656,11 +16930,11 @@ window.showShadowSamples = function(state){
 window.addStateToAllowlist = function(state){
   state=String(state||'').trim().toUpperCase();
   if(!state) return;
-  fetch('/api/admin/reasoning-flag?admin_key='+encodeURIComponent(rxKey())).then(function(r){return r.json();}).then(function(d){
+  fetch('/api/admin/reasoning-flag').then(function(r){return r.json();}).then(function(d){
     var cur=(d.jurisdictions||'').split(',').map(function(x){return x.trim().toUpperCase();}).filter(Boolean);
     if(cur.indexOf(state)<0) cur.push(state);
     var merged=cur.sort().join(',');
-    return fetch('/api/admin/reasoning-flag?admin_key='+encodeURIComponent(rxKey()),{
+    return fetch('/api/admin/reasoning-flag',{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({jurisdictions:merged})
     });
   }).then(function(r){return r.json();}).then(function(d){
@@ -18672,7 +16946,7 @@ window.loadExitFeedback = function(){
   var el = document.getElementById('exitFeedbackBody');
   if(!el) return;
   el.innerHTML = '<div class="loading-msg" style="padding:6px 0"><span class="spinner"></span></div>';
-  fetch('/api/admin/exit-feedback?days=30&admin_key='+encodeURIComponent(rxKey())).then(function(r){return r.json();}).then(function(d){
+  fetch('/api/admin/exit-feedback?days=30').then(function(r){return r.json();}).then(function(d){
     if(d.error){ el.innerHTML='<div style="color:var(--red)">Error: '+rxEsc(d.error)+'</div>'; return; }
     if(!d.answered){ el.innerHTML='<div style="color:var(--muted);font-size:13px">No exit feedback yet in the last '+rxEsc(d.window_days)+' days. It fills in once the widget is live on a surface and people leave.</div>'; return; }
     var total = d.answered||1;

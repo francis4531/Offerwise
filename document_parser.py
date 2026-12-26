@@ -92,7 +92,7 @@ class DisclosureItem:
     """Item from seller disclosure"""
     category: str
     question: str
-    disclosed: bool  # True = seller said yes/issue exists
+    disclosed: Optional[bool]  # True = seller said yes, False = said no, None = unanswered (v5.89.354)
     details: Optional[str] = None
     raw_text: str = ""
     
@@ -333,6 +333,16 @@ class DocumentParser:
             doc.extraction_method = 'ai'
             logging.info(f"🧠 AI authoritative: {len(ai_findings)} findings "
                         f"(rules merge disabled — was a fabrication source)")
+        elif getattr(self, '_last_ai_failure', None) == 'call_failed':
+            # v5.89.355: the reader is configured but every chunk failed
+            # (truncation, parse error, API error). Report nothing rather than
+            # hand the document to the keyword parser; analysis_routes turns
+            # 'ai_failed' into a low-confidence report that says the document
+            # could not be read.
+            doc.inspection_findings = []
+            doc.extraction_method = 'ai_failed'
+            logging.error("🧠 AI reader failed on every chunk — zero findings, "
+                          "no keyword fallback (it fabricates)")
         else:
             rules_findings = self._extract_problems(pdf_text)
             doc.inspection_findings = rules_findings
@@ -473,14 +483,22 @@ class DocumentParser:
         # Strip NUL bytes and other control characters that break JSON/DB
         text = text.replace('\x00', '')
 
+        # v5.89.355: distinguish "no reader configured" from "the reader was
+        # called and failed". Only the first may fall back to the keyword
+        # parser (dev and test environments without a key). A failed call on a
+        # configured system yields ZERO findings and a low-confidence report;
+        # the keyword parser is the path that fabricated the Edgemont findings.
+        self._last_ai_failure = None
         api_key = os.environ.get('ANTHROPIC_API_KEY')
         if not api_key:
+            self._last_ai_failure = 'no_key'
             return None
 
         try:
             import anthropic
             client = anthropic.Anthropic(api_key=api_key)
         except Exception:
+            self._last_ai_failure = 'no_key'
             return None
 
         chunks = self._split_for_ai(text)
@@ -494,6 +512,7 @@ class DocumentParser:
             ok_chunks += 1
             results.extend(part)
         if ok_chunks == 0:
+            self._last_ai_failure = 'call_failed'
             return None
         if ok_chunks < len(chunks):
             logging.warning(f"🧠 AI parser: only {ok_chunks}/{len(chunks)} chunks read — "
@@ -558,65 +577,42 @@ INSPECTION REPORT:
 
         import time
         t0 = time.time()
-        
-        try:
-            response = client.messages.create(
-                model=SONNET,
-                max_tokens=8000,  # v5.89.338: full-document reads can yield 30+ findings
-                messages=[{'role': 'user', 'content': prompt}],
-            )
-            
-            latency = (time.time() - t0) * 1000
-            
-            # Track AI usage
+
+        def _track_parse_call(resp, ms):
             try:
                 from ai_cost_tracker import track_ai_call
-                track_ai_call(response, 'document-parsing', latency)
+                track_ai_call(resp, 'document-parsing', ms)
             except Exception:
                 pass
-            
-            raw = response.content[0].text if response.content else ''
-            
-            if not raw or not raw.strip():
-                logging.warning("🧠 AI parser: empty response from Claude")
+        
+        try:
+            # v5.89.355: through ai_json.call_ai_json. It retries once at a
+            # higher ceiling on truncation (stop_reason max_tokens), repairs
+            # salvageable JSON, records an AIParseEvent, and runs at
+            # temperature 0 so the same document reads the same way across
+            # the cache boundary. The previous raw json.loads on an 8,000-token
+            # budget failed on issue-heavy reports, which sent them to the
+            # keyword parser.
+            from ai_json import call_ai_json
+            res = call_ai_json(
+                prompt,
+                max_tokens=8000,
+                max_tokens_ceiling=16000,
+                temperature=0,
+                model=SONNET,
+                ai_client=client,
+                endpoint='document-parsing',
+                track=_track_parse_call,
+            )
+            latency = (time.time() - t0) * 1000
+            if not res.ok or not isinstance(res.data, dict):
+                logging.warning(f"🧠 AI parser: chunk {chunk_idx}/{chunk_total} unusable "
+                                f"(ok={res.ok}, truncated={res.truncated}, err={res.error})")
                 return None
-            
-            # Parse JSON — handle preamble text, markdown fences, and malformed responses
-            raw = raw.strip()
-            if raw.startswith('```'):
-                raw = raw.split('\n', 1)[-1] if '\n' in raw else raw[3:]
-            if raw.endswith('```'):
-                raw = raw[:-3]
-            raw = raw.strip()
-            if raw.startswith('json'):
-                raw = raw[4:].strip()
-            
-            # If Claude added text before/after JSON, extract the JSON object
-            if not raw.startswith('{'):
-                json_start = raw.find('{')
-                if json_start >= 0:
-                    raw = raw[json_start:]
-                else:
-                    logging.warning(f"🧠 AI parser: no JSON object found in response ({len(raw)} chars)")
-                    return None
-            # Find matching closing brace
-            brace_depth = 0
-            json_end = -1
-            for i, ch in enumerate(raw):
-                if ch == '{': brace_depth += 1
-                elif ch == '}': brace_depth -= 1
-                if brace_depth == 0:
-                    json_end = i + 1
-                    break
-            if json_end > 0:
-                raw = raw[:json_end]
-            
-            try:
-                data = json.loads(raw)
-            except json.JSONDecodeError as je:
-                logging.warning(f"🧠 AI parser: JSON parse failed ({je})")
-                return None
-            
+            if res.truncated:
+                logging.warning(f"🧠 AI parser: chunk {chunk_idx}/{chunk_total} hit the token ceiling; "
+                                f"findings from this chunk may be incomplete")
+            data = res.data
             findings_data = data.get('findings', [])
             
             results = []
@@ -1494,10 +1490,20 @@ INSPECTION REPORT:
                 
                 if is_question and (has_yes or has_no):
                     # Determine if disclosed — prefer checkbox mark over word presence
-                    if has_checkbox_yes or has_checkbox_no:
-                        disclosed = has_checkbox_yes and not has_checkbox_no
+                    # v5.89.354: tri-state. A row that shows both labels (the
+                    # printed "Yes No" of an unanswered question) or neither mark
+                    # is None, not False. False used to mean "seller said No" and
+                    # became a contradiction against any matching finding.
+                    if has_checkbox_yes and not has_checkbox_no:
+                        disclosed = True
+                    elif has_checkbox_no and not has_checkbox_yes:
+                        disclosed = False
+                    elif has_yes and not has_no:
+                        disclosed = True
+                    elif has_no and not has_yes:
+                        disclosed = False
                     else:
-                        disclosed = has_yes and not has_no
+                        disclosed = None
                     
                     # Skip if this line was already captured by regex patterns
                     line_key = line.strip().lower()[:50]

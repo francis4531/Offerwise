@@ -723,6 +723,15 @@ class TestFullNightmareCassette(unittest.TestCase):
             match_on=['method', 'scheme', 'host', 'path'],
         )
 
+        # v5.89.356: the document reader changed in v5.89.355 (single Claude
+        # extractor, max_tokens 8000, no keyword fallback). A cassette recorded
+        # against the old call sequence replays the wrong responses in order
+        # and yields zero findings, which says nothing about risk scoring.
+        _cas = CASSETTE_DIR / 'analyze_full_nightmare.yaml'
+        if _cas.exists() and '"max_tokens": 8000' not in _cas.read_text(errors='ignore'):
+            self.skipTest('analyze_full_nightmare.yaml predates the v5.89.355 document reader; '
+                          're-record with test_cassettes/record_cassettes.py and a real key')
+
         with replay_vcr.use_cassette('analyze_full_nightmare.yaml'):
             r = self.client.post('/api/analyze', json={
                 'property_address': '789 Nightmare Rd, Berkeley, CA',

@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import text
 from flask import Blueprint, jsonify, request, redirect, send_from_directory, current_app
 from flask_login import login_required, current_user, logout_user
-from blueprint_helpers import DeferredDecorator
+from blueprint_helpers import DeferredDecorator, make_deferred_limiter
 
 from models import (
     db, User, Inspector, Contractor, ContractorLead, Analysis, Property,
@@ -46,6 +46,18 @@ _limiter            = None
 
 _login_req_dec = DeferredDecorator(lambda: _login_required)
 _admin_req_dec = DeferredDecorator(lambda: _admin_required)
+
+
+def _ext_limiter():
+    """Shared Limiter from extensions.py (init_user_blueprint is not passed one)."""
+    try:
+        from extensions import limiter
+        return limiter
+    except Exception:
+        return None
+
+
+_limiter = make_deferred_limiter(_ext_limiter)
 
 
 def init_user_blueprint(app, db_ref, login_required_fn, admin_required_fn):
@@ -847,6 +859,7 @@ def debug_user_data():
 
 @user_bp.route('/api/user/delete', methods=['POST'])
 @_login_req_dec
+@_limiter.limit("3 per hour")  # SECURITY: irreversible; also throttles delete/re-signup credit farming
 def delete_user_account():
     """Delete user account and all associated data"""
     user_id = current_user.id
@@ -858,6 +871,28 @@ def delete_user_account():
         # Count before deletion for the response
         properties_count = Property.query.filter_by(user_id=user_id).count()
         analyses_count = db.session.query(Analysis).join(Property).filter(Property.user_id == user_id).count()
+
+        # Track the deletion in EmailRegistry BEFORE anything is removed, the
+        # same as the app.py deletion path. The registry is what detects
+        # delete/re-signup cycles (free-credit farming) and preserves a
+        # legitimate user's paid credits for restoration. This route skipped
+        # it, so deletions here were invisible to abuse detection.
+        try:
+            from models import EmailRegistry
+            registry = EmailRegistry.query.filter_by(email=user_email).first()
+            if registry is None:
+                # Column defaults apply at flush, so a brand-new row must be
+                # flushed before track_deletion increments its counters.
+                registry = EmailRegistry(email=user_email, first_signup_date=datetime.utcnow(),
+                                         times_deleted=0, saved_credits=0,
+                                         has_received_free_credit=False, is_flagged_abuse=False)
+                db.session.add(registry)
+                db.session.flush()
+            EmailRegistry.track_deletion(user_email, credits_to_save=int(current_user.analysis_credits or 0))
+            db.session.commit()
+        except Exception as reg_err:
+            db.session.rollback()
+            logging.warning(f"   EmailRegistry.track_deletion failed for {user_email}: {reg_err}")
         
         # Delete ALL child tables via raw SQL to avoid FK constraint issues.
         # Order matters: delete deepest children first, then parents, then user.
@@ -896,7 +931,8 @@ def delete_user_account():
             ("share_links", "user_id"),
             ("turk_sessions", "user_id"),
             ("bugs", "user_id"),
-            ("email_registry", "user_id"),
+            # email_registry is deliberately NOT deleted: it is the permanent
+            # per-email record that survives account deletion.
             # Magic links (by email, not user_id)
             ("magic_links", "email"),
         ]

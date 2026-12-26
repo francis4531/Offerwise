@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>What's Hiding at This Address? | Free Property Risk Scanner | OfferWise</title>
-    <meta name="description" content="Enter any address. Instantly see hidden flood zones, earthquake danger, wildfire exposure, and disaster history — with a dollar estimate of your risk. Free, no signup.">
+    <meta name="description" content="Enter any address. Instantly see hidden flood zones, earthquake danger, wildfire exposure, and disaster history, plus a dollar estimate of your risk. Free, no signup.">
     <meta property="og:title" content="What's Hiding at This Address? | OfferWise" id="ogTitle">
     <meta property="og:description" content="I just scanned an address and found hidden risks the seller won't tell you about. Check yours free." id="ogDesc">
     <meta property="og:type" content="website">
@@ -275,8 +275,8 @@
 }
 
 </style>
-    <script src="/static/analytics-loader.js?v=5.89.353" defer></script>
-    <script src="/static/address-validate.js?v=5.89.353"></script>
+    <!-- analytics-loader.js is injected by /static/js/compliance.js after cookie consent -->
+    <script src="/static/address-validate.js?v=5.89.357"></script>
   <link rel="canonical" href="https://www.getofferwise.ai/risk-check">
 </head>
 <body>
@@ -319,7 +319,7 @@
                 <div class="rr-meta-row">
                     <div class="rr-chip rr-grade" id="gradeChip">
                         <div class="rr-k">Risk grade</div>
-                        <div class="rr-v" id="gradeBadge">—</div>
+                        <div class="rr-v" id="gradeBadge">·</div>
                         <div class="rr-gradebar"><div class="rr-pin" id="gradePin"></div></div>
                     </div>
                     <div class="rr-chip">
@@ -357,7 +357,7 @@
 
             <!-- QUIET SHARE — the viral-loop seed, one clean affordance -->
             <div class="rr-share fade-up delay-3">
-                <div class="rr-share-txt"><b>Know someone buying a home?</b><span>Send them this report — they'll see the risks before they're locked in.</span></div>
+                <div class="rr-share-txt"><b>Know someone buying a home?</b><span>Send them this report so they see the risks before they're locked in.</span></div>
                 <div class="rr-share-acts">
                     <button class="rr-share-main" id="shareNativeBtn" onclick="nativeShare()">📤 Share</button>
                     <button class="rr-share-copy" id="shareCopyBtn" onclick="copyLink(this)">📋 Copy link</button>
@@ -374,7 +374,7 @@
             CAL FIRE Severity Zones, CGS Fault Activity Map, EPA Air Quality, EPA Superfund (SEMS), EPA Toxic Release Inventory,
             EPA Hazardous Waste (RCRA), EPA Brownfields, EPA Radon Zones.<br>
             <a href="/">OfferWise</a> · Risk estimates are approximations for educational purposes.<br>
-            <strong>AI-generated analysis — not legal, financial, or professional real estate advice.</strong>
+            <strong>AI-generated analysis. Not legal, financial, or professional real estate advice.</strong>
             Consult qualified professionals before making purchase decisions. <a href="/disclaimer" style="color:#60a5fa;">Full disclaimer</a>
         </div>
     </div>
@@ -436,7 +436,7 @@
             clearInterval(statusInterval);
             var data = res.data || {};
             if (!res.ok || data.error) {
-                showError(data.error || ('Scan failed (server ' + res.status + ') — please try again.'));
+                showError(data.error || ('Scan failed (server ' + res.status + '). Please try again.'));
                 resetToInput();
                 return;
             }
@@ -445,7 +445,7 @@
         })
         .catch(function(err) {
             clearInterval(statusInterval); clearTimeout(timeoutId);
-            showError(err.name === 'AbortError' ? 'Scan timed out — please try again.' : 'Scan failed — please try again.');
+            showError(err.name === 'AbortError' ? 'Scan timed out. Please try again.' : 'Scan failed. Please try again.');
             resetToInput();
         });
     }
@@ -485,19 +485,19 @@
         var ctx;
         var artCap = (grade === 'A' || grade === 'F') ? 'An' : 'A';
         if (bm && bm.case === 'typical') {
-            ctx = artCap + ' <span class="rr-k2">' + grade + '</span> here is about par for the corridor — homes within a mile run <span class="rr-k2">' + bm.area_grade_range + '</span>. The question isn\'t whether the area is risky, it\'s whether the price reflects it.';
+            ctx = artCap + ' <span class="rr-k2">' + grade + '</span> here is about par for the corridor: homes within a mile run <span class="rr-k2">' + bm.area_grade_range + '</span>. The question isn\'t whether the area is risky, it\'s whether the price reflects it.';
         } else if (bm && bm.case === 'worse') {
-            ctx = 'This address grades <span class="rr-k2">' + grade + '</span>; typical nearby is <span class="rr-k2">' + bm.area_median_grade + '</span>. It sits at the higher-risk end of the block — worth understanding why before you offer.';
+            ctx = 'This address grades <span class="rr-k2">' + grade + '</span>; typical nearby is <span class="rr-k2">' + bm.area_median_grade + '</span>. It sits at the higher-risk end of the block, worth understanding why before you offer.';
         } else if (bm && bm.case === 'better') {
             ctx = 'This address actually grades better than most within a mile (<span class="rr-k2">' + bm.area_grade_range + '</span>). Still real risk, but less than the corridor norm.';
         } else {
-            ctx = 'The <span class="rr-k2">' + grade + '</span> reflects the area\'s exposure, not a flaw unique to this home — the question is whether the price accounts for it.';
+            ctx = 'The <span class="rr-k2">' + grade + '</span> reflects the area\'s exposure, not a flaw unique to this home. The question is whether the price accounts for it.';
         }
 
         el.innerHTML =
             '<div class="rr-read-eyebrow">What this means for you</div>'
           + '<div class="rr-read-move"><div class="rr-read-ml">The pattern</div>'
-          + '<p>These risks come from the <span class="rr-k2">surrounding area</span> — nearby faults, EPA sites, industrial facilities — so most homes around here carry the same exposure. That\'s not a reason to walk; it\'s the reason the <span class="rr-k2">price should reflect it</span>.</p></div>'
+          + '<p>These risks come from the <span class="rr-k2">surrounding area</span> (nearby faults, EPA sites, industrial facilities), so most homes around here carry the same exposure. That\'s not a reason to walk; it\'s the reason the <span class="rr-k2">price should reflect it</span>.</p></div>'
           + '<div class="rr-read-move"><div class="rr-read-ml">Start here</div>'
           + '<p>One is worth your attention first: <span class="rr-k2">' + top.title + '</span>. ' + rrFirstSentence(top.seller_hide) + (others > 0 ? ' The other ' + others + ' are context.' : '') + '</p></div>'
           + '<div class="rr-read-move"><div class="rr-read-ml">The grade, in context</div>'
@@ -511,10 +511,10 @@
         if (!el) return;
         if (!data.risk_count || !data.risks || !data.risks.length) { el.style.display = 'none'; return; }
         var top = data.risks[0];
-        var ask = RR_ASK[top.category] || ('What\'s been done about the biggest item above — ' + top.title + '?');
+        var ask = RR_ASK[top.category] || ('What\'s been done about the biggest item above: ' + top.title + '?');
         el.innerHTML =
             '<div class="rr-ym-eyebrow">Your move</div>'
-          + '<p class="rr-ym-lead">That <span class="rr-k3">$' + data.risk_exposure.toLocaleString() + ' isn\'t a verdict — it\'s your opening position.</span> Findings like these are what buyers use to negotiate the price down, or get the seller to pay for retrofits and inspections.</p>'
+          + '<p class="rr-ym-lead">That <span class="rr-k3">$' + data.risk_exposure.toLocaleString() + ' isn\'t a verdict. It\'s your opening position.</span> Findings like these are what buyers use to negotiate the price down, or get the seller to pay for retrofits and inspections.</p>'
           + '<div class="rr-ym-ask"><span class="rr-ym-ask-lbl">Ask the agent</span><span>No disclosure yet? Ask the listing agent one thing: <i>&ldquo;' + ask + '&rdquo;</i> How they answer tells you most of what you need.</span></div>';
         el.style.display = '';
     }
@@ -529,7 +529,7 @@
         // Show AI disclaimer (v5.61.0)
         if (window.OfferWiseCompliance) OfferWiseCompliance.showAIDisclaimer('resultsSection');
 
-        var grade = data.risk_grade || '—';
+        var grade = data.risk_grade || 'n/a';
         var g = grade.charAt(0).toLowerCase();
 
         // Grade chip colour + position on the bar
@@ -579,7 +579,7 @@
             html = '<div class="rr-clean fade-up">'
                 + '<div class="rr-clean-ic">✅</div>'
                 + '<h3>Looking clean</h3>'
-                + '<p>No major environmental or disaster risks surfaced from government databases. There may still be risks only visible in the seller\'s disclosure and inspection report — that\'s exactly what the full analysis is for.</p></div>';
+                + '<p>No major environmental or disaster risks surfaced from government databases. There may still be risks only visible in the seller\'s disclosure and inspection report, that\'s exactly what the full analysis is for.</p></div>';
         }
         document.getElementById('riskCards').innerHTML = html;
 
@@ -626,7 +626,7 @@
 
         // Pre-written message
         _shareText = 'I just ran a free risk check on a property' + (loc ? ' in ' + loc : '') + ' and found ' + amount + ' in hidden risk exposure (Grade ' + grade + ').\n\n'
-            + risks + ' risk factor' + (risks !== 1 ? 's' : '') + ' that sellers typically don\'t disclose — scanned 11 government databases including FEMA, EPA Superfund, toxic releases, and more.\n\n'
+            + risks + ' risk factor' + (risks !== 1 ? 's' : '') + ' that sellers typically don\'t disclose. Scanned 11 government databases including FEMA, EPA Superfund, toxic releases, and more.\n\n'
             + 'You can check any address for free (no signup):\n' + shareUrl;
 
         // Preview element only exists on the legacy layout — guard it.
@@ -668,7 +668,7 @@
         if (!shareUrl) return;
         var text = encodeURIComponent(_shareText);
         var url = encodeURIComponent(shareUrl);
-        var emailSubject = encodeURIComponent('Check this — hidden risks at a property');
+        var emailSubject = encodeURIComponent('Check this: hidden risks at a property');
         var emailBody = encodeURIComponent('Hey,\n\nI ran a free risk check on a property and the results were eye-opening. Found ' + (lastResult ? '$' + lastResult.risk_exposure.toLocaleString() : 'hidden risks') + ' in undisclosed risk exposure.\n\nYou should check any address you\'re looking at:\n' + shareUrl + '\n\nIt\'s free, no signup, takes 10 seconds. Uses FEMA, USGS, and CAL FIRE data.');
 
         switch(channel) {
@@ -684,7 +684,7 @@
             case 'telegram':
                 window.open('https://t.me/share/url?url=' + url + '&text=' + text, '_blank'); break;
             case 'twitter':
-                var tweet = encodeURIComponent('I just scanned a property and found $' + (lastResult ? lastResult.risk_exposure.toLocaleString() : '0') + ' in hidden risks — ' + (lastResult ? lastResult.risk_count : 0) + ' risk factors the seller didn\'t disclose.\n\nCheck YOUR address free:');
+                var tweet = encodeURIComponent('I just scanned a property and found $' + (lastResult ? lastResult.risk_exposure.toLocaleString() : '0') + ' in hidden risks: ' + (lastResult ? lastResult.risk_count : 0) + ' risk factors the seller didn\'t disclose.\n\nCheck YOUR address free:');
                 window.open('https://twitter.com/intent/tweet?text=' + tweet + '&url=' + url, '_blank', 'width=600,height=400'); break;
             case 'email':
                 window.open('mailto:?subject=' + emailSubject + '&body=' + emailBody, '_self'); break;
@@ -877,9 +877,9 @@
         } catch (e) { /* non-fatal */ }
     }, true);
     </script>
-<script src="/static/js/compliance.js?v=5.89.353"></script>
-<script src="/static/ask-widget.js?v=5.89.353"></script>
-<script src="/static/exit-feedback.js?v=5.89.353"></script>
+<script src="/static/js/compliance.js?v=5.89.357"></script>
+<script src="/static/ask-widget.js?v=5.89.357"></script>
+<script src="/static/exit-feedback.js?v=5.89.357"></script>
 <script>window.OfferWiseExit&&OfferWiseExit.mount({context:'risk_check'});</script>
 <script>
 (function(){
@@ -895,7 +895,7 @@
         endpoint: "/api/risk-check/chat", payload: payload,
         assistantName: "Scout", assistantAvatar: "S",
         contextLabel: "this property's scan", contextPieces: "11 government databases",
-        intro: "I've read the scan for " + shortAddr + ". Ask me about any of these risks \u2014 what they mean, how serious they are, or what to do about them.",
+        intro: "I've read the scan for " + shortAddr + ". Ask me about any of these risks: what they mean, how serious they are, or what to do about them.",
         findings: findings,
         chips: ["What's the most serious risk here?", "What should I ask the seller?", "What does this mean for my offer?"],
         placeholder: "Ask about this scan\u2026",

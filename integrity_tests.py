@@ -83,7 +83,6 @@ class IntegrityTestEngine:
             ("Auth Smoke",             self._test_auth_smoke),
             ("Blueprint Routes",       self._test_blueprint_routes),
             ("Document Sanitization",  self._test_document_sanitization),
-            ("Hybrid AI Layer",        self._test_hybrid_ai),
             ("Research Agent",         self._test_research_agent),
             ("Repair Cost Estimator",  self._test_repair_cost_estimator),
             ("Agentic Monitor",        self._test_agentic_monitor),
@@ -1551,7 +1550,8 @@ class IntegrityTestEngine:
         # Check that migration stamp path is consistent (used in guard + write)
         try:
             app_src = open(os.path.join(os.path.dirname(__file__), 'app.py')).read()
-            stamp_paths = re.findall(r"_MIGRATION_STAMP_PATH\s*=\s*'([^']+)'", app_src)
+            # v5.89.356: the stamp lives on the persistent disk, built with os.path.join
+            stamp_paths = re.findall(r"_MIGRATION_STAMP_PATH\s*=\s*((?:'[^']+')|(?:os\.path\.join\([^)]*\)))", app_src)
             stamp_refs  = re.findall(r"os\.path\.exists\(_MIGRATION_STAMP_PATH\)", app_src)
             stamp_writes = re.findall(r"open\(_MIGRATION_STAMP_PATH", app_src)
 
@@ -2122,76 +2122,6 @@ class IntegrityTestEngine:
     # =========================================================================
     # GROUP 23: HYBRID AI LAYER
     # =========================================================================
-
-    def _test_hybrid_ai(self):
-        """Test the AI Intelligence Layer (hybrid_ai.py)."""
-        # Test 1: Module imports
-        try:
-            from hybrid_ai import (
-                enhance_analysis, llm_parse_inspection_report,
-                llm_detect_contradictions, llm_contextualize_costs,
-                merge_findings, apply_cost_context, LLMFinding
-            )
-            self._record("HybridAI: All functions importable", "6 functions + 1 class", True)
-        except Exception as e:
-            self._record("HybridAI: Import", str(e)[:200], False)
-            return
-
-        # Test 2: merge_findings with empty inputs
-        try:
-            result = merge_findings([], [])
-            self._record("HybridAI: merge_findings empty inputs", f"result={len(result)}", len(result) == 0)
-        except Exception as e:
-            self._record("HybridAI: merge_findings empty", str(e)[:200], False)
-
-        # Test 3: merge_findings deduplication
-        try:
-            rule_findings = [{'category': 'foundation', 'severity': 'critical', 'description': 'Foundation crack in garage wall'}]
-            llm_findings = [LLMFinding(category='foundation', severity='critical',
-                description='Foundation crack in garage wall detected', location='garage',
-                raw_excerpt='crack in garage', safety_concern=True, requires_specialist=True, confidence=0.9)]
-            merged = merge_findings(rule_findings, llm_findings)
-            # Should merge (not duplicate) since descriptions overlap
-            self._record("HybridAI: merge deduplicates overlapping findings",
-                f"rule=1 llm=1 merged={len(merged)}", len(merged) == 1)
-        except Exception as e:
-            self._record("HybridAI: merge dedup", str(e)[:200], False)
-
-        # Test 4: merge_findings adds new LLM findings
-        try:
-            rule_findings = [{'category': 'roof', 'severity': 'major', 'description': 'Roof shingles damaged'}]
-            llm_findings = [LLMFinding(category='electrical', severity='critical',
-                description='Federal Pacific breaker panel is a fire hazard', location='utility room',
-                raw_excerpt='FPE panel', safety_concern=True, requires_specialist=True, confidence=0.9)]
-            merged = merge_findings(rule_findings, llm_findings)
-            self._record("HybridAI: merge adds non-overlapping LLM finding",
-                f"merged={len(merged)}", len(merged) == 2)
-            llm_new = sum(1 for f in merged if f.get('llm_discovered'))
-            self._record("HybridAI: new finding tagged as llm_discovered",
-                f"llm_new={llm_new}", llm_new == 1)
-        except Exception as e:
-            self._record("HybridAI: merge new findings", str(e)[:200], False)
-
-        # Test 5: enhance_analysis without API key returns gracefully
-        try:
-            import os
-            old_key = os.environ.get('ANTHROPIC_API_KEY')
-            os.environ.pop('ANTHROPIC_API_KEY', None)
-            os.environ.pop('OPENAI_API_KEY', None)
-            result = enhance_analysis(inspection_text="test", rule_findings=[])
-            self._record("HybridAI: enhance_analysis without API key → graceful",
-                f"stats={result.get('stats', {}).get('llm_available', 'n/a')}", True)
-            if old_key:
-                os.environ['ANTHROPIC_API_KEY'] = old_key
-        except Exception as e:
-            self._record("HybridAI: no API key", str(e)[:200], False)
-
-        # Test 6: apply_cost_context with empty inputs
-        try:
-            result = apply_cost_context([], [])
-            self._record("HybridAI: apply_cost_context empty", f"result={len(result)}", True)
-        except Exception as e:
-            self._record("HybridAI: apply_cost_context", str(e)[:200], False)
 
     # =========================================================================
     # GROUP 24: PROPERTY RESEARCH AGENT

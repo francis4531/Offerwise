@@ -24,6 +24,15 @@ STATIC += glob.glob(os.path.join(HERE, 'templates', '**', '*.html'), recursive=T
 FORBIDDEN = re.compile(r"walkscore|walk_score|transit_score|bike_score|WALKSCORE_API_KEY|"
                        r"Walk\s?Score|Transit\s?Score|Bike\s?Score|walkability", re.IGNORECASE)
 
+# GreatSchools went paid and the integration was removed with it. Served pages
+# and the admin/ops python must not name it. A few non-admin modules still do:
+# the disabled SchoolRatingsTool class in property_research_agent.py, the host
+# scrubber, the invoice-import vendor alias and the vendor seed row in app.py.
+# They are outside the admin hardening scope and listed here explicitly so a
+# NEW reference anywhere else fails this test.
+GREATSCHOOLS = re.compile(r"greatschools|great\s?schools|GREATSCHOOLS_API_KEY", re.IGNORECASE)
+GREATSCHOOLS_LEGACY_PY = {'property_research_agent.py', 'vendor_scrub.py', 'card_import.py', 'app.py'}
+
 
 class TestWalkScoreRemoved(unittest.TestCase):
     def test_tool_is_gone(self):
@@ -49,6 +58,24 @@ class TestWalkScoreRemoved(unittest.TestCase):
         for fn in STATIC:
             for i, line in enumerate(open(fn, encoding='utf-8', errors='ignore'), 1):
                 if FORBIDDEN.search(line):
+                    hits.append(f"{os.path.relpath(fn, HERE)}:{i}: {line.strip()[:100]}")
+        self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_no_greatschools_in_python(self):
+        hits = []
+        for fn in SRC:
+            if os.path.basename(fn) in GREATSCHOOLS_LEGACY_PY:
+                continue
+            for i, line in enumerate(open(fn, encoding='utf-8', errors='ignore'), 1):
+                if GREATSCHOOLS.search(line):
+                    hits.append(f"{os.path.basename(fn)}:{i}: {line.strip()[:100]}")
+        self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_no_greatschools_on_served_pages(self):
+        hits = []
+        for fn in STATIC:
+            for i, line in enumerate(open(fn, encoding='utf-8', errors='ignore'), 1):
+                if GREATSCHOOLS.search(line):
                     hits.append(f"{os.path.relpath(fn, HERE)}:{i}: {line.strip()[:100]}")
         self.assertEqual(hits, [], "\n".join(hits))
 

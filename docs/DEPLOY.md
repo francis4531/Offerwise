@@ -1,6 +1,49 @@
 # Deploying OfferWise
 
-## One command (recommended)
+## Push to staging, everything else is automatic (v5.89.357)
+
+The repo is the release. From a clone of francis4531/Offerwise on the `staging`
+branch, with VERSION bumped, static/sw.js stamped and a CHANGELOG entry:
+
+    scripts/ow_release.sh --dry-run   # every check, no push
+    scripts/ow_release.sh             # commit + push to origin/staging
+
+That push starts two things at once:
+
+  1. Render auto-deploys the staging service (`offerwise-staging`) from
+     `staging`.
+  2. GitHub Actions runs `.github/workflows/release.yml`:
+       gate        guards, integrity suite, unit tests, VERSION above main,
+                   sw.js stamped, changelog present
+       staging     waits until https://offerwise-staging.onrender.com/api/version
+                   reports the pushed VERSION, then smoke-tests it (React
+                   mounts, health, version, pricing, sw.js and app shell
+                   stamped, no vendor names in the shell)
+       promote     `git push origin HEAD:main`, fast-forward only; refuses if
+                   main has commits staging lacks
+       production  waits until https://www.getofferwise.ai/api/version reports
+                   the VERSION, then runs the same smoke against production
+
+Render deploys production from `main` the moment the promote step pushes.
+Progress: https://github.com/francis4531/Offerwise/actions/workflows/release.yml
+A failed gate or a failed staging smoke means main is never touched. A failed
+production smoke is loud (red run, GitHub email) and the Render dashboard
+Rollback button still works because history is linear.
+
+Staging-only: run the workflow by hand (Actions, Release, Run workflow) with
+promote=false, or push to a branch other than staging (nothing deploys).
+
+Emergency: pushing to `main` directly still deploys production and skips the
+staging gate. Keep that for outages.
+
+Claude can run `scripts/ow_release.sh` itself when the Cowork task has the
+repo attached (start the task with francis4531/Offerwise selected). Without
+the attachment, Claude delivers a tarball and the older `~/ow_ship.sh` flow
+below pushes it to staging; the workflow then promotes it the same way.
+
+---
+
+## Tarball flow (still works)
 
 Save the launcher once:  it lives at `scripts/ow_ship.sh` in any build, or use the
 bootstrap Claude provides. Then every deploy is a single interactive command:

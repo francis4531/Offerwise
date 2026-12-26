@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>{{ sharer_name }} wants your opinion — OfferWise</title>
+<title>{{ sharer_name }} wants your opinion · OfferWise</title>
 
 <!-- Open Graph for rich link previews in iMessage/WhatsApp -->
 <meta property="og:title" content="What do you think of this property?">
-<meta property="og:description" content="{{ sharer_name }} wants your opinion on {{ snapshot.address }} — OfferScore: {{ snapshot.offerscore }}/100">
+<meta property="og:description" content="{{ sharer_name }} wants your opinion on {{ snapshot.address }} · OfferScore: {{ snapshot.offerscore }}/100">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ share_url }}">
 <meta property="og:site_name" content="OfferWise">
@@ -300,13 +300,13 @@
       {% if snapshot.repair_cost_low or snapshot.repair_cost_high %}
       <div class="number-card">
         <div class="num-label">Est. Repair Costs</div>
-        <div class="num-value">${{ "{:,.0f}".format(snapshot.repair_cost_low / 1000) }}K – ${{ "{:,.0f}".format(snapshot.repair_cost_high / 1000) }}K</div>
+        <div class="num-value">${{ "{:,.0f}".format(snapshot.repair_cost_low / 1000) }}K to ${{ "{:,.0f}".format(snapshot.repair_cost_high / 1000) }}K</div>
       </div>
       {% endif %}
       {% if snapshot.offer_range_low or snapshot.offer_range_high %}
       <div class="number-card offer-highlight">
         <div class="num-label">Recommended Offer</div>
-        <div class="num-value">${{ "{:,.0f}".format(snapshot.offer_range_low / 1000) }}K – ${{ "{:,.0f}".format(snapshot.offer_range_high / 1000) }}K</div>
+        <div class="num-value">${{ "{:,.0f}".format(snapshot.offer_range_low / 1000) }}K to ${{ "{:,.0f}".format(snapshot.offer_range_high / 1000) }}K</div>
         {% if snapshot.discount_percentage %}
         <div class="num-sub">{{ "%.1f" | format(snapshot.discount_percentage) }}% below asking</div>
         {% endif %}
@@ -333,14 +333,14 @@
   {% if personal_note %}
   <div class="personal-note animate-in delay-3">
     <div class="note-content">"{{ personal_note }}"</div>
-    <div class="note-author">— {{ sharer_name }}</div>
+    <div class="note-author">· {{ sharer_name }}</div>
   </div>
   {% endif %}
 
   <!-- Reaction Section -->
   <div class="reaction-section animate-in delay-4" id="reactionSection">
     <div class="reaction-question">What's your take?</div>
-    <div class="reaction-hint">Help {{ sharer_name }} decide — your opinion matters.</div>
+    <div class="reaction-hint">Help {{ sharer_name }} decide. Your opinion matters.</div>
     <div class="reaction-buttons" id="reactionButtons">
       <button class="reaction-btn good" onclick="submitReaction('good_deal', this)">
         <span class="btn-emoji">👍</span>
@@ -429,8 +429,8 @@
   }
 </script>
 
-<script src="/static/ask-widget.js?v=5.89.353"></script>
-<script src="/static/exit-feedback.js?v=5.89.353"></script>
+<script src="/static/ask-widget.js?v=5.89.357"></script>
+<script src="/static/exit-feedback.js?v=5.89.357"></script>
 <script>window.OfferWiseExit&&OfferWiseExit.mount({context:'shared_opinion'});</script>
 <script>
   (function () {
@@ -445,7 +445,7 @@
       assistantName: 'Scout', assistantAvatar: 'S',
       contextLabel: 'this shared analysis',
       contextPieces: 'read-only · no login',
-      intro: "I'm Scout. This is " + OW.sharer + "'s OfferWise analysis for " + OW.address + ". Ask me anything about it — the findings, the risk, or the offer — and I'll answer from the analysis.",
+      intro: "I'm Scout. This is " + OW.sharer + "'s OfferWise analysis for " + OW.address + ". Ask me anything about it (the findings, the risk, or the offer) and I'll answer from the analysis.",
       chips: ['What stands out most?', "What's the strongest negotiating point?", 'Is the offer price fair?'],
       placeholder: 'Ask about this analysis…',
       footerNote: 'Powered by OfferWise',

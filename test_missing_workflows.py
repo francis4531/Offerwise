@@ -657,10 +657,11 @@ class TestMissingAPIRoutes(unittest.TestCase):
         r = self._admin('get', '/api/admin/reddit-ads-debug')
         self.assertNotEqual(r.status_code, 404)
 
-    def test_contractor_upgrade_exists(self):
-        r = self._admin('post', '/api/admin/contractor-upgrade-francis',
-                        json={}, content_type='application/json')
-        self.assertNotEqual(r.status_code, 404)
+    def test_contractor_upgrade_route_is_gone(self):
+        # v5.89.354 removed this unauthenticated route (hard-coded personal email).
+        r = self.client.post('/api/admin/contractor-upgrade-francis',
+                             json={}, content_type='application/json')
+        self.assertEqual(r.status_code, 404)
 
     # ── Agent ─────────────────────────────────────────────────────────────────
     def test_agent_my_link_requires_auth(self):

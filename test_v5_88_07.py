@@ -171,6 +171,12 @@ class TestOnboardingFunnel(unittest.TestCase):
 
     def _add_event(self, action, user_id=None, session_id=None):
         with self.app.app_context():
+            if user_id is not None:
+                # v5.89.356: FKs enforced on SQLite; make sure the user exists
+                from models import User
+                if User.query.get(user_id) is None:
+                    self.db.session.add(User(id=user_id, email=f'funnel-{user_id}@example.com', name='F'))
+                    self.db.session.commit()
             ev = self.FeatureEvent(
                 feature='onboarding',
                 action=action,

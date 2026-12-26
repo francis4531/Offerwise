@@ -27,6 +27,20 @@ def app_ctx():
         db.drop_all()
 
 
+def _seed_parents(db):
+    """v5.89.356: FKs are enforced on SQLite now, so claims need a real
+    user/property/analysis. Returns (analysis_id, property_id)."""
+    from models import User, Property, Analysis
+    import uuid
+    u = User(email=f"rp-{uuid.uuid4().hex[:8]}@example.com", name="RP")
+    db.session.add(u); db.session.flush()
+    p = Property(user_id=u.id, address="1 Reasoning Way, San Jose, CA 95148", price=1)
+    db.session.add(p); db.session.flush()
+    a = Analysis(property_id=p.id, user_id=u.id, status="completed")
+    db.session.add(a); db.session.commit()
+    return a.id, p.id
+
+
 def test_models_import():
     from models import Finding, Claim, Issue, claim_findings, issue_claims  # noqa: F401
 
@@ -114,18 +128,20 @@ def _pendleton_readings():
 
 def test_pipeline_persists_full_graph(app_ctx):
     """persist=True writes Finding/Claim/Issue rows with ids, costs, and links."""
+    from models import db
+    aid, pid = _seed_parents(db)
     from reasoning import run_pipeline
     from models import Finding, Claim, Issue
     res = run_pipeline([], 'CA', 'SFH', inspection_readings=_pendleton_readings(),
                        zip_code='95148', property_year_built=1977,
-                       persist=True, analysis_id=42, property_id=7)
+                       persist=True, analysis_id=aid, property_id=pid)
     assert res.persisted and res.persisted['issues'] >= 1
     assert Finding.query.count() >= 1
     assert Claim.query.count() >= 1
     assert Issue.query.count() >= 1
     iss = Issue.query.filter_by(silent_hazard_flag=True).first()
     assert iss is not None
-    assert iss.analysis_id == 42 and iss.property_id == 7
+    assert iss.analysis_id == aid and iss.property_id == pid
     assert iss.claims.count() >= 1  # issue<->claim link persisted
 
 

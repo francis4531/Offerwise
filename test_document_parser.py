@@ -9,6 +9,14 @@ from document_parser import (
     Severity, IssueCategory, PropertyDocument
 )
 
+@pytest.fixture(autouse=True)
+def _no_ai_key(monkeypatch):
+    """These tests exercise the offline keyword path. Other test modules set a
+    placeholder ANTHROPIC_API_KEY at import time, which would route the parser
+    to the stubbed client instead; clear it for every test here."""
+    monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
+
+
 
 @pytest.fixture
 def parser():

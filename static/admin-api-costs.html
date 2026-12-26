@@ -472,11 +472,13 @@ function renderAnthropic(cost) {
     return;
   }
 
+  // Model labels come from the stats payload (by_endpoint[ep].models), never
+  // from a hardcoded list, so a model change in model_config.py shows here.
   const rows = [
-    { name: 'Full Analysis', desc: 'PDF parsing + offer strategy', endpoint: 'full-analysis', model: 'claude-sonnet-4-5' },
-    { name: 'Truth Check', desc: 'Seller disclosure verification', endpoint: 'truth-check', model: 'claude-sonnet-4-5' },
-    { name: 'Cross Reference', desc: 'Inspection vs disclosure match', endpoint: 'cross-reference', model: 'claude-sonnet-4' },
-    { name: 'Auto-Test / Debug', desc: 'Admin test runs', endpoint: 'auto-test', model: 'claude-sonnet-4' },
+    { name: 'Full Analysis', desc: 'PDF parsing + offer strategy', endpoint: 'full-analysis' },
+    { name: 'Truth Check', desc: 'Seller disclosure verification', endpoint: 'truth-check' },
+    { name: 'Cross Reference', desc: 'Inspection vs disclosure match', endpoint: 'cross-reference' },
+    { name: 'Auto-Test / Debug', desc: 'Admin test runs', endpoint: 'auto-test' },
   ];
 
   const byEp = cost.by_endpoint || {};
@@ -488,9 +490,10 @@ function renderAnthropic(cost) {
     const calls = ep.calls || 0;
     const epCost = ep.cost || 0;
     if (calls > 0) hasAny = true;
+    const modelLabel = (ep.models && ep.models.length) ? ep.models.join(', ') : '—';
     tbody += `<tr>
       <td><div class="api-name">${row.name}</div><div class="api-provider">${row.desc}</div></td>
-      <td><span style="font-family:var(--mono);font-size:12px;color:var(--indigo);">${row.model}</span></td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--indigo);">${modelLabel}</span></td>
       <td class="cost-cell ${calls ? '' : 'cost-zero'}">${fmtNum(calls)}</td>
       <td class="cost-cell cost-zero">${fmtNum(ep.input_tokens || 0)}</td>
       <td class="cost-cell cost-zero">${fmtNum(ep.output_tokens || 0)}</td>
@@ -528,7 +531,9 @@ function renderAnthropic(cost) {
   // Pricing note
   const note = document.createElement('div');
   note.style.cssText = 'padding:8px 20px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);';
-  note.textContent = 'Pricing: claude-sonnet-4-5 $3.00/M input · $15.00/M output · claude-sonnet-4 $3.00/M input · $15.00/M output · claude-haiku-4-5 $0.80/M input · $4.00/M output';
+  const pricing = cost.pricing || {};
+  const priceParts = Object.keys(pricing).map(m => m + ' $' + Number(pricing[m].input).toFixed(2) + '/M input · $' + Number(pricing[m].output).toFixed(2) + '/M output');
+  note.textContent = priceParts.length ? 'Pricing: ' + priceParts.join(' · ') : 'Pricing table unavailable';
 }
 
 function renderStripe(sys, analysis) {
@@ -648,7 +653,6 @@ function renderGoogle(sys, analysis) {
   const visionEnabled    = analysis?.google_vision_enabled    ?? false;
   const visionConfigured = analysis?.google_vision_configured ?? sys?.google_vision_configured ?? false;
   const airConfigured    = analysis?.airnow_configured        ?? sys?.airnow_configured        ?? false;
-  const gsConfigured     = analysis?.greatschools_configured  ?? sys?.greatschools_configured  ?? false;
   const mgConfigured     = analysis?.mailgun_configured       ?? sys?.mailgun_configured       ?? false;
   const rdConfigured     = analysis?.reddit_configured        ?? sys?.reddit_configured        ?? false;
 
@@ -659,7 +663,6 @@ function renderGoogle(sys, analysis) {
   const airTotal     = analysis?.airnow_total_calls     ?? 0;
   const airAnalysis  = analysis?.airnow_analysis_calls  ?? 0;
   const airRiskCheck = analysis?.airnow_riskcheck_calls ?? 0;
-  const gsCalls      = analysis?.greatschools_calls     ?? 0;
   const mgCalls      = analysis?.mailgun_calls          ?? 0;
   const mgCost       = analysis?.mailgun_cost_est       ?? 0;
 
@@ -684,13 +687,6 @@ function renderGoogle(sys, analysis) {
       <td>${statusDot(airConfigured, airConfigured ? 'Configured' : 'Missing')}</td>
       <td><span style="color:var(--green);font-size:12px;">Free (government API)</span></td>
       <td><span class="cost-zero">$0.00</span></td>
-    </tr>
-    <tr>
-      <td><div class="api-name">GreatSchools API</div><div class="api-provider">Nearby school ratings per analysis</div></td>
-      <td>${fmtNum(gsCalls)} calls</td>
-      <td>${statusDot(gsConfigured, gsConfigured ? 'Configured' : 'Missing — school data skipped')}</td>
-      <td><span class="pricing-note">Varies by plan · free legacy tier available</span></td>
-      <td>${gsConfigured ? '<span class="pricing-note">Check plan</span>' : '<span class="cost-zero">—</span>'}</td>
     </tr>
     <tr>
       <td><div class="api-name">Mailgun</div><div class="api-provider">Market intel drip emails only · all other emails use Resend</div></td>

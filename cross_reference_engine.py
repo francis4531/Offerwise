@@ -14,6 +14,23 @@ import re
 import logging
 
 
+def _one_contradiction_per_denial(findings):
+    """v5.89.355: one seller denial is ONE contradiction, counted against the
+    most severe matching finding. Before this, a single "No" on a plumbing row
+    that keyword-matched five minor plumbing notes produced five contradictions
+    and drove the transparency score to 0 on an honest form. The other matching
+    findings still appear as findings; they are not extra lies."""
+    if not findings:
+        return []
+    order = {'critical': 0, 'major': 1, 'moderate': 2, 'minor': 3}
+    def _rank(f):
+        sev = getattr(f, 'severity', None)
+        sev = getattr(sev, 'value', sev)
+        return order.get(str(sev).lower(), 4)
+    return [sorted(findings, key=_rank)[0]]
+
+
+
 @dataclass
 class CrossReferenceReport:
     """Complete cross-reference analysis between disclosure and inspection"""
@@ -29,6 +46,21 @@ class CrossReferenceReport:
     summary: str
     transparency_applicable: bool = True  # False when no disclosure was provided — transparency cannot be judged
     ai_enhanced: bool = True  # False when the AI severity/summary pass failed to parse — report is raw rules output, not a finished analysis. Downstream may render an honest "analysis incomplete" state instead of dressing up keyword buckets.
+
+
+_DISCLOSURE_UNAVAILABLE_PHRASES = (
+    'no seller disclosure', 'no disclosure provided', 'disclosure not provided',
+    'seller disclosure not available', 'bank-owned', 'bank owned', 'reo property',
+    'seller declined to', 'exempt from disclosure', 'sold as-is where-is',
+)
+
+
+def disclosure_unavailable_signal(content):
+    """True only for an explicit statement that no seller disclosure exists.
+    Generic form words ('foreclosure', 'as is', 'not available') do not count;
+    every standard disclosure form contains them somewhere."""
+    text = (content or '').lower()
+    return any(p in text for p in _DISCLOSURE_UNAVAILABLE_PHRASES)
 
 
 class CrossReferenceEngine:
@@ -125,18 +157,20 @@ class CrossReferenceEngine:
         #       We must NOT brand the seller as "hiding everything" or discount
         #       the offer for a transparency problem we cannot observe. The
         #       previous behavior was defamatory and false in this case.
-        content_lower = ''
-        if disclosure_doc and getattr(disclosure_doc, 'content', None):
-            content_lower = (disclosure_doc.content or '').lower()
-        bank_owned_signal = any(kw in content_lower for kw in [
-            'no disclosure', 'bank-owned', 'bank owned', 'foreclosure', 'sold as-is',
-            'sold as is', 'seller declined', 'not available', 'reo property',
-        ])
         disclosure_empty = (
             not disclosure_doc
             or not disclosure_doc.disclosure_items
             or len(disclosure_doc.disclosure_items) == 0
         )
+        # v5.89.354: the bank-owned signal is consulted ONLY when no disclosure
+        # answers were parsed. The old keyword list included 'foreclosure',
+        # 'sold as-is' and 'not available', which appear in the boilerplate of
+        # standard disclosure forms (the TXR-1406 asks about foreclosure in its
+        # lawsuit question), so a complete, honest disclosure was scored as
+        # "seller provided nothing" with transparency 25 and every finding
+        # marked undisclosed. A parsed disclosure is a disclosure.
+        bank_owned_signal = disclosure_empty and disclosure_unavailable_signal(
+            getattr(disclosure_doc, 'content', None) if disclosure_doc else None)
 
         # Case (a): explicit bank-owned / as-is → keep extreme-caution framing.
         if bank_owned_signal:
@@ -209,6 +243,10 @@ class CrossReferenceEngine:
             
             logging.info(f"  📝 Disclosure: {disclosure.category} | disclosed={disclosure.disclosed} | matches={len(matches)}")
             
+            if disclosure.disclosed is None:
+                # v5.89.354: unanswered row. Neither a confirmation nor a denial;
+                # it must never become a contradiction.
+                continue
             if disclosure.disclosed:  # Seller said YES (issue exists)
                 if matches:
                     # Seller disclosed, inspector confirmed
@@ -236,7 +274,7 @@ class CrossReferenceEngine:
             else:  # Seller said NO (no issue)
                 if matches:
                     # CONTRADICTION: Seller said no, inspector found issue
-                    for finding in matches:
+                    for finding in _one_contradiction_per_denial(matches):
                         severity_multiplier = {
                             Severity.CRITICAL: 1.0,
                             Severity.MAJOR: 0.9,
@@ -436,16 +474,24 @@ class CrossReferenceEngine:
                 return 50.0  # No disclosure but also no issues found
         
         # Base score from disclosure completeness
-        base_score = min(100, (total_disclosures / 15) * 60)  # Increased from 50
+        # v5.89.355 calibration. The old base was (rows parsed / 15) * 60, so a
+        # form the parser read six rows from started at 24 and any mismatch
+        # drove it to 0, which the report rendered as "STRONG CAUTION" and the
+        # risk model priced. A parsed form starts from 60; the row count adds
+        # up to 25 (parse completeness is the parser's problem, not the
+        # seller's); each contradiction costs 20; undisclosed findings cost 10
+        # each, capped at three, because "undisclosed" on a partially parsed
+        # form mostly means "no row was recovered for that category".
+        base_score = 60 + min(25, total_disclosures * 2.5)
         
         # Bonus for confirmed disclosures
-        confirmation_bonus = min(35, confirmed * 5)  # Increased from 30 and 3
+        confirmation_bonus = min(15, confirmed * 5)
         
         # Penalty for contradictions
-        contradiction_penalty = contradictions * 20  # Increased from 15
+        contradiction_penalty = contradictions * 20
         
         # Penalty for undisclosed major issues
-        undisclosed_penalty = undisclosed * 15  # Increased from 10
+        undisclosed_penalty = min(undisclosed, 3) * 10
         
         score = base_score + confirmation_bonus - contradiction_penalty - undisclosed_penalty
         

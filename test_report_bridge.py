@@ -70,6 +70,20 @@ def test_build_section_shape_for_specimen():
     assert all(c["polarity"] in ("supports", "contradicts") for c in section["claims"])
 
 
+def _seed_parents(db):
+    """v5.89.356: FKs are enforced on SQLite now, so claims need a real
+    user/property/analysis. Returns (analysis_id, property_id)."""
+    from models import User, Property, Analysis
+    import uuid
+    u = User(email=f"rp-{uuid.uuid4().hex[:8]}@example.com", name="RP")
+    db.session.add(u); db.session.flush()
+    p = Property(user_id=u.id, address="1 Reasoning Way, San Jose, CA 95148", price=1)
+    db.session.add(p); db.session.flush()
+    a = Analysis(property_id=p.id, user_id=u.id, status="completed")
+    db.session.add(a); db.session.commit()
+    return a.id, p.id
+
+
 def test_persist_decoupled_from_buyer_exposure(monkeypatch, tmp_path):
     """Persist ON + buyer flag OFF: rows are written but no reasoning key is
     exposed. This is the intended production state."""
@@ -87,10 +101,11 @@ def test_persist_decoupled_from_buyer_exposure(monkeypatch, tmp_path):
         from reasoning.inspection_parser import parse_inspection_text, load_inspection_field_map
         txt = open("test_inspection_parser.py").read().split('PENDLETON_DETAIL = """')[1].split('"""')[0]
         readings = parse_inspection_text(txt, load_inspection_field_map())
-        rd = {"analysis_id": 3, "property_id": 9, "keep": "me"}
+        aid, pid = _seed_parents(db)
+        rd = {"analysis_id": aid, "property_id": pid, "keep": "me"}
         attach_reasoning_if_enabled(rd, inspection_readings=readings,
                                     zip_code="95148", property_year_built=1977,
-                                    analysis_id=3, property_id=9)
+                                    analysis_id=aid, property_id=pid)
         assert "reasoning" not in rd          # buyer flag off -> not exposed
         assert rd["keep"] == "me"             # existing fields untouched
         assert Issue.query.count() >= 1       # persist flag on -> rows written

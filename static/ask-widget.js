@@ -1,5 +1,5 @@
 /*!
- * ask-widget.js — OfferWise "Ask your report" component (v5.89.353)
+ * ask-widget.js — OfferWise "Ask your report" component (v5.89.357)
  *
  * One reusable chat widget for every surface where a buyer sees a report:
  *   - the no-login on-ramp (/try)        context: one uploaded document
@@ -351,7 +351,7 @@
       var card = el('div', 'owask-ctacard');
       card.appendChild(el('h4', null, 'See the whole picture'));
       card.appendChild(el('p', null, escapeHtml(msg)));
-      var a = el('a', null, 'Run the full analysis — free to start');
+      var a = el('a', null, 'Run the full analysis (free to start)');
       a.href = url || (opts.cta && opts.cta.href) || '/analyze';
       card.appendChild(a);
       ctaArea.appendChild(card);
@@ -386,7 +386,7 @@
         if (typeof d.messages_remaining === 'number') { state.remaining = d.messages_remaining; refreshNote(); }
         if (state.cap != null && state.remaining != null && state.remaining <= 0) {
           state.capped = true;
-          showCta("That's the end of the free preview. Create a free account and I'll run the full analysis — every finding, cross-checked against the disclosures, with a defensible offer price.", (opts.cta && opts.cta.href) || '/analyze');
+          showCta("That's the end of the free preview. Create a free account and I'll run the full analysis: every finding, cross-checked against the disclosures, with a defensible offer price.", (opts.cta && opts.cta.href) || '/analyze');
         }
       }).catch(function () {
         if (typing.parentNode) { thread.removeChild(typing); }

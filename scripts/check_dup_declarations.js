@@ -132,8 +132,32 @@ babel.traverse(ast, {
   },
 });
 
+// (c) v5.89.354: use-before-declare in the same function scope. Babel's
+// preset-react does not downlevel let/const, so a read that precedes the
+// declaration at runtime throws ReferenceError (temporal dead zone). This is
+// what white-screened every walk-away report: `const isWalkAway = ... recOffer`
+// one line above `const recOffer = ...`. Only references in the SAME function
+// body count; a reference inside a nested function (effect callback, handler)
+// runs later and is fine.
+babel.traverse(ast, {
+  VariableDeclarator(p) {
+    const decl = p.parentPath.node;
+    if (decl.kind !== 'let' && decl.kind !== 'const') return;
+    if (!p.node.id || p.node.id.type !== 'Identifier') return;
+    const name = p.node.id.name;
+    const binding = p.scope.getBinding(name);
+    if (!binding || binding.path !== p) return;
+    const fnParent = p.getFunctionParent();
+    for (const ref of binding.referencePaths) {
+      if (ref.node.start >= p.node.start) continue;
+      if (ref.getFunctionParent() !== fnParent) continue;
+      findings.push(`'${name}' is read at line ${ref.node.loc.start.line} before its ${decl.kind} declaration at line ${p.node.loc.start.line} (temporal dead zone)`);
+    }
+  },
+});
+
 if (findings.length) {
-  console.error('check_dup_declarations: FAILED — duplicate/self-referential lexical declarations:');
+  console.error('check_dup_declarations: FAILED — duplicate/self-referential/early-read lexical declarations:');
   for (const f of findings) console.error('  \u2717 ' + f);
   console.error('\nThis is the bug class that broke analysis in v5.89.293/294. A name may be');
   console.error('declared with let/const only once per scope, and never reference itself.');

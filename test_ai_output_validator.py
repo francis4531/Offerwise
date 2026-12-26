@@ -321,10 +321,33 @@ class TestEvasionPhraseGrounding(unittest.TestCase):
 class TestCrossReferenceValidation(unittest.TestCase):
 
     def test_valid_findings_pass(self):
+        """v5.89.355: a contradiction passes clean only when it quotes the
+        seller and the quote is in the disclosure; an omission is always
+        downgraded to context (a warning, not an error)."""
         findings = _good_cross_ref_findings()
-        out, violations = validate_cross_reference_findings(findings)
-        self.assertEqual(len(violations), 0)
+        findings[0]['seller_quote'] = 'Are you aware of any flooding? No'
+        disclosure = 'SELLER DISCLOSURE. Are you aware of any flooding? No. Roof age: 8 years.'
+        out, violations = validate_cross_reference_findings(findings, disclosure_text=disclosure)
+        errors = [v for v in violations if v.get('severity') != 'warn']
+        self.assertEqual(errors, [])
         self.assertEqual(len(out), 2)
+        self.assertEqual(out[0]['type'], 'contradiction')
+        self.assertEqual(out[1]['type'], 'context')
+
+    def test_contradiction_without_seller_quote_is_downgraded(self):
+        findings = _good_cross_ref_findings()[:1]
+        out, violations = validate_cross_reference_findings(
+            findings, disclosure_text='Are you aware of any flooding? Yes, 2019.')
+        self.assertEqual(out[0]['type'], 'context')
+        self.assertEqual(out[0]['severity'], 'info')
+        self.assertTrue(any(v['code'] == 'CONTRADICTION_UNGROUNDED' for v in violations))
+
+    def test_contradiction_with_quote_not_in_disclosure_is_downgraded(self):
+        findings = _good_cross_ref_findings()[:1]
+        findings[0]['seller_quote'] = 'The basement has never flooded and the sump pump works perfectly'
+        out, violations = validate_cross_reference_findings(
+            findings, disclosure_text='Roof age: 8 years. Water heater replaced 2021. No known defects.')
+        self.assertEqual(out[0]['type'], 'context')
 
     def test_invalid_type_defaulted(self):
         findings = [{'type': 'hallucination', 'severity': 'high',
@@ -438,10 +461,12 @@ class TestCleanOutputs(unittest.TestCase):
         self.assertEqual(len(error_violations), 0,
                          f"Good output should have 0 error violations, got: {error_violations}")
 
-    def test_perfect_cross_ref_zero_violations(self):
+    def test_perfect_cross_ref_zero_error_violations(self):
         findings = _good_cross_ref_findings()
-        out, violations = validate_cross_reference_findings(findings)
-        self.assertEqual(len(violations), 0)
+        findings[0]['seller_quote'] = 'Are you aware of any flooding? No'
+        out, violations = validate_cross_reference_findings(
+            findings, disclosure_text='Are you aware of any flooding? No. Roof age 8 years.')
+        self.assertEqual([v for v in violations if v.get('severity') != 'warn'], [])
 
     def test_output_preserves_all_fields(self):
         """Validator shouldn't strip fields it doesn't know about."""

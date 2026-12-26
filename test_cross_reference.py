@@ -10,6 +10,14 @@ from document_parser import (
 from cross_reference_engine import CrossReferenceEngine, CrossReferenceReport
 from transparency_scorer import SellerTransparencyScorer, TransparencyReport, TransparencyGrade
 
+@pytest.fixture(autouse=True)
+def _no_ai_key(monkeypatch):
+    """These tests exercise the offline keyword path. Other test modules set a
+    placeholder ANTHROPIC_API_KEY at import time, which would route the parser
+    to the stubbed client instead; clear it for every test here."""
+    monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
+
+
 
 @pytest.fixture
 def cross_ref():

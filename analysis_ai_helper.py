@@ -213,20 +213,31 @@ TEXT:
         if not text:
             return 0.0
         
+        # v5.89.355: ignore the page markers pdf.js extraction adds and treat
+        # ordinary document punctuation as normal. Before this, "=== Page N ==="
+        # lines, bullets, colons and dollar signs counted as OCR noise, a clean
+        # digital inspection PDF scored 0.81, and fix_ocr_errors then rewrote
+        # its first 2,000 characters with an untempered model call.
+        text = re.sub(r'===\s*Page\s+\d+\s*===', ' ', text)
+
         # Count suspicious patterns
         suspicious = 0
         
-        # Pattern 1: Numbers where letters should be
-        suspicious += len(re.findall(r'[A-Z][0-9][A-Z]', text))
+        # Pattern 1: digits inside lowercase words ("ro0f", "l3aking"). Upper-case
+        # runs with digits are model numbers and form codes, not OCR errors.
+        suspicious += len(re.findall(r'\b[a-z]+[0-9][a-z]+\b', text))
         
-        # Pattern 2: Excessive special characters
-        special_chars = len(re.findall(r'[^a-zA-Z0-9\s.,!?\-()]', text))
+        # Pattern 2: Excessive special characters (ordinary punctuation and
+        # symbols that appear in any real document are not suspicious)
+        special_chars = len(re.findall(r'[^a-zA-Z0-9\s.,!?\-()\'\"/:;%$&*#@+=\[\]{}<>|_~`•·–—©®°™\u2019\u201c\u201d\u2022\u2713\u2714\u2611\u2610]', text))
         suspicious += special_chars / 10
         
-        # Pattern 3: Very short "words" (often OCR errors)
+        # Pattern 3: stray lowercase single letters ("l", "o", "e") are OCR
+        # fragments. "I", "a" and the capital column markers inspection forms
+        # use (I NI NP D on a TREC report) are words.
         words = text.split()
         if words:
-            short_words = sum(1 for w in words if len(w) == 1 and w.isalpha())
+            short_words = sum(1 for w in words if len(w) == 1 and w.isalpha() and w.islower() and w not in ('a', 'i'))
             suspicious += short_words / 5
         
         # Convert to quality score
@@ -582,10 +593,14 @@ Return ONLY JSON:
             
             research_summary = "\n".join(research_summary_parts)
             
-            # Truncate documents to key sections (keep prompt efficient)
-            max_doc_chars = 3000
-            disclosure_excerpt = seller_disclosure_text[:max_doc_chars] if seller_disclosure_text else "(No disclosure provided)"
-            inspection_excerpt = inspection_report_text[:max_doc_chars] if inspection_report_text else "(No inspection provided)"
+            # v5.89.355: the model sees the WHOLE disclosure (capped far above any
+            # real form), not its first 3,000 characters. With the cover page
+            # alone, items the seller disclosed on page 4 came back as
+            # "omissions" and were rendered as critical red flags. The
+            # inspection is context only and stays an excerpt.
+            disclosure_excerpt = (seller_disclosure_text[:60000] if seller_disclosure_text
+                                  else "(No disclosure provided)")
+            inspection_excerpt = inspection_report_text[:6000] if inspection_report_text else "(No inspection provided)"
             
             prompt = f"""You are an expert real estate analyst cross-referencing a seller's disclosure against independent government records.
 
@@ -594,38 +609,31 @@ ASKING PRICE: ${property_price:,.0f}
 === GOVERNMENT & PUBLIC RECORDS ===
 {research_summary}
 
-=== SELLER'S DISCLOSURE (excerpt) ===
+=== SELLER'S DISCLOSURE (complete text) ===
 {disclosure_excerpt}
 
-=== INSPECTION REPORT (excerpt) ===
+=== INSPECTION REPORT (excerpt, context only) ===
 {inspection_excerpt}
 
-TASK: Identify where the seller's disclosure contradicts, omits, or is inconsistent with the government records above. Focus on material findings that would affect a buyer's decision.
-
-For each finding, assess:
-1. Did the seller explicitly deny something that government data contradicts?
-2. Did the seller omit material information that government records reveal?
-3. Does the asking price make sense relative to area data?
-4. Are there environmental or hazard risks the seller didn't address?
+TASK: Compare what the seller WROTE against the government records above.
 
 Return ONLY a JSON array. Each item:
 {{
-  "type": "contradiction|omission|context",
+  "type": "contradiction|context",
   "severity": "high|medium|info",
   "title": "Brief headline (under 80 chars)",
-  "detail": "2-3 sentence explanation of what the government data shows vs what the seller said or didn't say. Be specific.",
+  "detail": "2-3 sentences: what the record shows and what the seller wrote. Be specific.",
+  "seller_quote": "The exact sentence or answer from the disclosure text above that this finding is about. Copy it verbatim. Required for a contradiction.",
   "source": "The government data source (e.g., FEMA NFHL, USGS, US Census ACS, CAL FIRE, EPA air quality)",
   "category": "water_damage|structural|environmental|financial|safety"
 }}
 
 Rules:
-- Only flag MATERIAL issues. Don't flag minor or speculative items.
-- "contradiction" = seller explicitly said something that government data disproves
-- "omission" = seller failed to mention something material that government data reveals
-- "context" = government data provides useful context (not necessarily seller's fault)
-- If the seller's disclosure is honest and consistent with records, return an empty array []
-- Maximum 5 findings. Quality over quantity.
-- Be precise about what the seller said vs what the data shows."""
+- "contradiction" = the seller wrote something the record disproves. It MUST carry a verbatim seller_quote from the disclosure text above. If you cannot quote the seller, it is not a contradiction.
+- "context" = the record adds information the buyer should know. It is not a judgement about the seller. Use severity "info" or "medium".
+- Do NOT report omissions. A record the seller did not mention is "context", never a failure to disclose; disclosure forms ask fixed questions and many records are outside them.
+- Only flag MATERIAL items. If the disclosure is consistent with the records, return [].
+- Maximum 5 findings. Quality over quantity."""
 
             logger.info(f"🤖 AI external verification: sending {len(prompt)} char prompt")
             
@@ -695,6 +703,7 @@ Rules:
                     'severity': f.get('severity', 'info') if f.get('severity') in ('high', 'medium', 'info') else 'info',
                     'title': str(f.get('title', ''))[:120],
                     'detail': str(f.get('detail', ''))[:500],
+                    'seller_quote': str(f.get('seller_quote') or '')[:300],
                     'source': str(f.get('source', 'Public Records'))[:80],
                     'category': f.get('category', 'environmental'),
                     'ai_generated': True  # Flag for transparency

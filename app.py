@@ -185,10 +185,26 @@ def api_login_required(f):
 ADMIN_EMAIL  = os.environ.get('ADMIN_EMAIL',  'hello@getofferwise.ai')
 ADMIN_EMAILS = [e.strip() for e in os.environ.get('ADMIN_EMAILS', ADMIN_EMAIL + ',francis@getofferwise.ai').split(',') if e.strip()]
 
+def _is_verified_admin_user(user):
+    """v5.89.354: admin by session requires BOTH an admin email and proof that
+    this login chain once controlled the mailbox (OAuth, magic link or a
+    completed password reset set email_verified_at). An email string alone was
+    enough before, and /auth/register could mint such an account unverified."""
+    try:
+        if not (user is not None and user.is_authenticated):
+            return False
+        email = (user.email or '').lower()
+        if email not in {a.lower() for a in ADMIN_EMAILS}:
+            return False
+        return bool(getattr(user, 'email_verified_at', None))
+    except Exception:
+        return False
+
+
 def is_admin():
-    """Check if current user is admin. Only authenticated users with admin emails qualify."""
-    # Primary check: authenticated user with admin email
-    if current_user.is_authenticated and current_user.email in ADMIN_EMAILS:
+    """Check if current user is admin. Only verified users with admin emails qualify."""
+    # Primary check: authenticated, verified user with admin email
+    if _is_verified_admin_user(current_user):
         return True
     
     # API/page fallback: X-Admin-Key HEADER (preferred, secure)
@@ -898,8 +914,14 @@ with app.app_context():
         # File lock: ensures only ONE worker runs migrations even with preload_app=False.
         # Second worker waits up to 30s for stamp to appear, then skips safely.
         _boot('migration fast-path: checking stamp + lock')
-        _MIGRATION_STAMP_PATH = '/var/data/db_migrated_v5.80.15'
-        _MIGRATION_LOCK_PATH  = '/var/data/db_migration.lock'
+        # v5.89.356: the persistent disk is mounted at /var/data/docrepo (render.yaml),
+        # not /var/data, so a stamp under /var/data vanished on every deploy and the
+        # whole ALTER TABLE block ran at every boot. Keep the stamp on the disk.
+        _STAMP_DIR = os.environ.get('DOCREPO_PATH', '/var/data/docrepo')
+        if not os.path.isdir(_STAMP_DIR):
+            _STAMP_DIR = '/var/data'
+        _MIGRATION_STAMP_PATH = os.path.join(_STAMP_DIR, 'db_migrated_v5.80.15')
+        _MIGRATION_LOCK_PATH  = os.path.join(_STAMP_DIR, 'db_migration.lock')
         _skip_migrations = os.path.exists(_MIGRATION_STAMP_PATH)
         _boot(f'migration stamp exists={_skip_migrations}')
 
@@ -1867,7 +1889,7 @@ with app.app_context():
 
             # Write stamp file + release lock after successful migration
             try:
-                os.makedirs("/var/data", exist_ok=True)
+                os.makedirs(os.path.dirname(_MIGRATION_STAMP_PATH), exist_ok=True)
                 open(_MIGRATION_STAMP_PATH, "w").write("migrated\n")
                 logger.info("✅ DB migration stamp written — future deploys will skip ALTER TABLE checks")
             except Exception as _stamp_err:
@@ -1919,6 +1941,29 @@ with app.app_context():
                 logger.debug("✅ User drip columns already present")
         except Exception as _drip_err:
             logger.warning(f"User drip column migration (non-fatal): {_drip_err}")
+
+        # v5.89.354: users.email_verified_at. Admin rights now require mailbox
+        # proof; the alembic revision a4c7e1b9d2f6 adds the same column and
+        # backfill, this is the fallback for databases that skip alembic (tests,
+        # dev SQLite). Backfill: anyone who signed in through OAuth or a magic
+        # link already proved the mailbox, so they keep working after deploy.
+        try:
+            from sqlalchemy import text as _ev_text, inspect as _ev_inspect
+            _ev_cols = {c['name'] for c in _ev_inspect(db.engine).get_columns('users')}
+            if 'email_verified_at' not in _ev_cols:
+                _ev_sqlite = db.engine.url.drivername.startswith('sqlite')
+                with db.engine.connect() as _ev_conn:
+                    _ev_conn.execute(_ev_text(
+                        "ALTER TABLE users ADD COLUMN email_verified_at TIMESTAMP" if _ev_sqlite
+                        else "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP"))
+                    _ev_conn.execute(_ev_text(
+                        "UPDATE users SET email_verified_at = COALESCE(last_login, created_at) "
+                        "WHERE email_verified_at IS NULL AND ("
+                        "google_id IS NOT NULL OR auth_provider IN ('google','facebook','apple','github','magic_link'))"))
+                    _ev_conn.commit()
+                logger.info("✅ users.email_verified_at added and backfilled")
+        except Exception as _ev_err:
+            logger.warning(f"email_verified_at column (non-fatal): {_ev_err}")
 
         # v5.88.08: outreach_contacts research/draft columns. Same rationale
         # as the drip migration above — Alembic adds these in production
@@ -2035,34 +2080,12 @@ with app.app_context():
             else:
                 logger.debug("✅ OfferWatch columns already present")
 
-            # Forward-stamp Alembic to the new revision so migration history
-            # stays consistent. Without this, prod alembic_version is stuck at
-            # b8d3e6a1f924 (the prior stamp) while the schema has actually
-            # moved past it. Future Alembic-aware migrations would see
-            # c9d5f2b8a173 as unapplied and try to re-add columns that
-            # already exist — non-fatal here because we use IF NOT EXISTS,
-            # but cleaner to stamp now.
-            try:
-                from alembic.config import Config as _AlembicConfig2
-                from alembic import command as _alembic_cmd2
-                from sqlalchemy import text as _stamp_text2
-                import os as _stamp_os2
-                _acfg_path2 = _stamp_os2.path.join(_stamp_os2.path.dirname(__file__), 'alembic.ini')
-                if _stamp_os2.path.exists(_acfg_path2):
-                    _acfg2 = _AlembicConfig2(_acfg_path2)
-                    _db_url2 = normalize_database_url(_stamp_os2.environ.get('DATABASE_URL',''))
-                    if _db_url2:
-                        _acfg2.set_main_option('sqlalchemy.url', _db_url2)
-                    # Only stamp if we're behind the new head — otherwise no-op
-                    with db.engine.connect() as _sc2:
-                        _curr = _sc2.execute(_stamp_text2(
-                            "SELECT version_num FROM alembic_version LIMIT 1"
-                        )).fetchone()
-                    if _curr and _curr[0] != 'c9d5f2b8a173':
-                        _alembic_cmd2.stamp(_acfg2, 'c9d5f2b8a173')
-                        logger.info(f"✅ Alembic stamped forward: {_curr[0]} → c9d5f2b8a173")
-            except Exception as _sf_err:
-                logger.warning(f"Alembic forward-stamp (non-fatal): {_sf_err}")
+            # v5.89.354: the "forward-stamp to c9d5f2b8a173" block that lived
+            # here was removed. Alembic head moved on (f1a9c3e7b5d2 and later);
+            # the block stamped the DB BACK to c9d5f2b8a173 on every boot, so
+            # the next deploy's `alembic upgrade head` re-ran every revision
+            # after it, including the one that deletes reddit_ads rows from
+            # gtm_ad_performance. scripts/bootstrap_alembic.py owns versioning.
         except Exception as _ow_err:
             logger.warning(f"OfferWatch column migration (non-fatal): {_ow_err}")
 
@@ -4794,53 +4817,8 @@ except Exception as e:
     logger.error(f"Could not measure startup memory: {e}")
 
 
-@app.route('/api/debug/market-test', methods=['GET'])
-@login_required
-def market_test_debug():
-    """Debug endpoint: test RentCast directly and return raw result"""
-    try:
-        import os, requests as _req
-        address = request.args.get('address', '381 Tina Dr, Hollister, CA 95023')
-        api_key = os.environ.get('RENTCAST_API_KEY', '')
-        
-        result = {
-            'rentcast_key_set': bool(api_key),
-            'rentcast_key_length': len(api_key),
-            'address_tested': address,
-        }
-        
-        if api_key:
-            # Test AVM endpoint
-            try:
-                resp = _req.get(
-                    'https://api.rentcast.io/v1/avm/value',
-                    params={'address': address, 'compCount': 5},
-                    headers={'X-Api-Key': api_key, 'Accept': 'application/json'},
-                    timeout=15
-                )
-                result['avm_status_code'] = resp.status_code
-                result['avm_response'] = resp.json() if resp.status_code == 200 else resp.text[:500]
-            except Exception as e:
-                result['avm_error'] = str(e)
-            
-            # Test market stats endpoint
-            try:
-                resp2 = _req.get(
-                    'https://api.rentcast.io/v1/markets',
-                    params={'zipCode': '95023', 'dataType': 'Sale'},
-                    headers={'X-Api-Key': api_key, 'Accept': 'application/json'},
-                    timeout=10
-                )
-                result['markets_status_code'] = resp2.status_code
-                result['markets_response'] = resp2.json() if resp2.status_code == 200 else resp2.text[:500]
-            except Exception as e:
-                result['markets_error'] = str(e)
-        
-        return jsonify(result)
-    except Exception as e:
-        logging.error(f'Market test error: {e}')
-        return jsonify({'error': 'Internal server error'}), 500
-
+# v5.89.356: /api/debug/market-test removed (any signed-in user could spend the
+# RentCast quota with an arbitrary address, no rate limit).
 
 @app.route('/api/debug/ai-status', methods=['GET'])
 @dev_only_gate
@@ -5969,9 +5947,14 @@ def truth_check_page():
         decoded = base64.urlsafe_b64decode(share_param + '==').decode('utf-8')
         share_data = json.loads(decoded)
         score = int(share_data.get('s', 50))
-        grade = share_data.get('g', 'C')
+        # v5.89.354: these come from an attacker-controllable URL parameter and
+        # are interpolated into <meta content="..."> under a CSP that allows
+        # inline script. Escape every one; constrain grade to a single letter.
+        from markupsafe import escape as _h
+        grade = str(share_data.get('g', 'C'))[:2]
+        grade = grade if grade.replace('+', '').replace('-', '').isalpha() else 'C'
         flags = int(share_data.get('f', 0))
-        concern = share_data.get('c', '')[:120]
+        concern = str(_h(str(share_data.get('c', ''))[:120]))
     except Exception:
         return send_from_directory('static', 'truth-check.html')
     
@@ -6036,8 +6019,11 @@ def risk_check_page():
         exposure = int(share_data.get('e', 0))
         grade = share_data.get('g', '?')
         count = int(share_data.get('n', 0))
-        city = share_data.get('c', '')
-        state = share_data.get('s', '')
+        from markupsafe import escape as _h
+        grade = str(share_data.get('g', '?'))[:2]
+        grade = grade if grade.replace('+', '').replace('-', '').isalnum() else '?'
+        city = str(_h(str(share_data.get('c', ''))[:60]))
+        state = str(_h(str(share_data.get('s', ''))[:20]))
     except Exception:
         return send_from_directory('static', 'risk-check.html')
 
@@ -7163,7 +7149,64 @@ def stripe_webhook():
         # Check Stripe Dashboard → Webhooks → verify secret matches STRIPE_WEBHOOK_SECRET env var.
         logging.warning(f"⚠️ Stripe webhook signature invalid — check STRIPE_WEBHOOK_SECRET env var. "                        f"Sig header present: {bool(sig_header)}, Secret configured: {bool(webhook_secret)}")
         return jsonify({'error': 'Invalid signature'}), 400
-    
+
+    # v5.89.354: idempotency. Stripe delivers at least once; a retry must not
+    # re-run a credit grant or mint another API key. Claim the event id first;
+    # on an unexpected failure below the claim is released so the retry can
+    # process it, and Stripe sees a 500 (which is what makes it retry).
+    from models import StripeEvent as _StripeEvent
+    _event_id = event.get('id') or ''
+    if _event_id:
+        try:
+            db.session.add(_StripeEvent(event_id=_event_id, event_type=event.get('type')))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            logging.info(f"Stripe event {_event_id} already processed; ignoring retry")
+            return jsonify({'status': 'duplicate'})
+    try:
+        return _stripe_webhook_dispatch(event)
+    except Exception as _wh_err:
+        logging.error(f"Stripe webhook {event.get('type')} {_event_id} failed: {_wh_err}", exc_info=True)
+        try:
+            db.session.rollback()
+            if _event_id:
+                _StripeEvent.query.filter_by(event_id=_event_id).delete()
+                db.session.commit()
+        except Exception:
+            db.session.rollback()
+        return jsonify({'error': 'webhook handler failed'}), 500
+
+
+def _buyer_plan_for_subscription(sub):
+    """Map a Stripe subscription's first price id back to a buyer plan key."""
+    try:
+        from auth_config import PRICING_TIERS
+        items = (sub.get('items') or {}).get('data') or []
+        price_id = ((items[0].get('price') or {}).get('id')) if items else None
+        if not price_id:
+            return None
+        for key, tier in PRICING_TIERS.items():
+            if key.startswith('buyer_') and tier.get('stripe_price_id') == price_id:
+                return key
+    except Exception:
+        pass
+    return None
+
+
+def _billing_portal_url(customer_id):
+    """Per-customer Stripe billing portal link; falls back to the pricing page."""
+    try:
+        if customer_id:
+            ps = stripe.billing_portal.Session.create(
+                customer=customer_id, return_url='https://www.getofferwise.ai/settings?tab=billing')
+            return ps.url
+    except Exception as e:
+        logging.warning(f"billing portal session failed: {e}")
+    return 'https://www.getofferwise.ai/pricing'
+
+
+def _stripe_webhook_dispatch(event):
     # Handle the event
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
@@ -7442,6 +7485,19 @@ def stripe_webhook():
         customer_id = sub.get('customer')
         status = sub.get('status')  # 'canceled', 'unpaid', 'past_due', 'active', etc.
 
+        # v5.89.354: recovery. A past_due subscription is downgraded below the
+        # moment Stripe says so; when the retry succeeds Stripe sends
+        # subscription.updated with status active, and before this nothing put
+        # the plan back. Restore it from the subscription's price id.
+        if event['type'] == 'customer.subscription.updated' and status in ('active', 'trialing'):
+            buyer = User.query.filter_by(stripe_customer_id=customer_id).first()
+            restored_plan = _buyer_plan_for_subscription(sub)
+            if buyer and restored_plan and getattr(buyer, 'subscription_plan', 'free') != restored_plan:
+                buyer.subscription_plan = restored_plan
+                buyer.subscription_status = status
+                db.session.commit()
+                logging.info(f"Buyer {buyer.email} restored to {restored_plan} (subscription {status})")
+
         # Handle buyer subscription downgrade
         if status in ('canceled', 'unpaid', 'past_due'):
             buyer = User.query.filter_by(stripe_customer_id=customer_id).first()
@@ -7593,7 +7649,7 @@ def stripe_webhook():
                         '<div style="font-size:20px;font-weight:800;margin-bottom:8px;color:#ef4444;">⚠️ Payment failed</div>'
                         f'<div style="font-size:14px;color:#94a3b8;margin-bottom:20px;">Hi {name_to} — we couldn\'t process your OfferWise subscription payment. '
                         'Please update your payment method to keep your subscription active.</div>'
-                        '<a href="https://billing.stripe.com/p/login/test_28o3e0" '
+                        f'<a href="{_billing_portal_url(customer_id)}" '
                         'style="display:inline-block;padding:12px 24px;background:#ef4444;'
                         'color:white;border-radius:10px;font-weight:700;text-decoration:none;">Update Payment Method →</a>'
                         '<div style="margin-top:16px;font-size:12px;color:#475569;">Stripe will retry automatically. '
@@ -7604,6 +7660,26 @@ def stripe_webhook():
                 logging.info(f"⚠️  Payment failed email sent to {email_to} (attempt {attempt})")
         except Exception as e:
             logging.error(f"invoice.payment_failed handler failed: {e}", exc_info=True)
+
+    # ── Refund → take back credits from a one-time purchase (v5.89.354) ──────
+    elif event['type'] == 'charge.refunded':
+        charge = event['data']['object']
+        try:
+            pi = charge.get('payment_intent')
+            sessions = stripe.checkout.Session.list(payment_intent=pi, limit=1).data if pi else []
+            meta = (sessions[0].get('metadata') or {}) if sessions else {}
+            uid = meta.get('user_id')
+            credits = int(meta.get('credits') or 0)
+            user = User.query.get(int(uid)) if uid else None
+            if user and credits > 0 and charge.get('refunded'):
+                before = user.analysis_credits or 0
+                user.analysis_credits = max(0, before - credits)
+                db.session.commit()
+                logging.info(f"Refund {charge.get('id')}: user {user.id} credits {before} -> {user.analysis_credits}")
+            else:
+                logging.info(f"Refund {charge.get('id')} recorded; no credit purchase to reverse (user={uid}, credits={credits})")
+        except Exception as e:
+            logging.error(f"charge.refunded handler failed: {e}", exc_info=True)
 
     return jsonify({'status': 'success'})
 
@@ -7745,6 +7821,28 @@ def resend_webhook():
         )
         db.session.add(event)
         db.session.commit()
+
+        # v5.89.356: a bounce or complaint suppresses the address. email_service
+        # checks OutreachUnsubscribe and users.email_unsubscribed before every
+        # send; nothing used to write them from here, so drip, alerts and
+        # lead-expiry kept mailing dead addresses.
+        if simple_type in ('bounced', 'complained') and event.to_email:
+            try:
+                from models import OutreachUnsubscribe
+                _addr = event.to_email.strip().lower()
+                if not OutreachUnsubscribe.query.filter(db.func.lower(OutreachUnsubscribe.email) == _addr).first():
+                    db.session.add(OutreachUnsubscribe(email=_addr, reason=simple_type, campaign_id=None,
+                                                       notes=f'resend {event_type} {event.resend_id or ""}'[:500]))
+                _u = User.query.filter(db.func.lower(User.email) == _addr).first()
+                if _u is not None and hasattr(_u, 'email_unsubscribed') and not _u.email_unsubscribed:
+                    _u.email_unsubscribed = True
+                    if hasattr(_u, 'unsubscribed_at'):
+                        _u.unsubscribed_at = datetime.utcnow()
+                db.session.commit()
+                logging.warning(f"📬 Suppressed {_addr} after {simple_type}")
+            except Exception as _sup_err:
+                db.session.rollback()
+                logging.warning(f"suppression write failed (non-fatal): {_sup_err}")
 
         logging.info(f"📬 Resend webhook: {simple_type} for {event.to_email}")
         return jsonify({'status': 'ok'}), 200
@@ -8414,6 +8512,7 @@ def generate_negotiation_document():
 
 @app.route('/api/mcp/gmail/send-objection', methods=['POST'])
 @login_required
+@limiter.limit("5 per hour")   # v5.89.356: each call is an LLM draft plus an outbound email
 def gmail_send_objection_letter():
     """
     Gmail MCP action: AI composes a negotiation objection letter and sends it
@@ -10933,7 +11032,7 @@ def run_drip_cron():
     cron_secret = os.environ.get('CRON_SECRET', '')
     req_secret = request.headers.get('X-Cron-Secret', '')
 
-    is_admin_user = current_user.is_authenticated and current_user.email in ADMIN_EMAILS
+    is_admin_user = _is_verified_admin_user(current_user)
 
     if not (cron_secret and req_secret == cron_secret) and not is_admin_user:
         return jsonify({'error': 'Unauthorized'}), 401
@@ -11190,48 +11289,9 @@ def api_market_refresh():
         logging.error(f"Market refresh error: {e}")
         return jsonify({'market_applied': False, 'error': 'Internal error'}), 500
 
-@app.route('/api/admin/contractor-upgrade-francis', methods=['POST'])
-def contractor_upgrade_francis():
-    """One-time endpoint to upgrade francis to contractor_enterprise for testing."""
-    try:
-        from models import Contractor
-        import datetime
-        target_email = 'francis.kurupacheril@gmail.com'
-        c = Contractor.query.filter_by(email=target_email).first()
-        if not c:
-            # Create contractor record if doesn't exist
-            c = Contractor(
-                email=target_email,
-                name='Francis Kurupacheril',
-                status='active',
-                plan='contractor_enterprise',
-                accepts_leads=True,
-                available=True,
-                trades='general',
-                service_zips='',
-                monthly_lead_limit=-1,
-                plan_activated_at=datetime.datetime.utcnow(),
-            )
-            db.session.add(c)
-            db.session.commit()
-            return jsonify({'created': True, 'plan': c.plan, 'id': c.id})
-        
-        c.plan = 'contractor_enterprise'
-        c.status = 'active'
-        c.accepts_leads = True
-        c.available = True
-        c.monthly_lead_limit = -1
-        if not c.trades:
-            c.trades = 'general'
-        c.plan_activated_at = datetime.datetime.utcnow()
-        db.session.commit()
-        return jsonify({'updated': True, 'plan': c.plan, 'id': c.id, 'email': c.email, 'trades': c.trades})
-    except Exception as e:
-        logging.error(f'Contractor upgrade error: {e}')
-        return jsonify({'error': 'Internal server error'}), 500
+# v5.89.354: /api/admin/contractor-upgrade-francis (unauthenticated, hard-coded
+# personal email) removed.
 
-# Run secondary initialization in a background thread AFTER gunicorn binds port
-# This prevents the 5-minute deploy timeout caused by running 262 DB ops before port binding
 import threading as _init_threading
 
 def _deferred_init():
@@ -12437,11 +12497,18 @@ def _start_background_schedulers():
                 _alog('Phase 4 — Training started')
                 results = None
                 try:
-                    from admin_routes import _execute_training
-                    job = {'log': [], 'started_at': _time.time()}
-                    results = _execute_training(job)
+                    # v5.89.356: train in the isolated subprocess (same path as the
+                    # admin button) instead of inside the web worker.
+                    from admin_routes import start_training_subprocess, wait_for_training_job
+                    _tjob_id, _spawn_err = start_training_subprocess()
+                    if _spawn_err:
+                        raise RuntimeError(_spawn_err)
+                    _tstate = wait_for_training_job(_tjob_id)
+                    if _tstate.get('status') != 'complete':
+                        raise RuntimeError(_tstate.get('error') or f"subprocess status {_tstate.get('status')}")
+                    results = _tstate.get('results')
                     run.trained = True
-                    _alog(f'Phase 4 — Training complete')
+                    _alog(f'Phase 4 — Training complete (job {_tjob_id})')
                 except Exception as train_err:
                     _alog(f'Phase 4 — Training FAILED: {train_err}', 'error')
                     try:
@@ -12522,6 +12589,19 @@ def _start_background_schedulers():
 
     _safe_add_job(_ml_agent_job, 'cron', hour=3, minute=0,
                       id='ml_agent', replace_existing=True)
+
+    # v5.89.356: nightly hygiene. Expire PropertyWatch rows past expires_at (the
+    # monitors only filter on is_active, so expired watches kept costing RentCast
+    # calls and sending alerts) and prune rows/files nobody reads again.
+    def _maintenance_job():
+        with app.app_context():
+            try:
+                from data_retention import nightly_maintenance
+                logging.info("🧹 nightly maintenance: %s", nightly_maintenance())
+            except Exception as e:
+                logging.warning("nightly maintenance failed: %s", e)
+    _safe_add_job(_maintenance_job, 'cron', hour=4, minute=20,
+                      id='nightly_maintenance', replace_existing=True)
 
     # ── Agentic property monitoring jobs (v5.75.92) ──────────────────────────
     try:
@@ -12791,6 +12871,7 @@ _is_training_subprocess = os.environ.get('OFFERWISE_TRAINING_SUBPROCESS') == '1'
 # unset, so it keeps the scheduler. ML inference init below is NOT gated —
 # staging can still run analyses to verify flows.
 _scheduler_off = (os.environ.get('DISABLE_SCHEDULER') == '1'
+                  or os.environ.get('FLASK_ENV', '').strip().lower() == 'testing'   # v5.89.356: pytest never starts cron
                   or os.environ.get('APP_ENV', '').strip().lower() in ('staging', 'preview'))
 if os.environ.get('WERKZEUG_RUN_MAIN') != 'true' or not app.debug:
     if _is_training_subprocess:

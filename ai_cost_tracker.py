@@ -25,9 +25,29 @@ MODEL_PRICING = {
     'claude-sonnet-4-20250514': {'input': 3.00, 'output': 15.00},
     'claude-sonnet-4-6': {'input': 3.00, 'output': 15.00},
     'claude-haiku-4-5-20251001': {'input': 0.80, 'output': 4.00},
+    # Opus 4 family list pricing. model_config.OPUS was missing here, so every
+    # Opus call was costed at Sonnet rates (5x under on input and output).
+    'claude-opus-4-8': {'input': 15.00, 'output': 75.00},
     # Fallback for unknown models
     'default': {'input': 3.00, 'output': 15.00},
 }
+
+
+def pricing_table():
+    """Per-model list pricing for dashboards (so the UI never hardcodes a model name)."""
+    return {m: dict(p) for m, p in MODEL_PRICING.items() if m != 'default'}
+
+
+def _pricing_for(model):
+    """Exact match first, then family match (opus / sonnet / haiku), then default."""
+    if model in MODEL_PRICING:
+        return MODEL_PRICING[model]
+    m = (model or '').lower()
+    if 'opus' in m:
+        return MODEL_PRICING['claude-opus-4-8']
+    if 'haiku' in m:
+        return MODEL_PRICING['claude-haiku-4-5-20251001']
+    return MODEL_PRICING['default']
 
 AUDIT_LOG_PATH = os.environ.get('AI_AUDIT_LOG', 'logs/ai_audit.jsonl')
 
@@ -65,7 +85,7 @@ class AICostTracker:
     def _estimate_cost(self, entry):
         """Estimate cost for a single AI call from its token counts."""
         model = entry.get('model', 'default')
-        pricing = MODEL_PRICING.get(model, MODEL_PRICING['default'])
+        pricing = _pricing_for(model)
 
         input_tokens = entry.get('input_tokens', 0) or 0
         output_tokens = entry.get('output_tokens', 0) or 0
@@ -101,7 +121,7 @@ class AICostTracker:
         total_input = 0
         total_output = 0
         latencies = []
-        by_endpoint = defaultdict(lambda: {'calls': 0, 'cost': 0.0, 'tokens': 0})
+        by_endpoint = defaultdict(lambda: {'calls': 0, 'cost': 0.0, 'tokens': 0, 'models': []})
         violations = 0
 
         for entry in entries:
@@ -115,6 +135,9 @@ class AICostTracker:
             by_endpoint[endpoint]['calls'] += 1
             by_endpoint[endpoint]['cost'] += cost
             by_endpoint[endpoint]['tokens'] += (entry.get('input_tokens', 0) or 0) + (entry.get('output_tokens', 0) or 0)
+            _m = entry.get('model')
+            if _m and _m not in by_endpoint[endpoint]['models']:
+                by_endpoint[endpoint]['models'].append(_m)
             if entry.get('violations'):
                 violations += len(entry['violations'])
 
@@ -127,6 +150,7 @@ class AICostTracker:
             'avg_latency_ms': round(sum(latencies) / len(latencies)) if latencies else 0,
             'by_endpoint': dict(by_endpoint),
             'violations': violations,
+            'pricing': pricing_table(),
         }
 
     def get_monthly_cost(self, year=None, month=None):
@@ -393,6 +417,12 @@ def get_cost_summary_from_db(days: int = 1):
             func.avg(AICallLog.latency_ms).label('avg_latency'),
         ).filter(AICallLog.ts >= since).group_by(AICallLog.endpoint).all()
 
+        models_by_endpoint = {}
+        for ep, model in (db.session.query(AICallLog.endpoint, AICallLog.model)
+                          .filter(AICallLog.ts >= since).distinct().all()):
+            if model:
+                models_by_endpoint.setdefault(ep, []).append(model)
+
         total_cost = 0.0
         total_input = 0
         total_output = 0
@@ -414,6 +444,7 @@ def get_cost_summary_from_db(days: int = 1):
                 'input_tokens': int(r.input_tokens or 0),
                 'output_tokens': int(r.output_tokens or 0),
                 'tokens': int((r.input_tokens or 0) + (r.output_tokens or 0)),
+                'models': sorted(models_by_endpoint.get(r.endpoint, [])),
             }
 
         return {
@@ -423,6 +454,7 @@ def get_cost_summary_from_db(days: int = 1):
             'total_output_tokens': total_output,
             'avg_latency_ms': round(sum(latencies) / len(latencies)) if latencies else 0,
             'by_endpoint': by_endpoint,
+            'pricing': pricing_table(),
             'source': 'db',
         }
 

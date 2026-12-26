@@ -31,10 +31,18 @@ class StrategicOptionsGenerator:
         total_repair_costs: float,
         property_price: float,
         buyer_profile: Optional[Dict] = None,
-        market_context: Optional[Dict] = None
+        market_context: Optional[Dict] = None,
+        recommended_offer: Optional[float] = None,
+        walk_away_price: Optional[float] = None,
     ) -> List[StrategicOption]:
         """
         Generate 3 strategic options based on property analysis.
+
+        v5.89.355: every dollar figure in the tactics is now one of three
+        numbers the report already defends: asking, the itemized recommended
+        offer, or the walk-away ceiling. The previous flat percentages of asking
+        (98.5%, 93%, 92%, 95%, 75%, a 1.2x "ARV") were the same unbacked-number
+        failure the offer math was cured of in v5.89.247.
         
         Args:
             offer_score: OfferScore (0-100, higher is better)
@@ -49,6 +57,13 @@ class StrategicOptionsGenerator:
             List of 3 StrategicOption objects
         """
         self._market = market_context or {}
+        # Anchors. Fall back to asking minus documented repairs when the
+        # caller cannot supply the itemized offer.
+        _fallback = max(0.0, (property_price or 0) - (total_repair_costs or 0))
+        self._rec = float(recommended_offer) if recommended_offer else _fallback
+        self._ceiling = float(walk_away_price) if walk_away_price else max(self._rec, _fallback)
+        self._rec = min(self._rec, property_price or self._rec)
+        self._ceiling = min(max(self._ceiling, self._rec), property_price or self._ceiling)
         
         # Determine property tier
         if offer_score >= 90:
@@ -114,14 +129,16 @@ class StrategicOptionsGenerator:
         ))
         
         # Option 2: Escalation Strategy
-        max_escalation = property_price * 1.03
+        # Escalation stops at the buyer's own ceiling (max budget if given,
+        # otherwise asking). We do not invent a 103% figure.
+        max_escalation = float((buyer_profile or {}).get('max_budget') or 0) or property_price
         options.append(StrategicOption(
             title="The Automated Escalation Strategy",
             strategy="Let an escalation clause compete for you automatically",
             tactics=[
                 f"Starting offer: ${property_price:,.0f} (asking price)",
                 f"Escalation clause: Beat highest offer by $2,500 increments",
-                f"Cap escalation at: ${max_escalation:,.0f} (103% of asking)",
+                f"Cap escalation at: ${max_escalation:,.0f}" + (" (your stated maximum budget)" if (buyer_profile or {}).get('max_budget') else " (asking; set a higher cap only with a number you have decided on)"),
                 "Include $10,000 appraisal gap coverage commitment",
                 "Require proof of funds for gap coverage"
             ],
@@ -146,7 +163,7 @@ class StrategicOptionsGenerator:
             title="The Cash-Equivalent Strategy",
             strategy="Make your financed offer compete with cash buyers",
             tactics=[
-                f"Offer ${property_price * 1.01:,.0f} (1% over asking)",
+                f"Offer ${property_price:,.0f} (asking) with cash-equivalent terms",
                 "Put 25% down payment (demonstrates financial strength)",
                 "Complete full underwriting BEFORE submitting offer",
                 "Waive financing contingency (you're confident in approval)",
@@ -188,7 +205,7 @@ class StrategicOptionsGenerator:
             title="The Repair Credit Strategy",
             strategy="Get money for repairs while keeping deal momentum",
             tactics=[
-                f"Offer ${property_price * 0.985:,.0f} (98.5% of asking)",
+                f"Offer ${self._rec:,.0f} (asking minus the itemized deductions in your offer math)",
                 f"Request ${repair_credit:,.0f} repair credit at closing",
                 "Keep standard inspection contingency for protection",
                 "Seller doesn't do repairs—just gives you money at close",
@@ -277,16 +294,21 @@ class StrategicOptionsGenerator:
         
         options = []
         
-        as_is_discount = property_price * 0.08  # 8% discount
+        # As-is price = the itemized recommended offer; the discount is what
+        # the offer math already lists.
+        as_is_discount = max(0.0, property_price - self._rec)
         
         # Phase 2: Market-aware rationale enhancements
         market_line = self._market_rationale_line()
         leverage_line = self._leverage_tactic_line(property_price)
-        conditional_price = property_price * 0.93  # 7% discount
+        # Conditional offer: seller does the repairs, so the price does not
+        # also deduct them. Recommended offer plus the repair figure, capped at
+        # asking.
+        conditional_price = min(property_price, self._rec + (total_repair_costs or 0))
         
         # Option 1: Conditional Offer
         tactics_list = [
-            f"Offer ${conditional_price:,.0f} (93% of asking)",
+            f"Offer ${conditional_price:,.0f} (your itemized offer plus the ${total_repair_costs:,.0f} the seller would be fixing)",
             "Contingent on seller completing all major repairs before closing",
             "You provide list of approved/licensed contractors seller must use",
             "Re-inspection required to verify work completed properly",
@@ -321,7 +343,7 @@ class StrategicOptionsGenerator:
             title="The As-Is Discount Strategy",
             strategy="Buy property exactly as-is with appropriate discount",
             tactics=[
-                f"Offer ${property_price - as_is_discount:,.0f} (92% of asking)",
+                f"Offer ${self._rec:,.0f} (the itemized offer from your offer math)",
                 "Purchase property in current condition—no repair requests",
                 "Waive ALL repair negotiations (keeps transaction simple)",
                 "Quick 30-day close (or less if seller prefers)",
@@ -348,10 +370,10 @@ class StrategicOptionsGenerator:
             title="The Dual-Track Negotiation",
             strategy="Make initial offer while simultaneously gathering repair data",
             tactics=[
-                f"Initial offer: ${property_price * 0.95:,.0f} (95% of asking)",
+                f"Initial offer: ${self._ceiling:,.0f} (your walk-away ceiling)",
                 "Simultaneously get 3 contractor bids for all major repairs",
                 "After inspection period, present data: 'Market value minus repairs'",
-                f"Final position: ${property_price - total_repair_costs:,.0f} (asking - actual costs)",
+                f"Final position: ${self._rec:,.0f} (asking minus the itemized repairs and reserve)",
                 "Be prepared to walk away if seller won't negotiate reasonably"
             ],
             rationale=(
@@ -362,7 +384,7 @@ class StrategicOptionsGenerator:
             risk_level="medium",
             probability_success="medium",
             next_steps=[
-                "Submit initial offer at 95% to get property under contract",
+                "Submit the initial offer at your ceiling to get the property under contract",
                 "During inspection period, get comprehensive contractor estimates",
                 "Calculate true market value: asking price - verified repair costs",
                 "Present data-driven counter-offer with deadline for response"
@@ -382,8 +404,8 @@ class StrategicOptionsGenerator:
         
         options = []
         
-        lowball_price = property_price * 0.75  # 25% discount
-        investment_price = (property_price * 1.2) - total_repair_costs - (property_price * 0.2)
+        # The only low number the report can defend is the itemized offer.
+        lowball_price = self._rec
         
         # Option 1: Walk Away (Actually valuable here!)
         options.append(StrategicOption(
@@ -417,16 +439,16 @@ class StrategicOptionsGenerator:
             title="The Strategic Low-Ball Offer",
             strategy="Only pursue if you're prepared for major renovation project",
             tactics=[
-                f"Offer ${lowball_price:,.0f} (75% of asking)",
+                f"Offer ${lowball_price:,.0f} (asking minus the itemized repairs and reserve)",
                 "All-cash strongly preferred (financing may not approve condition)",
                 "Quick close within 15 days (show you're serious despite low price)",
                 "Purchase completely as-is with no inspection contingency",
-                "Include escalator: 'Will go to 78% if you can close in 10 days'"
+                "Hold the number; the itemized repair list is the justification the seller's agent will ask for"
             ],
             rationale=(
-                f"Seller may be distressed and need quick sale. At ${lowball_price:,.0f}, "
-                f"you have ${property_price - lowball_price:,.0f} buffer for repairs and profit. "
-                "Only works if seller is motivated—but worth a shot if you like location."
+                f"Seller may be distressed and need a quick sale. At ${lowball_price:,.0f}, "
+                f"the ${property_price - lowball_price:,.0f} below asking is exactly the documented repairs and reserve. "
+                "Only works if the seller is motivated, but worth a try if you like the location."
             ),
             risk_level="high",
             probability_success="low",
@@ -439,34 +461,10 @@ class StrategicOptionsGenerator:
             icon="💰"
         ))
         
-        # Option 3: Investor Flip Strategy
-        options.append(StrategicOption(
-            title="The Investor Wholesale Strategy",
-            strategy="Buy low and resell to another investor without doing repairs",
-            tactics=[
-                f"After Repair Value (ARV): ${property_price * 1.2:,.0f}",
-                f"Minus repair costs: ${total_repair_costs:,.0f}",
-                f"Minus 20% profit margin: ${(property_price * 1.2) * 0.2:,.0f}",
-                f"Your maximum offer: ${investment_price:,.0f}",
-                f"Resell assignment to investor for ${investment_price + 15000:,.0f}",
-                "Make $15K-25K without doing any actual work"
-            ],
-            rationale=(
-                "If you found this property below market, other investors want it too. "
-                "Buy it under contract, then 'wholesale' the contract to another investor "
-                "who will do the repairs. You found the deal—that's worth something."
-            ),
-            risk_level="medium",
-            probability_success="medium",
-            next_steps=[
-                "Research local investor groups and wholesalers in your area",
-                "Ensure your purchase contract allows assignment to another buyer",
-                "Calculate ARV using comparable sales in excellent condition",
-                "Build buyer list before submitting offer so you can close fast"
-            ],
-            icon="🔄"
-        ))
-        
+        # v5.89.355: the "Investor Wholesale" option was removed. It priced the
+        # house off an invented after-repair value (asking x 1.2) and a 20%
+        # margin, numbers nothing in the analysis supports.
+
         return options
     
     # ── Phase 2: Market Context Helpers ───────────────────────────────────
