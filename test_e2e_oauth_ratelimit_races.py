@@ -203,9 +203,14 @@ class TestGoogleOAuthCallback(unittest.TestCase):
                 'CRITICAL: blocked email created a User account. '
                 'EmailRegistry block check is bypassed.')
 
-    def test_google_callback_restores_credit_for_zero_unpaid_user(self):
+    def test_google_callback_does_not_restore_credit_for_zero_unpaid_user(self):
         """Existing user with 0 credits, no Stripe customer, 0 analyses:
-        log in via Google → 1 credit restored (the come-back-and-try-again UX)."""
+        log in via Google → still 0 credits.
+
+        v5.89.360: this used to assert 1 credit restored. v5.89.317 retired that
+        on purpose (auth_routes google callback): with a 10-credit signup grant,
+        topping a spent free account back up on every login is an
+        unlimited-analysis loophole. The free pool is granted once, at signup."""
         email = _unique_email('goog_restore')
         with self.app.app_context():
             user = self.User(
@@ -226,9 +231,9 @@ class TestGoogleOAuthCallback(unittest.TestCase):
 
         with self.app.app_context():
             user = self.User.query.get(uid)
-            self.assertEqual(user.analysis_credits, 1,
-                'User with 0 credits and never-paid status must get 1 free credit '
-                'restored on Google re-login')
+            self.assertEqual(user.analysis_credits, 0,
+                'A spent free account must not be topped up on Google re-login '
+                '(retired in v5.89.317; it allowed unlimited free analyses)')
 
     def test_google_callback_does_not_restore_credit_for_paid_user(self):
         """Symmetric test: paid user with 0 credits must NOT get a free

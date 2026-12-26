@@ -395,7 +395,7 @@ ZIP_COST_DATA = {
     '856': (0.88, 'Tucson'), '857': (0.88, 'Tucson'),
     '859': (0.78, 'Show Low'), '860': (0.82, 'Flagstaff'),
     '863': (0.82, 'Prescott'), '864': (0.80, 'Kingman'),
-    '865': (0.80, 'Chambers'), '860': (0.82, 'Flagstaff'),
+    '865': (0.80, 'Chambers'),
     # Nevada
     '889': (1.05, 'Las Vegas'), '890': (1.05, 'Las Vegas'), '891': (1.05, 'Las Vegas'),
     '893': (1.02, 'Ely'), '894': (1.08, 'Reno'), '895': (1.08, 'Reno'),

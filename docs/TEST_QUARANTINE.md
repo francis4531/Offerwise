@@ -15,7 +15,21 @@ History:
   test_adversarial_pdfs, so it is gated out of normal collection (added to
   collect_ignore unless PYTEST_ISOLATED=1) and run alone. It is NOT quarantined.
 
-## Needs real Postgres (SQLite can't model the locking/concurrency under test)
+
+## v5.89.360: quarantine emptied
+All five remaining files are back in CI and the release gate:
+- the four OAuth concurrency files (test_e2e_oauth_concurrency,
+  test_e2e_oauth_ratelimit_races, test_e2e_oauth_ratelimits_concurrency,
+  test_e2e_oauth_subcancel_concurrency) pass under SQLite in the shared e2e run.
+  The one real failure was test_google_callback_restores_credit_for_zero_unpaid_user,
+  which asserted behaviour v5.89.317 retired on purpose (topping up a spent free
+  account on login); it now asserts the account stays at 0.
+- test_personas_page passes in the shared unit run.
+`collect_ignore` in conftest.py is now empty. The isolated-only files
+(_ISOLATED_ONLY) are unchanged: they are not quarantined, they run in their own
+CI and gate steps.
+
+## (historical) Needs real Postgres (SQLite can't model the locking/concurrency under test)
 - test_e2e_oauth_concurrency.py
 - test_e2e_oauth_ratelimit_races.py
 - test_e2e_oauth_ratelimits_concurrency.py

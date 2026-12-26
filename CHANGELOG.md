@@ -1,3 +1,29 @@
+## v5.89.360 - Federal data crawler no longer dies on its first bad row
+
+ 1. ml_ingestion/socrata_crawler.py: FederalDataCrawler (registered as active,
+    "Federal & National (FEMA, NFIP, HomeAdvisor, HUD)") logs row errors and
+    failed commits with logger.warning(), but the module never defined
+    `logger`. The first bad row or failed batch commit therefore raised
+    NameError from inside the error handler and ended the whole run instead of
+    skipping the row. The module now defines its logger.
+    test_federal_crawler_logging.py pins it (fails without the fix).
+ 2. Cleanups found by the same static scan, no behaviour change:
+    zip_cost_data.py listed ZIP prefix '860' (Flagstaff) twice with the same
+    value; inspector_routes.py returned 'share_token' twice in the inspector
+    report list; analysis_cache.py had an unused example function,
+    analyze_property_with_cache(), that called OfferWiseIntelligence without
+    importing it. Duplicates and the dead function are removed.
+ 3. Test quarantine emptied. test_google_callback_restores_credit_for_zero_unpaid_user
+    asserted the "restore 1 free credit on login" behaviour that v5.89.317
+    retired on purpose (an unlimited-analysis loophole with a 10-credit signup
+    grant). Renamed to ..._does_not_restore_... and asserts 0. With that, the
+    four OAuth concurrency files and test_personas_page pass in the shared runs
+    and are back in CI and the release gate (conftest collect_ignore is empty;
+    docs/TEST_QUARANTINE.md updated).
+
+Run locally with the release gate's environment: unit 2031 passed (was 2020),
+e2e 409 passed (was 356), no failures.
+
 ## v5.89.359 - CI green again; the release gate runs every suite CI runs
 
 No application changes.

@@ -678,7 +678,6 @@ def inspector_reports_list():
             'buyer_email': r.buyer_email,
             'share_token': r.share_token,
             'share_url': f"https://{request.host}/inspector-report/{r.share_token}",
-            'share_token': r.share_token,
             'has_text': bool(r.inspection_text),
             'offer_score': offer_score,
             'view_count': r.view_count,

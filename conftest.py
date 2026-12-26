@@ -72,13 +72,10 @@ for _pkg in ('anthropic', 'anthropic.types', 'google.cloud.vision',
 # is not enough — the module must not be imported at all. Its dedicated CI step
 # sets PYTEST_ISOLATED=1 to make it collectable there (and only there).
 import os as _os
-collect_ignore = [
-    "test_e2e_oauth_concurrency.py",
-    "test_e2e_oauth_ratelimit_races.py",
-    "test_e2e_oauth_ratelimits_concurrency.py",
-    "test_e2e_oauth_subcancel_concurrency.py",
-    "test_personas_page.py",
-]
+# v5.89.360: the five files that used to be listed here (four OAuth
+# concurrency files and test_personas_page) all pass under SQLite in the shared
+# runs, so they are back in CI and the release gate. See docs/TEST_QUARANTINE.md.
+collect_ignore = []
 # test_all_60_workflows sets ANTHROPIC_API_KEY at import, which flips the no-key
 # truth-check path in test_adversarial_pdfs. Marker deselection is not enough —
 # pytest imports every collected module during collection — so we ignore it

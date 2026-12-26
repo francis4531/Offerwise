@@ -283,59 +283,6 @@ class AnalysisCache:
         }
 
 
-# Example usage in app.py
-def analyze_property_with_cache(inspection_text, disclosure_text, 
-                               asking_price, buyer_profile, property_address):
-    """
-    Main analysis function with caching
-    
-    This ensures EXACT same results for same inputs
-    """
-    
-    # Initialize cache
-    cache = AnalysisCache()
-    
-    # Generate cache key
-    cache_key = cache.generate_cache_key(
-        inspection_text=inspection_text,
-        disclosure_text=disclosure_text,
-        asking_price=asking_price,
-        buyer_profile=buyer_profile
-    )
-    
-    # Try to get from cache
-    cached_result = cache.get(cache_key)
-    if cached_result:
-        logging.info(f"✅ Returning cached analysis (instant response)")
-        return cached_result
-    
-    # Not in cache - run full analysis
-    logging.info(f"🔄 Running full analysis (first time for this property)")
-    
-    # Run your existing analysis
-    intelligence = OfferWiseIntelligence()
-    result = intelligence.analyze_property(
-        inspection_text=inspection_text,
-        disclosure_text=disclosure_text,
-        property_price=asking_price,
-        buyer_profile=buyer_profile
-    )
-    
-    # Add metadata
-    result['from_cache'] = False
-    result['cache_key'] = cache_key
-    
-    # Cache the result for next time
-    cache.set(
-        cache_key=cache_key,
-        analysis=result,
-        property_address=property_address,
-        asking_price=asking_price
-    )
-    
-    return result
-
-
 if __name__ == '__main__':
     # Test the cache
     cache = AnalysisCache()

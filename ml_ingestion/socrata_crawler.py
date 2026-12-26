@@ -59,6 +59,7 @@ Status:
 """
 from __future__ import annotations
 
+import logging
 import os
 import time
 from typing import Optional
@@ -66,6 +67,11 @@ from typing import Optional
 import requests
 
 from ml_ingestion.base import BaseIngestionJob
+
+# v5.89.360: FederalDataCrawler's error paths call logger.warning(), but no
+# logger was defined, so the first bad row or failed commit raised NameError
+# and ended the whole run instead of skipping the row.
+logger = logging.getLogger(__name__)
 
 
 class SocrataCrawler(BaseIngestionJob):
