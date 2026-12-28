@@ -568,7 +568,7 @@ function submitEmail(formId){
   const email=input?input.value.trim():'';
   if(!email||!email.includes('@')){input.style.borderColor='var(--red)';return}
   localStorage.setItem('ow_email',email);
-  fetch('/api/game-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,source:'disclosure-detective',score:state.score,pct:Math.round(state.correct/totalRounds*100)})}).catch(()=>{});
+  fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,source:'disclosure-detective',score:state.score,pct:Math.round(state.correct/totalRounds*100)})}).catch(()=>{});
   document.getElementById(formId).innerHTML='<p class="success-msg">✅ You\'re in! Check your inbox for disclosure tips.</p>';
   trackEvent('game_email_capture',{game:'disclosure_detective',score:state.score});
 }

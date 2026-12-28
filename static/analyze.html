@@ -535,11 +535,14 @@ async function captureEmail() {
   if (!email || !email.includes('@')) return;
 
   try {
-    await fetch('/api/waitlist', {
+    // v5.89.363: was POST /api/waitlist, which has never existed (404), so
+    // the address was dropped while the button still said "Sent!".
+    const r = await fetch('/api/subscribe', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({email, source: 'analyze_page', property_address: addr})
     });
+    if (!r.ok) return;
     const btn = document.querySelector('.email-btn');
     if (btn) { btn.textContent = '✓ Sent!'; btn.disabled = true; }
     window.owTrack && window.owTrack('email_capture', 'analyze_page');

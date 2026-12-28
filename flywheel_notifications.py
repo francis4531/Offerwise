@@ -208,11 +208,37 @@ def _send_inspector_loop_email(
         return False
 
 
+def inspector_report_impact(report) -> dict:
+    """Impact of one InspectorReport, read from its own analysis_json.
+
+    v5.89.363: this used Analysis.query.filter_by(inspector_report_id=...),
+    but Analysis has no such column (nothing links an Analysis row to an
+    inspector report), so the query raised. /api/inspector/impact returned 500
+    for every inspector with a report, and the monthly stats were always 0.
+    The report's analysis is stored on the report itself.
+    """
+    import json
+    try:
+        rd = json.loads(report.analysis_json or '{}')
+    except (TypeError, ValueError):
+        rd = {}
+    if not isinstance(rd, dict) or not rd:
+        return {'analyses_run': 0, 'savings': 0, 'findings_used': 0}
+    asking = rd.get('property_price') or getattr(report, 'asking_price', 0) or 0
+    rec = (rd.get('offer_strategy') or {}).get('recommended_offer') or asking
+    try:
+        savings = max(0, float(asking) - float(rec))
+    except (TypeError, ValueError):
+        savings = 0
+    findings = len((rd.get('risk_score') or {}).get('deal_breakers') or []) \
+        + len((rd.get('cross_reference') or {}).get('contradictions') or [])
+    return {'analyses_run': 1, 'savings': savings, 'findings_used': findings}
+
+
 def get_inspector_impact_stats(inspector_id: int) -> dict:
     """Return monthly impact stats for the inspector portal."""
     try:
-        from models import InspectorReport, Analysis, db
-        from datetime import timedelta
+        from models import InspectorReport
         month_start = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0)
 
         reports_this_month = InspectorReport.query.filter(
@@ -224,18 +250,9 @@ def get_inspector_impact_stats(inspector_id: int) -> dict:
         total_savings = 0
 
         for r in reports_this_month:
-            # Find analyses linked to this report via inspector_report_id
-            linked = Analysis.query.filter_by(inspector_report_id=r.id).all()
-            total_analyses += len(linked)
-            for a in linked:
-                try:
-                    import json
-                    rd = json.loads(a.result_json or '{}')
-                    asking = rd.get('property_price', 0) or 0
-                    rec = rd.get('offer_strategy', {}).get('recommended_offer', asking) or asking
-                    total_savings += max(0, asking - rec)
-                except Exception:
-                    pass
+            impact = inspector_report_impact(r)
+            total_analyses += impact['analyses_run']
+            total_savings += impact['savings']
 
         return {
             'total_analyses': total_analyses,
