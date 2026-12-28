@@ -54,10 +54,10 @@ class NegotiationToolkit:
         """
         
         # Extract key data
-        risk_score = analysis.get('risk_score', {})
-        findings = analysis.get('inspection_report', {}).get('inspection_findings', [])
-        cross_ref = analysis.get('cross_reference', {})
-        offer_strategy = analysis.get('offer_strategy', {})
+        risk_score = (analysis.get('risk_score') or {})
+        findings = (analysis.get('inspection_report') or {}).get('inspection_findings', [])
+        cross_ref = (analysis.get('cross_reference') or {})
+        offer_strategy = (analysis.get('offer_strategy') or {})
         
         # Calculate discount
         discount = asking_price - recommended_offer
@@ -116,7 +116,9 @@ class NegotiationToolkit:
         
         # Section 2: Transparency Issues (if any)
         # FIXED: Check transparency_report first (more detailed), fallback to cross_reference
-        transparency_report = analysis.get('transparency_report', {})
+        # v5.89.361: `or {}`, not a .get default: for an analysis without a seller
+        # disclosure the key is present and None (v5.89.121), and .get() on None raised.
+        transparency_report = (analysis.get('transparency_report') or {})
         undisclosed = transparency_report.get('undisclosed_issues', [])
         
         # Debug logging
@@ -204,7 +206,7 @@ class NegotiationToolkit:
         sections.append("")
         
         # Get risk tier from Risk DNA (consistent with main analysis)
-        risk_dna = analysis.get('risk_dna', {})
+        risk_dna = (analysis.get('risk_dna') or {})
         composite = risk_dna.get('composite_score', 50)
         if composite >= 90: risk_tier = 'CRITICAL'
         elif composite >= 75: risk_tier = 'HIGH'
@@ -479,7 +481,7 @@ class NegotiationToolkit:
     ) -> NegotiationDocument:
         """Generate bullet-point talking points for negotiations"""
         
-        risk_score = analysis.get('risk_score', {})
+        risk_score = (analysis.get('risk_score') or {})
         repair_low = risk_score.get('total_repair_cost_low', 0)
         repair_high = risk_score.get('total_repair_cost_high', 0)
         

@@ -1540,72 +1540,7 @@ def analyze_property():
         # 📄 ADD DOCUMENT EXTRACTS (v5.55.8 - Credibility feature)
         # Show users exactly what we found in their uploaded documents
         try:
-            document_extracts = {
-                'inspection_extracts': [],
-                'disclosure_extracts': []
-            }
-            
-            # v5.59.10: Filter out parsing artifacts from document extracts
-            import re as _re
-            _extract_garbage_patterns = _re.compile(
-                r'(?i)'
-                r'^FINDINGS\s*:\s*None|'           # Section header "FINDINGS: None"
-                r'MAJOR CONCERNS\s*:\s*\d|'        # Section header "MAJOR CONCERNS: 1"
-                r'MINOR CONCERNS\s*:\s*\d|'        # Section header "MINOR CONCERNS: 3"
-                r'^SECTION\s*\d|'                   # "SECTION 4"
-                r'^PAGE\s*\d|'                      # "PAGE 12"
-                r'^N/?A$|'                          # "N/A" or "NA" as sole content
-                r'^None$|'                          # "None" as sole content
-                r'^not applicable$|'               # "not applicable"
-                r'^\d+\s*$|'                        # Just a number
-                r'TRANSPARENCY CONCERN|'           # AI commentary leak
-                r'DISCLOSURE (ISSUE|CONCERN)|'     # AI commentary leak
-                r'^(CRITICAL|MAJOR|MODERATE|MINOR)\s*[-:]?\s*$'  # Bare severity labels
-            )
-            # Separate case-sensitive check for ALL-CAPS headers
-            _allcaps_pattern = _re.compile(r'^[A-Z\s:,\-]{10,}$')
-            
-            def _is_valid_extract(text):
-                """Return True if this looks like a real finding, not a parsing artifact"""
-                if not text or not isinstance(text, str):
-                    return False
-                text = text.strip()
-                if len(text) < 5:
-                    return False
-                if _extract_garbage_patterns.search(text):
-                    return False
-                if _allcaps_pattern.match(text):
-                    return False
-                return True
-            
-            # Extract key inspection findings with source quotes
-            _rs2 = result_dict.get('risk_score') or {}
-            if _rs2 and 'category_scores' in _rs2:
-                for cat in _rs2['category_scores']:
-                    if cat.get('key_issues'):
-                        for issue in cat.get('key_issues', [])[:3]:  # Top 3 per category
-                            if _is_valid_extract(issue):
-                                document_extracts['inspection_extracts'].append({
-                                    'category': cat.get('category', 'Unknown'),
-                                    'finding': issue,
-                                    'cost_from_document': not cat.get('costs_are_estimates', True)
-                                })
-            
-            # Extract disclosed items from transparency report
-            if 'transparency_report' in result_dict:
-                tr = result_dict['transparency_report']
-                if tr.get('red_flags'):
-                    for flag in tr['red_flags'][:5]:  # Top 5 red flags
-                        if flag.get('evidence'):
-                            evidence = flag['evidence']
-                            if isinstance(evidence, list):
-                                evidence = '; '.join(evidence[:2])
-                            document_extracts['disclosure_extracts'].append({
-                                'flag': flag.get('description', ''),
-                                'evidence': evidence[:200] if evidence else '',
-                                'source_page': flag.get('disclosure_page') or flag.get('inspection_page')
-                            })
-            
+            document_extracts = build_document_extracts(result_dict)
             result_dict['document_extracts'] = document_extracts
             logging.info(f"📄 Added {len(document_extracts['inspection_extracts'])} inspection + {len(document_extracts['disclosure_extracts'])} disclosure extracts")
         except Exception as extract_error:
@@ -1870,3 +1805,84 @@ def analyze_property():
         logging.error(f"❌ Analysis error: {e}")
         logging.error(f'Internal error traceback:\n{tb}')
         return jsonify({'error': 'An internal error occurred. Please try again.', 'detail': str(e), 'traceback': tb}), 500
+
+
+def build_document_extracts(result_dict):
+    """Pick the inspection findings and disclosure red flags quoted in the report.
+
+    Returns {'inspection_extracts': [...], 'disclosure_extracts': [...]}, read by the
+    printed/PDF report (static/app.html, documentExtracts). Sections of result_dict
+    that are missing or None contribute nothing (v5.89.361).
+    """
+    document_extracts = {
+        'inspection_extracts': [],
+        'disclosure_extracts': []
+    }
+
+    # v5.59.10: Filter out parsing artifacts from document extracts
+    import re as _re
+    _extract_garbage_patterns = _re.compile(
+        r'(?i)'
+        r'^FINDINGS\s*:\s*None|'           # Section header "FINDINGS: None"
+        r'MAJOR CONCERNS\s*:\s*\d|'        # Section header "MAJOR CONCERNS: 1"
+        r'MINOR CONCERNS\s*:\s*\d|'        # Section header "MINOR CONCERNS: 3"
+        r'^SECTION\s*\d|'                   # "SECTION 4"
+        r'^PAGE\s*\d|'                      # "PAGE 12"
+        r'^N/?A$|'                          # "N/A" or "NA" as sole content
+        r'^None$|'                          # "None" as sole content
+        r'^not applicable$|'               # "not applicable"
+        r'^\d+\s*$|'                        # Just a number
+        r'TRANSPARENCY CONCERN|'           # AI commentary leak
+        r'DISCLOSURE (ISSUE|CONCERN)|'     # AI commentary leak
+        r'^(CRITICAL|MAJOR|MODERATE|MINOR)\s*[-:]?\s*$'  # Bare severity labels
+    )
+    # Separate case-sensitive check for ALL-CAPS headers
+    _allcaps_pattern = _re.compile(r'^[A-Z\s:,\-]{10,}$')
+
+    def _is_valid_extract(text):
+        """Return True if this looks like a real finding, not a parsing artifact"""
+        if not text or not isinstance(text, str):
+            return False
+        text = text.strip()
+        if len(text) < 5:
+            return False
+        if _extract_garbage_patterns.search(text):
+            return False
+        if _allcaps_pattern.match(text):
+            return False
+        return True
+
+    # Extract key inspection findings with source quotes
+    _rs2 = result_dict.get('risk_score') or {}
+    if isinstance(_rs2, dict) and _rs2.get('category_scores'):
+        for cat in _rs2['category_scores']:
+            if not isinstance(cat, dict):
+                continue
+            if cat.get('key_issues'):
+                for issue in cat.get('key_issues', [])[:3]:  # Top 3 per category
+                    if _is_valid_extract(issue):
+                        document_extracts['inspection_extracts'].append({
+                            'category': cat.get('category', 'Unknown'),
+                            'finding': issue,
+                            'cost_from_document': not cat.get('costs_are_estimates', True)
+                        })
+
+    # Extract disclosed items from transparency report
+    # v5.89.361: transparency_report is present but None when no seller
+    # disclosure was supplied (v5.89.121). `'transparency_report' in
+    # result_dict` was True, tr.get() then raised, and the caller dropped ALL
+    # extracts, so the printed report lost its inspection findings too.
+    tr = result_dict.get('transparency_report')
+    if isinstance(tr, dict):
+        if tr.get('red_flags'):
+            for flag in tr['red_flags'][:5]:  # Top 5 red flags
+                if flag.get('evidence'):
+                    evidence = flag['evidence']
+                    if isinstance(evidence, list):
+                        evidence = '; '.join(evidence[:2])
+                    document_extracts['disclosure_extracts'].append({
+                        'flag': flag.get('description', ''),
+                        'evidence': evidence[:200] if evidence else '',
+                        'source_page': flag.get('disclosure_page') or flag.get('inspection_page')
+                    })
+    return document_extracts

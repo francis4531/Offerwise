@@ -1,3 +1,29 @@
+## v5.89.361 - Printed report keeps its inspection findings when there is no disclosure
+
+ 1. analysis_routes.py: for an analysis without a seller disclosure,
+    result['transparency_report'] is present and None (v5.89.121 stopped
+    fabricating a transparency grade). The document-extracts step checked
+    `'transparency_report' in result_dict` and then called .get() on None; the
+    AttributeError was caught and every extract was dropped, including the
+    inspection findings gathered just before. The printed/PDF report then had
+    no "Inspection Report · N Findings Extracted" section, and its summary said
+    "evaluated the inspection report" instead of the count. The step is now
+    build_document_extracts(result_dict), which treats a missing or None
+    transparency report, risk score or category as empty. No change for
+    analyses that have a disclosure.
+ 2. negotiation_toolkit.py: generate_offer_justification_letter (behind the old
+    /api/generate-negotiation-document endpoint; the app uses
+    /api/negotiation/document) crashed on the same None. Its analysis lookups
+    now use `analysis.get(key) or {}` instead of a .get default, which does not
+    apply when the key is present with None.
+ 3. address_utils.py: module docstring is now a raw string; `\d` in it was an
+    invalid escape (a warning today, an error in a future Python).
+
+test_no_disclosure_extracts.py: 6 tests, which fail without these fixes.
+Local run with the release gate's environment: unit 2039 passed, e2e 409,
+all_60_workflows 291, coverage_final 89, coverage_gaps 167,
+e2e_onboarding_drip 30.
+
 ## v5.89.360 - Federal data crawler no longer dies on its first bad row
 
  1. ml_ingestion/socrata_crawler.py: FederalDataCrawler (registered as active,
