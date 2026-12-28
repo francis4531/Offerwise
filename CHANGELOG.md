@@ -1,3 +1,31 @@
+## v5.89.363 - Game and analyze-page email signups are saved; inspector impact and survey credit work
+
+ 1. static/games/red-flag-game.html, static/games/disclosure-detective.html,
+    static/analyze.html: email capture posted to /api/game-email and
+    /api/waitlist, which have never existed. The request 404ed and the
+    address was lost while the page said "You're in!" / "Sent!". All three
+    now post to /api/subscribe (saves a Subscriber, sends the negotiation
+    guide); the analyze page shows "Sent!" only when the request succeeds.
+ 2. inspector_routes.py /api/inspector/impact and
+    flywheel_notifications.get_inspector_impact_stats used
+    Analysis.query.filter_by(inspector_report_id=...); Analysis has no such
+    column. The endpoint returned 500 for every inspector with a report and
+    the monthly stats were always 0. Impact now comes from each report's own
+    analysis_json (new inspector_report_impact()).
+ 3. survey_routes.py post-close survey reward built CreditTransaction with
+    reason= and balance_after=, which the model lacks; the TypeError was
+    logged as "credit award failed". It now records plan_id
+    'post_close_survey', credits=1, status 'completed'.
+ 4. testing_routes.py: admin persona seeding used User(email_verified=...)
+    and Inspector(email=...); workflow bug filing used Bug(suite=...). Now
+    email_verified_at, Inspector(user_id=...) and category.
+
+test_model_kwargs_and_frontend_routes.py: scans model constructors and
+filter_by() for column names the model lacks, and literal fetch('/api/...')
+URLs in pages for missing routes (both fail on the old code), plus behavior
+tests for 2 and 3.
+Local run with the release gate's environment: unit 2049 passed, e2e 409.
+
 ## v5.89.362 - Dashboard init and four admin endpoints no longer fail on missing model columns
 
  1. app.py /api/dashboard/init: User.get_current_usage() returns a UsageRecord

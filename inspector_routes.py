@@ -871,27 +871,19 @@ def inspector_impact_stats():
     ).order_by(InspectorReport.created_at.desc()).limit(20).all()
 
     report_rows = []
+    from flywheel_notifications import inspector_report_impact
     for r in reports:
-        linked = Analysis.query.filter_by(inspector_report_id=r.id).all()
-        savings = 0
-        findings_used = 0
-        for a in linked:
-            try:
-                rd = _json.loads(a.result_json or '{}')
-                asking = rd.get('property_price', 0) or 0
-                rec = rd.get('offer_strategy', {}).get('recommended_offer', asking) or asking
-                savings += max(0, asking - rec)
-                findings_used += len(rd.get('risk_score', {}).get('deal_breakers', []))
-                findings_used += len(rd.get('cross_reference', {}).get('contradictions', []))
-            except Exception:
-                pass
+        # v5.89.363: was Analysis.query.filter_by(inspector_report_id=...),
+        # a column Analysis does not have; this endpoint 500ed for every
+        # inspector with a report.
+        impact = inspector_report_impact(r)
         report_rows.append({
             'id': r.id,
             'property_address': r.property_address or '',
             'created_at': r.created_at.isoformat() if r.created_at else '',
-            'analyses_run': len(linked),
-            'findings_used': findings_used,
-            'savings': savings,
+            'analyses_run': impact['analyses_run'],
+            'findings_used': impact['findings_used'],
+            'savings': impact['savings'],
             'share_token': r.share_token or '',
             'buyer_name': r.buyer_name or '',
         })

@@ -287,11 +287,17 @@ def post_close_survey_submit():
             user = User.query.get(survey.user_id)
             if user:
                 user.analysis_credits = (user.analysis_credits or 0) + 1
+                # v5.89.363: was CreditTransaction(amount=1, reason=...,
+                # balance_after=...). The model has none of reason/balance_after,
+                # so the constructor raised TypeError and the reward was only
+                # logged as "credit award failed".
                 ct = CreditTransaction(
                     user_id=user.id,
-                    amount=1,
-                    reason='post_close_survey',
-                    balance_after=(user.analysis_credits or 0),
+                    plan_id='post_close_survey',
+                    amount=0,
+                    credits=1,
+                    status='completed',
+                    completed_at=datetime.utcnow(),
                 )
                 db.session.add(ct)
                 db.session.commit()

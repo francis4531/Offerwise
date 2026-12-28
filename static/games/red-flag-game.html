@@ -282,7 +282,7 @@ function submitEmail(formId){
   if(!email||!email.includes('@')){input.style.borderColor='var(--red)';return}
   localStorage.setItem('ow_email',email);
   // Send to backend
-  fetch('/api/game-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,source:'red-flag-game',score:state.score,pct:Math.round(state.correct/totalRounds*100)})}).catch(()=>{});
+  fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,source:'red-flag-game',score:state.score,pct:Math.round(state.correct/totalRounds*100)})}).catch(()=>{});
   const container=document.getElementById(formId);
   container.innerHTML='<p class="success-msg">✅ You\'re in! Check your inbox for inspection tips.</p>';
   trackEvent('game_email_capture',{game:'red_flag',score:state.score});

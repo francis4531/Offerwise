@@ -3913,7 +3913,7 @@ def run_workflow_tests():
                     if not existing:
                         sev = 'high' if persona in ('Buyer', 'Payments') else 'medium'
                         bug = Bug(title=title, description=error_str or '', severity=sev,
-                                  status='open', reported_by='auto_test_workflows', suite='workflows')
+                                  status='open', reported_by='auto_test_workflows', category='workflows')
                         db.session.add(bug)
                         bugs_filed += 1
                 except Exception:
@@ -4117,7 +4117,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name='Free Buyer Test', password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
             user.analysis_credits = 1
             user.subscription_tier = None
@@ -4127,7 +4127,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name='Starter Buyer Test', password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
             user.analysis_credits = 5
             user.subscription_tier = 'starter'
@@ -4137,7 +4137,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name='Pro Buyer Test', password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
             user.analysis_credits = 999
             user.subscription_tier = 'pro'
@@ -4147,7 +4147,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name='No Credits Buyer', password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
             user.analysis_credits = 0
             user.subscription_tier = None
@@ -4158,7 +4158,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name=cfg['label'], password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
                 db.session.flush()
 
@@ -4210,7 +4210,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name=cfg['label'], password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
                 db.session.flush()
 
@@ -4231,7 +4231,7 @@ def seed_persona():
             user = User.query.filter_by(email=email).first()
             if not user:
                 user = User(email=email, name='Test Realtor', password_hash=password_hash,
-                            email_verified=True, created_at=now)
+                            email_verified_at=now, created_at=now)
                 db.session.add(user)
 
         else:
@@ -4561,7 +4561,7 @@ def admin_seed_persona():
             from models import Inspector
             insp = Inspector.query.filter_by(user_id=user.id).first() if user else None
             if not insp:
-                insp = Inspector(email=email, user_id=user.id)
+                insp = Inspector(user_id=user.id)
                 db.session.add(insp)
             insp.name = defn['name']
             insp.plan = defn.get('inspector_plan', 'free')
@@ -4632,7 +4632,7 @@ def admin_seed_all_personas():
                 from models import Inspector
                 insp = Inspector.query.filter_by(user_id=user.id).first() if user else None
                 if not insp:
-                    insp = Inspector(email=email, user_id=user.id)
+                    insp = Inspector(user_id=user.id)
                     db.session.add(insp)
                 insp.name = defn['name']
                 insp.plan = defn.get('inspector_plan', 'free')
