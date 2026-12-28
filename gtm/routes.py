@@ -467,7 +467,7 @@ def api_gtm_threads():
         from models import GTMScannedThread
         limit = min(int(request.args.get('limit', 50)), 200)
         threads = GTMScannedThread.query.order_by(
-            GTMScannedThread.created_at.desc()
+            GTMScannedThread.scanned_at.desc()  # v5.89.362: the model has no created_at
         ).limit(limit).all()
         return jsonify([t.to_dict() for t in threads])
     except Exception as e:

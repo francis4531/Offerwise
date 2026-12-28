@@ -4218,8 +4218,16 @@ def dashboard_init():
         analyses.sort(key=lambda x: x['analyzed_at'], reverse=True)
         
         # Get usage/credits
+        # v5.89.362: get_current_usage() returns a UsageRecord row and
+        # get_tier_limits() has no 'analyses' key, so usage['analyses'] raised
+        # TypeError and this endpoint returned 500 on every dashboard load (the
+        # page then fell back to its slower sequential loads and skipped the
+        # cached render). Credits are the user's balance, as /api/user/credits
+        # reports it; 999 shows as unlimited for developers.
         usage = current_user.get_current_usage()
-        limits = current_user.get_tier_limits()
+        _used = int(getattr(usage, 'properties_analyzed', 0) or 0)
+        _is_dev = (current_user.email or '').lower() in DEVELOPER_EMAILS
+        _remaining = 999 if _is_dev else int(current_user.analysis_credits or 0)
         
         # Get consent status
         consent_types = ['analysis_disclaimer', 'terms', 'privacy']
@@ -4250,9 +4258,11 @@ def dashboard_init():
             'user': user_data,
             'analyses': analyses,
             'credits': {
-                'used': usage['analyses'],
-                'total': limits['analyses'],
-                'remaining': limits['analyses'] - usage['analyses']
+                'used': _used,
+                'total': _used + _remaining,
+                'remaining': _remaining,
+                'email': current_user.email,
+                'tier': current_user.tier,
             },
             'consent_status': {
                 'consents': consents,
@@ -4475,7 +4485,10 @@ def delete_analysis_by_timestamp(timestamp_id):
     try:
         # Convert timestamp string to datetime
         from datetime import datetime
-        timestamp_ms = int(timestamp_id)
+        try:
+            timestamp_ms = int(timestamp_id)
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid analysis id'}), 400
         timestamp_dt = datetime.fromtimestamp(timestamp_ms / 1000.0)
         
         logging.info(f"   Looking for property analyzed at: {timestamp_dt}")

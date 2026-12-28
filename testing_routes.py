@@ -2942,16 +2942,18 @@ def turk_cleanup_stale():
     """Remove stale Turk sessions: incomplete sessions with no activity in 24h.
 
     Wired to the 'Cleanup stale' button in admin.html (cleanupStale()), which
-    expects {removed: N}. 'Stale' = not complete AND last updated > 24h ago
-    (updated_at auto-bumps on any tracked action, so it reflects real activity).
+    expects {removed: N}. 'Stale' = not complete AND started > 24h ago.
     Completed sessions are always preserved regardless of age.
+
+    v5.89.362: this filtered on TurkSession.updated_at, which the model has
+    never had, so every click returned 500 and removed nothing.
     """
     from datetime import datetime, timedelta
     cutoff = datetime.utcnow() - timedelta(hours=24)
     try:
         stale = TurkSession.query.filter(
             TurkSession.is_complete == False,  # noqa: E712 — SQLAlchemy needs ==
-            TurkSession.updated_at < cutoff
+            TurkSession.started_at < cutoff
         ).all()
         removed = len(stale)
         for s in stale:
