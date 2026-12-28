@@ -1,3 +1,28 @@
+## v5.89.362 - Dashboard init and four admin endpoints no longer fail on missing model columns
+
+ 1. app.py /api/dashboard/init: User.get_current_usage() returns a UsageRecord
+    row and get_tier_limits() has no 'analyses' key, so usage['analyses']
+    raised and the endpoint returned 500 on every dashboard load. The page
+    fell back to its slower sequential loads. Credits now come from the
+    user's balance, as /api/user/credits reports it (999 for developers).
+ 2. testing_routes.py /api/turk/cleanup-stale filtered on TurkSession.updated_at,
+    which the model has never had; the admin "Cleanup stale" button always
+    failed. Stale is now: incomplete and started more than 24h ago.
+ 3. gtm/routes.py /api/gtm/threads ordered by GTMScannedThread.created_at; the
+    column is scanned_at.
+ 4. admin_routes.py /api/admin/signup-attribution filtered on
+    User.first_signup_date (an EmailRegistry column); now User.created_at.
+ 5. Bad ids are client errors instead of 500s: a non-numeric id to
+    DELETE /api/analyses/by-timestamp/<id> returns 400; /api/docrepo/test and
+    /api/docrepo/anonymize return 404 for unknown documents (58 of the 105
+    catalog entries have no id, and d['id'] raised KeyError on them);
+    /api/admin/test-drip called by admin key without a session returns 400.
+
+test_model_attribute_refs.py: scans every non-test module for ModelClass.attr
+references the model lacks (it reports exactly 2-4 on the old code), plus
+endpoint tests for 1-5. All fail without the fixes.
+Local run with the release gate's environment: unit 2045 passed, e2e 409.
+
 ## v5.89.361 - Printed report keeps its inspection findings when there is no disclosure
 
  1. analysis_routes.py: for an analysis without a seller disclosure,

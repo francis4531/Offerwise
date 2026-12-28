@@ -1616,7 +1616,8 @@ def api_signup_attribution():
             func.count(User.id).label('n'),
             func.sum(func.cast(User.signup_gclid.isnot(None), db.Integer)).label('with_gclid'),
         ).filter(
-            User.first_signup_date >= cutoff
+            # v5.89.362: first_signup_date is an EmailRegistry column, not User's
+            User.created_at >= cutoff
         ).group_by(
             User.signup_utm_source, User.signup_utm_medium
         ).order_by(
@@ -2666,9 +2667,13 @@ def test_drip_email():
     then sends the specified step (default: 1) immediately.
     Useful for verifying the email pipeline works end-to-end.
     """
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     step = data.get('step', 1)
-    email = current_user.email
+    # v5.89.362: called with X-Admin-Key and no session, current_user is
+    # anonymous and has no address to send to.
+    email = getattr(current_user, 'email', None)
+    if not email:
+        return jsonify({'error': 'Sign in as an admin user to send yourself a test drip'}), 400
     
     entry = Waitlist.query.filter_by(email=email, feature='community').first()
     if not entry:

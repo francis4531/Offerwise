@@ -203,7 +203,7 @@ def docrepo_download(doc_id):
         with open(catalog_path, 'r') as f:
             catalog = json_mod.load(f)
 
-        doc = next((d for d in catalog.get('documents', []) if d['id'] == doc_id), None)
+        doc = next((d for d in catalog.get('documents', []) if d.get('id') == doc_id), None)
         if not doc:
             return jsonify({"error": f"Document {doc_id} not found"}), 404
 
@@ -232,7 +232,7 @@ def docrepo_test_parser(doc_id):
     with open(catalog_path, 'r') as f:
         catalog = json_mod.load(f)
 
-    doc = next((d for d in catalog.get('documents', []) if d['id'] == doc_id), None)
+    doc = next((d for d in catalog.get('documents', []) if d.get('id') == doc_id), None)
     if not doc:
         return jsonify({"error": f"Document {doc_id} not found"}), 404
 
@@ -375,7 +375,7 @@ def docrepo_test_parser(doc_id):
     # Update catalog with test results
     try:
         for d in catalog['documents']:
-            if d['id'] == doc_id:
+            if d.get('id') == doc_id:
                 d['parser_tested'] = True
                 d['parser_result'] = 'pass' if result['success'] else 'fail'
                 d['parser_test_date'] = datetime.now().strftime('%Y-%m-%d %H:%M')
@@ -403,7 +403,7 @@ def docrepo_anonymize(doc_id):
     with open(catalog_path, 'r') as f:
         catalog = json_mod.load(f)
 
-    doc = next((d for d in catalog.get('documents', []) if d['id'] == doc_id), None)
+    doc = next((d for d in catalog.get('documents', []) if d.get('id') == doc_id), None)
     if not doc:
         return jsonify({"error": f"Document {doc_id} not found"}), 404
 
