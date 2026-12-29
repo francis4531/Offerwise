@@ -1,3 +1,28 @@
+## v5.89.364 - Inspector Pro checkout works; broken guide and admin links fixed
+
+ 1. app.py /api/create-checkout-session (plan 'inspector_pro'): the cancel URL
+    used url_for('for_inspectors_landing'), but the route is on the
+    'inspector' blueprint. url_for raised BuildError before Stripe was called,
+    so every Inspector Pro upgrade (for-inspectors page, inspector portal)
+    returned 500. Now url_for('inspector.for_inspectors_landing').
+ 2. static/guides/index.html: five Homebuyer Essentials cards linked to
+    /guides/*-nationwide-* URLs that never existed, and the section still had
+    find-and-replace text ("Buying a House in nationwide", California-only
+    wording). Cards now link to first-time-homebuyer-inspection-guide,
+    seller-disclosure-guide, natural-hazard-disclosure,
+    home-inspection-requirements-by-state and as-is-home-sale.
+ 3. static/guides/seller-didnt-disclose-defects.html: the "California TDS Guide"
+    link (capital-C URL, 404) now goes to the seller disclosure guide.
+ 4. static/admin-relabel.html: the retrain link went to /admin/ml-training
+    (404); it now opens the admin page's #ml-training view.
+ 5. static/games/house-hunt.html favicon path, and *.html links on
+    homepage-agent-b/c (unlinked variants), now resolve.
+
+test_links_and_endpoints.py: every url_for() names a real endpoint, every
+current_user.<attr> exists on User, and every internal page link resolves
+(the url_for and link checks fail on the old code).
+Local run with the release gate's environment: unit 2053 passed, e2e 409.
+
 ## v5.89.363 - Game and analyze-page email signups are saved; inspector impact and survey credit work
 
  1. static/games/red-flag-game.html, static/games/disclosure-detective.html,
