@@ -388,8 +388,10 @@ function renderCurrentRun(run) {
   const retrainLink = document.getElementById('retrain-link');
   if (run.triggered_training_job_id) {
     retrainLink.style.display = '';
-    retrainLink.href = '/admin/ml-training?admin_key=' + encodeURIComponent(ADMIN_KEY) +
-                       '&job_id=' + encodeURIComponent(run.triggered_training_job_id);
+    // v5.89.364: /admin/ml-training never existed (404); the ML Training
+    // panel is the #ml-training view of the admin page.
+    retrainLink.href = '/admin?admin_key=' + encodeURIComponent(ADMIN_KEY) +
+                       '&job_id=' + encodeURIComponent(run.triggered_training_job_id) + '#ml-training';
   } else {
     retrainLink.style.display = 'none';
   }

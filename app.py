@@ -7035,7 +7035,9 @@ def create_checkout_session():
                 line_items=[{'price': price_id, 'quantity': 1}],
                 mode='subscription',
                 success_url=url_for('payment_success', session_id='{CHECKOUT_SESSION_ID}', plan='inspector_pro', amount=4900, _external=True),
-                cancel_url=url_for('for_inspectors_landing', _external=True),
+                # v5.89.364: the route lives on the 'inspector' blueprint; the
+                # bare name raised BuildError and every Inspector Pro checkout 500ed.
+                cancel_url=url_for('inspector.for_inspectors_landing', _external=True),
                 client_reference_id=str(current_user.id),
                 metadata={
                     'user_id': str(current_user.id),
