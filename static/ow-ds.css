@@ -109,7 +109,7 @@
 /* ── Shared footer ───────────────────────────────────────── */
 .ow-footer { border-top: 1px solid var(--ow-line); background: var(--ow-bg); color: var(--ow-text-3); font: 400 14px/1.6 var(--ow-font); }
 .ow-footer-inner { max-width: var(--ow-maxw); margin: 0 auto; padding: 56px 28px 40px; }
-.ow-footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+.ow-footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(5, minmax(0, 1fr)); gap: 28px; }
 .ow-footer-brand p { margin: 12px 0 0; max-width: 280px; color: var(--ow-text-3); font-size: 14px; }
 .ow-footer h4 { margin: 0 0 14px; font: 600 13px/1 var(--ow-font); color: var(--ow-text); letter-spacing: 0; text-transform: none; }
 .ow-footer ul { list-style: none; margin: 0; padding: 0; }
@@ -123,9 +123,15 @@
 .ow-footer-base p { margin: 0; color: var(--ow-text-3); font-size: 13px; }
 
 /* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .ow-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1080px) {
+  .ow-footer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ow-footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .ow-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ow-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; }
 }
 @media (max-width: 768px) {
   .ow-nav-inner { padding: 0 20px; }

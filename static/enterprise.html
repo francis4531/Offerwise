@@ -7,17 +7,16 @@
 <meta name="description" content="Screen properties at scale via API. AVM, flood zone, seismic risk, permit history, repair estimates — one call, structured JSON. For lenders, insurers, title companies, and AMCs.">
 <link rel="icon" type="image/svg+xml" href="/static/logo-icon-only.svg">
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
-<style>
+<!-- ow:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ow-ds.css">
+<!-- /ow:head -->
+    <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#060d1a;--surface:#0f1e35;--surface2:#131d30;--border:rgba(255,255,255,0.08);--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--fire1:#f97316;--fire2:#f59e0b;--green:#22c55e;--blue:#60a5fa;--red:#ef4444}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6}
-
-/* Nav */
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(6,13,26,0.95);backdrop-filter:blur(12px);z-index:100}
-.nav-logo{font-size:1.3rem;font-weight:900;color:var(--text);text-decoration:none}.nav-logo .wise{background:linear-gradient(90deg,var(--fire1),var(--fire2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.nav-links{display:flex;gap:20px;align-items:center;font-size:13px}
-.nav-links a{color:var(--muted);text-decoration:none;font-weight:500}
-.nav-cta{background:linear-gradient(90deg,var(--fire1),var(--fire2));color:white;border:none;padding:10px 22px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none}
+:root{--bg:var(--ow-bg);--surface:var(--ow-surface);--surface2:var(--ow-surface-2);--border:rgba(255,255,255,0.08);--text:var(--ow-text);--muted:var(--ow-text-2);--dim:var(--ow-text-3);--fire1:var(--ow-accent);--fire2: var(--ow-accent);--green:var(--ow-ok);--blue:var(--ow-accent-2);--red:var(--ow-bad)}
+body{background:var(--bg);color:var(--text);font-family: var(--ow-font);line-height:1.6}
 
 /* Hero */
 .hero{text-align:center;padding:80px 24px 48px;max-width:800px;margin:0 auto}
@@ -61,10 +60,10 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:18px 4
 .form-group{display:flex;flex-direction:column;gap:4px}
 .form-group.full{grid-column:1/-1}
 .form-group label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.form-group input,.form-group select{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.form-group input,.form-group select{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;font-family: var(--ow-font);outline:none}
 .form-group input:focus,.form-group select:focus{border-color:rgba(249,115,22,.5)}
 .form-group select option{background:var(--bg)}
-.submit-btn{width:100%;padding:14px;background:linear-gradient(90deg,var(--fire1),var(--fire2));border:none;border-radius:10px;color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:16px}
+.submit-btn{width:100%;padding:14px;background:linear-gradient(90deg,var(--fire1),var(--fire2));border:none;border-radius:10px;color:white;font-size:15px;font-weight:700;cursor:pointer;font-family: var(--ow-font);margin-top:16px}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed}
 #signup-result{margin-top:16px;padding:16px;border-radius:10px;font-size:13px;display:none}
 .key-display{background:#0d1117;border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:12px 16px;font-family:monospace;font-size:13px;color:var(--green);word-break:break-all;margin:8px 0}
@@ -73,22 +72,38 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:18px 4
 .cta-section{background:linear-gradient(135deg,rgba(249,115,22,.06),rgba(245,158,11,.03));border-top:1px solid rgba(249,115,22,.15);padding:64px 24px;text-align:center}
 .cta-section h2{font-size:1.8rem;font-weight:800;margin-bottom:12px}
 .cta-section p{color:var(--muted);margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto}
-
-footer{text-align:center;padding:32px;font-size:12px;color:var(--dim);border-top:1px solid var(--border)}
-footer a{color:var(--dim);text-decoration:none;margin:0 8px}
-@media(max-width:640px){nav{padding:14px 16px}.hero{padding:48px 16px 40px}.section{padding:40px 16px}.form-row{grid-template-columns:1fr}.nav-links{display:none}}
-</style>
+@media(max-width:640px){.hero{padding:48px 16px 40px}.section{padding:40px 16px}.form-row{grid-template-columns:1fr}}</style>
 </head>
 <body>
 
-<nav>
-  <a href="/" class="nav-logo">Offer<span class="wise">Wise</span></a>
-  <div class="nav-links">
-    <a href="/api/docs">API Docs</a>
-    <a href="/static/offerwise-enterprise-deck.pdf" target="_blank">Download Deck</a>
-    <a href="#get-access" class="nav-cta">Get API Access →</a>
+<!-- ow:header cta-href="#get-access" cta-label="Get API access" -->
+<header class="ow-nav">
+  <div class="ow-nav-inner">
+    <a href="/" class="ow-logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="ow-nav-links" aria-label="Primary">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/sample-analysis">Sample report</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/guides">Guides</a>
+    </nav>
+    <div class="ow-nav-actions" id="nav-actions">
+      <a href="/login" class="ow-btn ow-btn-ghost">Sign in</a>
+      <a href="#get-access" class="ow-btn ow-btn-light">Get API access</a>
+    </div>
+    <details class="ow-nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="ow-nav-menu-panel">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/sample-analysis">Sample report</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/guides">Guides</a>
+        <hr>
+        <a href="/login">Sign in</a>
+      </div>
+    </details>
   </div>
-</nav>
+</header>
+<!-- /ow:header -->
 
 <div class="hero">
   <div class="hero-tag">Enterprise API</div>
@@ -243,10 +258,70 @@ footer a{color:var(--dim);text-decoration:none;margin:0 8px}
   </div>
 </div>
 
-<footer>
-  <p>&copy; 2026 OfferWise AI. All rights reserved.</p>
-  <p><a href="/">Home</a><a href="/api/docs">API Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
+<!-- ow:footer -->
+<footer class="ow-footer">
+  <div class="ow-footer-inner">
+    <div class="ow-footer-grid">
+      <div class="ow-footer-brand">
+        <a href="/" class="ow-logo">Offer<span>Wise</span></a>
+        <p>Cross-checks the inspection against the seller's disclosure and tells you what to offer.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how-it-works">How it works</a></li>
+          <li><a href="/sample-analysis">Sample report</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/free-tools">Free tools</a></li>
+          <li><a href="/comparison">Benchmark</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/guides">Homebuyer guides</a></li>
+          <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
+          <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+          <li><a href="/risk">Bay Area risk reports</a></li>
+          <li><a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">Community</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Professionals</h4>
+        <ul>
+          <li><a href="/for-inspectors">Inspectors</a></li>
+          <li><a href="/for-agents">Agents</a></li>
+          <li><a href="/for-contractors">Contractors</a></li>
+          <li><a href="/for-appraisers">Appraisers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Enterprise</h4>
+        <ul>
+          <li><a href="/for-lenders">Lenders</a></li>
+          <li><a href="/for-title-companies">Title companies</a></li>
+          <li><a href="/for-insurance">Insurance</a></li>
+          <li><a href="/enterprise">Enterprise API</a></li>
+          <li><a href="/api/docs">API docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ow-footer-base">
+      <p>&copy; 2026 OfferWise. All rights reserved.</p>
+      <p>OfferScore&trade; Patent Pending. Not a substitute for a professional inspection.</p>
+    </div>
+  </div>
 </footer>
+<!-- /ow:footer -->
 
 <script>
 async function submitEnterprise() {
@@ -291,7 +366,7 @@ async function submitEnterprise() {
     result.style.border = '1px solid rgba(34,197,94,.3)';
     result.style.color = '#86efac';
     result.innerHTML = '<div style="font-weight:700;font-size:15px;margin-bottom:8px">Check your email.</div>' +
-      '<div style="font-size:13px;color:#94a3b8">We sent a login link to <strong style="color:#f1f5f9">' + email + '</strong>. ' +
+      '<div style="font-size:13px;color:var(--ow-text-2)">We sent a login link to <strong style="color:var(--ow-text)">' + email + '</strong>. ' +
       'Click it to access your dashboard and generate your API key. ' +
       'Your first 50 API calls are free.</div>';
 

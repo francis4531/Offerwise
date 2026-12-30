@@ -24,435 +24,45 @@
     <!-- Schema.org -->
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Property Risk Assessment: El Cerrito 94530", "description": "Is 94530 (El Cerrito, CA) safe to buy a home? Government data shows Grade C risk with $47,000 estimated exposure. FEMA flood zones, earthquake faults, wildfire severity \u2014 free risk check.", "author": {"@type": "Organization", "name": "OfferWise", "url": "https://www.getofferwise.ai"}, "publisher": {"@type": "Organization", "name": "OfferWise", "url": "https://www.getofferwise.ai"}, "mainEntityOfPage": "https://www.getofferwise.ai/risk/94530"}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is 94530 in a flood zone?", "acceptedAnswer": {"@type": "Answer", "text": "According to FEMA flood maps, 94530 (El Cerrito, CA) has flood zone designation: Minimal. Most properties are outside mapped flood zones, but localized risks may exist."}}, {"@type": "Question", "name": "What is the earthquake risk in El Cerrito?", "acceptedAnswer": {"@type": "Answer", "text": "El Cerrito (94530) is located < 1 mile from the Hayward Fault. Liquefaction risk is minimal in this area. Contra Costa County has experienced 18 FEMA disaster declarations since 2000."}}, {"@type": "Question", "name": "Is El Cerrito in a wildfire zone?", "acceptedAnswer": {"@type": "Answer", "text": "CAL FIRE has designated portions of El Cerrito as Moderate Fire Hazard Severity Zone. Homeowners in these areas may face higher insurance premiums and defensible space requirements."}}]}</script>
+    <!-- ow:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ow-ds.css">
+<!-- /ow:head -->
+    <link rel="stylesheet" href="/static/risk-page.css">
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        :root {
-            --grade-color: #ca8a04;
-            --grade-bg: #fefce8;
-            --slate-50: #f8fafc;
-            --slate-100: #f1f5f9;
-            --slate-200: #e2e8f0;
-            --slate-300: #cbd5e1;
-            --slate-400: #94a3b8;
-            --slate-500: #64748b;
-            --slate-600: #475569;
-            --slate-700: #334155;
-            --slate-800: #1e293b;
-            --slate-900: #0f172a;
-            --blue-600: #2563eb;
-            --blue-700: #1d4ed8;
-        }
-        
-        body {
-            font-family: 'DM Sans', -apple-system, sans-serif;
-            background: var(--slate-50);
-            color: var(--slate-800);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        /* NAV */
-        nav {
-            background: var(--slate-900);
-            padding: 14px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        nav .logo {
-            color: white;
-            font-weight: 700;
-            font-size: 18px;
-            text-decoration: none;
-            letter-spacing: -0.5px;
-        }
-        nav .logo span { color: #f97316; }
-        nav .cta-nav {
-            background: #2563eb;
-            color: white;
-            padding: 8px 18px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        nav .cta-nav:hover { background: #1d4ed8; }
-        
-        /* BREADCRUMB */
-        .breadcrumb {
-            max-width: 900px;
-            margin: 20px auto 0;
-            padding: 0 24px;
-            font-size: 13px;
-            color: var(--slate-400);
-        }
-        .breadcrumb a { color: var(--slate-500); text-decoration: none; }
-        .breadcrumb a:hover { text-decoration: underline; }
-        
-        /* HERO */
-        .hero {
-            max-width: 900px;
-            margin: 16px auto 0;
-            padding: 0 24px;
-        }
-        h1 {
-            font-size: clamp(28px, 4vw, 38px);
-            font-weight: 700;
-            letter-spacing: -1px;
-            line-height: 1.15;
-            color: var(--slate-900);
-            margin-bottom: 12px;
-        }
-        .hero-sub {
-            font-size: 17px;
-            color: var(--slate-600);
-            max-width: 640px;
-            margin-bottom: 28px;
-        }
-        
-        /* GRADE BANNER */
-        .grade-banner {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-        .grade-card {
-            background: white;
-            border: 1px solid var(--slate-200);
-            border-radius: 12px;
-            padding: 28px 32px;
-            display: flex;
-            gap: 32px;
-            align-items: center;
-            flex-wrap: wrap;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-        .grade-circle {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            background: var(--grade-bg);
-            border: 3px solid var(--grade-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 42px;
-            font-weight: 700;
-            color: var(--grade-color);
-            flex-shrink: 0;
-            font-family: 'DM Mono', monospace;
-        }
-        .grade-details { flex: 1; min-width: 200px; }
-        .grade-details h2 {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--slate-400);
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        .grade-exposure {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--grade-color);
-            letter-spacing: -1px;
-            font-family: 'DM Mono', monospace;
-        }
-        .grade-rank {
-            font-size: 14px;
-            color: var(--slate-500);
-            margin-top: 4px;
-        }
-        .grade-score {
-            text-align: center;
-            flex-shrink: 0;
-        }
-        .grade-score .score-num {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--slate-800);
-            font-family: 'DM Mono', monospace;
-        }
-        .grade-score .score-label {
-            font-size: 12px;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        /* RISK CARDS */
-        .risks-section {
-            max-width: 900px;
-            margin: 28px auto 0;
-            padding: 0 24px;
-        }
-        .risks-section h3 {
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--slate-400);
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-        .risk-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .risk-card {
-            background: white;
-            border: 1px solid var(--slate-200);
-            border-radius: 8px;
-            padding: 10px 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--slate-700);
-        }
-        .risk-icon { font-size: 18px; }
-        
-        /* DETAIL SECTION */
-        .detail-section {
-            max-width: 900px;
-            margin: 32px auto 0;
-            padding: 0 24px;
-        }
-        .detail-card {
-            background: white;
-            border: 1px solid var(--slate-200);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-        .detail-card h3 {
-            font-size: 16px;
-            font-weight: 600;
-            padding: 20px 24px 0;
-            color: var(--slate-800);
-        }
-        .detail-prose {
-            padding: 12px 24px 20px;
-            font-size: 15px;
-            color: var(--slate-600);
-            line-height: 1.7;
-        }
-        .data-table {
-            border-top: 1px solid var(--slate-100);
-        }
-        .data-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 14px 24px;
-            border-bottom: 1px solid var(--slate-100);
-            font-size: 14px;
-            gap: 16px;
-        }
-        .data-row:last-child { border-bottom: none; }
-        .data-label {
-            color: var(--slate-500);
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .data-value {
-            color: var(--slate-800);
-            font-weight: 600;
-            text-align: right;
-        }
-        
-        /* INSURANCE NOTE */
-        .insurance-note {
-            max-width: 900px;
-            margin: 28px auto 0;
-            padding: 0 24px;
-        }
-        .insurance-card {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 10px;
-            padding: 18px 22px;
-            font-size: 14px;
-            color: #92400e;
-            line-height: 1.6;
-        }
-        .insurance-card strong {
-            display: block;
-            margin-bottom: 4px;
-            color: #78350f;
-        }
-        
-        /* CTA */
-        .cta-section {
-            max-width: 900px;
-            margin: 40px auto 0;
-            padding: 0 24px;
-        }
-        .cta-card {
-            background: var(--slate-900);
-            border-radius: 14px;
-            padding: 36px 32px;
-            text-align: center;
-        }
-        .cta-card h3 {
-            color: white;
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            letter-spacing: -0.5px;
-        }
-        .cta-card p {
-            color: var(--slate-400);
-            font-size: 15px;
-            margin-bottom: 24px;
-            max-width: 480px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .cta-btn {
-            display: inline-block;
-            background: #2563eb;
-            color: white;
-            padding: 14px 36px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 16px;
-            font-weight: 600;
-            transition: background 0.2s, transform 0.15s;
-        }
-        .cta-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-        }
-        .cta-sub {
-            color: var(--slate-500);
-            font-size: 13px;
-            margin-top: 12px;
-        }
-        
-        /* FAQ */
-        .faq-section {
-            max-width: 900px;
-            margin: 48px auto 0;
-            padding: 0 24px;
-        }
-        .faq-section h2 {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            color: var(--slate-900);
-        }
-        .faq-item {
-            border-bottom: 1px solid var(--slate-200);
-            padding: 18px 0;
-        }
-        .faq-item:first-of-type { border-top: 1px solid var(--slate-200); }
-        .faq-q {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--slate-800);
-            margin-bottom: 8px;
-        }
-        .faq-a {
-            font-size: 15px;
-            color: var(--slate-600);
-            line-height: 1.7;
-        }
-        
-        /* NEARBY */
-        .nearby-section {
-            max-width: 900px;
-            margin: 48px auto 0;
-            padding: 0 24px;
-        }
-        .nearby-section h2 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 14px;
-            color: var(--slate-800);
-        }
-        .nearby-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .nearby-grid a {
-            background: white;
-            border: 1px solid var(--slate-200);
-            border-radius: 6px;
-            padding: 8px 14px;
-            font-size: 13px;
-            color: var(--slate-600);
-            text-decoration: none;
-            transition: border-color 0.2s;
-        }
-        .nearby-grid a:hover {
-            border-color: var(--blue-600);
-            color: var(--blue-600);
-        }
-        
-        /* FOOTER */
-        footer {
-            max-width: 900px;
-            margin: 60px auto 0;
-            padding: 30px 24px;
-            border-top: 1px solid var(--slate-200);
-            color: var(--slate-400);
-            font-size: 13px;
-            line-height: 1.8;
-        }
-        footer a { color: var(--slate-500); }
-        
-        /* SOURCES */
-        .sources {
-            max-width: 900px;
-            margin: 32px auto 0;
-            padding: 0 24px;
-        }
-        .sources details {
-            background: white;
-            border: 1px solid var(--slate-200);
-            border-radius: 8px;
-            padding: 14px 20px;
-        }
-        .sources summary {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--slate-600);
-            cursor: pointer;
-        }
-        .sources ul {
-            margin-top: 12px;
-            list-style: none;
-            padding: 0;
-        }
-        .sources li {
-            font-size: 13px;
-            color: var(--slate-500);
-            padding: 4px 0;
-        }
-        .sources li a { color: var(--blue-600); }
-        
-        @media (max-width: 640px) {
-            .grade-card { padding: 20px; gap: 20px; }
-            .grade-circle { width: 70px; height: 70px; font-size: 34px; }
-            .grade-exposure { font-size: 26px; }
-            .data-row { flex-direction: column; gap: 4px; }
-            .data-value { text-align: left; }
-        }
-    </style>
+    <style>:root { --grade-color: var(--ow-warn); --grade-bg: var(--ow-warn-soft); }</style>
 </head>
 <body>
-    <nav>
-        <a href="https://www.getofferwise.ai" class="logo">Offer<span>Wise</span></a>
-        <a href="https://www.getofferwise.ai/risk-check" class="cta-nav">Free Risk Check →</a>
+    <!-- ow:header -->
+<header class="ow-nav">
+  <div class="ow-nav-inner">
+    <a href="/" class="ow-logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="ow-nav-links" aria-label="Primary">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/sample-analysis">Sample report</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/guides">Guides</a>
     </nav>
+    <div class="ow-nav-actions" id="nav-actions">
+      <a href="/login" class="ow-btn ow-btn-ghost">Sign in</a>
+      <a href="/login?signup" class="ow-btn ow-btn-light">Start free</a>
+    </div>
+    <details class="ow-nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="ow-nav-menu-panel">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/sample-analysis">Sample report</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/guides">Guides</a>
+        <hr>
+        <a href="/login">Sign in</a>
+      </div>
+    </details>
+  </div>
+</header>
+<!-- /ow:header -->
     
     <div class="breadcrumb">
         <a href="https://www.getofferwise.ai">Home</a> / 
@@ -616,10 +226,74 @@
         </div>
     </div>
     
-    <footer>
+    <section class="risk-disclaimer">
         <p><strong>OfferWise</strong> — AI-powered property risk intelligence for homebuyers.</p>
         <p>Data sourced from FEMA, USGS, CAL FIRE, CGS, OpenFEMA, and EPA. Updated periodically. This report is for informational purposes only and does not constitute professional advice. Consult licensed professionals for insurance, legal, or real estate decisions.</p>
         <p><a href="https://www.getofferwise.ai">Home</a> · <a href="https://www.getofferwise.ai/risk-check">Free Risk Check</a> · <a href="https://www.getofferwise.ai/risk">All Risk Reports</a></p>
-    </footer>
+    </section>
+    <!-- ow:footer -->
+<footer class="ow-footer">
+  <div class="ow-footer-inner">
+    <div class="ow-footer-grid">
+      <div class="ow-footer-brand">
+        <a href="/" class="ow-logo">Offer<span>Wise</span></a>
+        <p>Cross-checks the inspection against the seller's disclosure and tells you what to offer.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how-it-works">How it works</a></li>
+          <li><a href="/sample-analysis">Sample report</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/free-tools">Free tools</a></li>
+          <li><a href="/comparison">Benchmark</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/guides">Homebuyer guides</a></li>
+          <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
+          <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+          <li><a href="/risk">Bay Area risk reports</a></li>
+          <li><a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">Community</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Professionals</h4>
+        <ul>
+          <li><a href="/for-inspectors">Inspectors</a></li>
+          <li><a href="/for-agents">Agents</a></li>
+          <li><a href="/for-contractors">Contractors</a></li>
+          <li><a href="/for-appraisers">Appraisers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Enterprise</h4>
+        <ul>
+          <li><a href="/for-lenders">Lenders</a></li>
+          <li><a href="/for-title-companies">Title companies</a></li>
+          <li><a href="/for-insurance">Insurance</a></li>
+          <li><a href="/enterprise">Enterprise API</a></li>
+          <li><a href="/api/docs">API docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ow-footer-base">
+      <p>&copy; 2026 OfferWise. All rights reserved.</p>
+      <p>OfferScore&trade; Patent Pending. Not a substitute for a professional inspection.</p>
+    </div>
+  </div>
+</footer>
+<!-- /ow:footer -->
 </body>
 </html>

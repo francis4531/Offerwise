@@ -8,7 +8,11 @@ A page opts in by containing marker pairs:
     <!-- ow:footer -->  ... <!-- /ow:footer -->   last thing before scripts
 
 Everything between a marker pair is replaced with the canonical markup
-below. Edit the shell HERE, then run:
+below. A page whose main call to action is not buyer signup (e.g. the
+professional landing pages) can retarget the header's primary button:
+
+    <!-- ow:header cta-href="#signup" cta-label="Join the network" -->
+ Edit the shell HERE, then run:
 
     python scripts/apply_shell.py            # rewrite opted-in pages
     python scripts/apply_shell.py --check    # exit 1 if any page drifted
@@ -77,6 +81,7 @@ FOOTER = """
           <li><a href="/sample-analysis">Sample report</a></li>
           <li><a href="/pricing">Pricing</a></li>
           <li><a href="/free-tools">Free tools</a></li>
+          <li><a href="/comparison">Benchmark</a></li>
         </ul>
       </div>
       <div>
@@ -84,8 +89,9 @@ FOOTER = """
         <ul>
           <li><a href="/guides">Homebuyer guides</a></li>
           <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
-          <li><a href="/guides/seller-disclosure-guide">Seller disclosures</a></li>
           <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+          <li><a href="/risk">Bay Area risk reports</a></li>
+          <li><a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">Community</a></li>
         </ul>
       </div>
       <div>
@@ -94,7 +100,17 @@ FOOTER = """
           <li><a href="/for-inspectors">Inspectors</a></li>
           <li><a href="/for-agents">Agents</a></li>
           <li><a href="/for-contractors">Contractors</a></li>
-          <li><a href="/enterprise">Enterprise</a></li>
+          <li><a href="/for-appraisers">Appraisers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Enterprise</h4>
+        <ul>
+          <li><a href="/for-lenders">Lenders</a></li>
+          <li><a href="/for-title-companies">Title companies</a></li>
+          <li><a href="/for-insurance">Insurance</a></li>
+          <li><a href="/enterprise">Enterprise API</a></li>
+          <li><a href="/api/docs">API docs</a></li>
         </ul>
       </div>
       <div>
@@ -120,7 +136,19 @@ STAMP_RE = re.compile(r"\?v=[^\"'\s>]*")
 
 
 def _block_re(name):
-    return re.compile(r"(<!-- ow:%s -->)([\s\S]*?)(<!-- /ow:%s -->)" % (name, name))
+    return re.compile(r"(<!-- ow:%s(?: [^>]*?)? -->)([\s\S]*?)(<!-- /ow:%s -->)" % (name, name))
+
+
+ATTR_RE = re.compile(r'([a-z-]+)="([^"]*)"')
+DEFAULT_CTA = '<a href="/login?signup" class="ow-btn ow-btn-light">Start free</a>'
+
+
+def _header_for(marker):
+    attrs = dict(ATTR_RE.findall(marker))
+    if "cta-href" not in attrs:
+        return HEADER
+    cta = '<a href="%s" class="ow-btn ow-btn-light">%s</a>' % (attrs["cta-href"], attrs.get("cta-label", "Get started"))
+    return HEADER.replace(DEFAULT_CTA, cta)
 
 
 def opted_in_pages():
@@ -132,7 +160,10 @@ def opted_in_pages():
 
 def render(txt):
     for name, body in BLOCKS.items():
-        txt = _block_re(name).sub(lambda m: m.group(1) + body + m.group(3), txt)
+        if name == "header":
+            txt = _block_re(name).sub(lambda m: m.group(1) + _header_for(m.group(1)) + m.group(3), txt)
+        else:
+            txt = _block_re(name).sub(lambda m: m.group(1) + body + m.group(3), txt)
     return txt
 
 
@@ -144,7 +175,7 @@ def main(argv):
     check = "--check" in argv
     drift, written = [], 0
     for f, txt in opted_in_pages():
-        missing = [n for n in BLOCKS if ("<!-- ow:%s -->" % n) not in txt]
+        missing = [n for n in BLOCKS if not re.search(r"<!-- ow:%s(?: [^>]*?)? -->" % n, txt)]
         if missing:
             drift.append("%s: missing markers %s" % (f.relative_to(ROOT), ", ".join(missing)))
             continue
