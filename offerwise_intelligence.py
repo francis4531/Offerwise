@@ -4,7 +4,7 @@ Complete pipeline from PDF documents to actionable insights
 """
 
 from model_config import SONNET
-from typing import Dict, Any, Optional, List
+from typing import Callable, Dict, Any, Optional, List
 from dataclasses import dataclass, asdict
 import json
 import logging
@@ -521,7 +521,8 @@ class OfferWiseIntelligence:
         property_price: float,
         buyer_profile: BuyerProfile,
         property_address: Optional[str] = None,
-        research_data: Optional[dict] = None
+        research_data: Optional[dict] = None,
+        research_resolver: Optional[Callable[[], Optional[dict]]] = None,
     ) -> PropertyAnalysis:
         """
         Complete end-to-end property analysis.
@@ -533,7 +534,12 @@ class OfferWiseIntelligence:
             buyer_profile: Buyer's preferences and constraints
             property_address: Property address (optional)
             research_data: External research from Property Research Agent (optional)
-            
+            research_resolver: Optional zero-arg callable returning research_data.
+                Called once, after document parsing and the cross-reference (the
+                first steps that need it), so the research agent runs in parallel
+                with the document work instead of before it. Overrides
+                research_data when it returns a value.
+
         Returns:
             PropertyAnalysis with all insights
         """
@@ -840,6 +846,18 @@ class OfferWiseIntelligence:
             inspection_doc
         )
         timing['cross_reference'] = time.time() - t0
+
+        # Research is first needed below (shadow run, public-records check,
+        # market intel). Resolve it now: it has been running in parallel.
+        if research_resolver is not None:
+            t0 = time.time()
+            try:
+                _resolved = research_resolver()
+                if _resolved is not None:
+                    research_data = _resolved
+            except Exception as _rr_e:
+                logger.warning(f"research resolver failed (continuing without): {_rr_e}")
+            timing['research_wait'] = time.time() - t0
 
         # Shadow-run the reasoning/ engine (flag OFFERWISE_REASONING_SHADOW, off by
         # default). Measures reasoning vs the live engine on real traffic — Layer A

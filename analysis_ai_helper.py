@@ -598,9 +598,10 @@ Return ONLY JSON:
             # alone, items the seller disclosed on page 4 came back as
             # "omissions" and were rendered as critical red flags. The
             # inspection is context only and stays an excerpt.
-            disclosure_excerpt = (seller_disclosure_text[:60000] if seller_disclosure_text
+            from ai_json import compact_text as _compact
+            disclosure_excerpt = (_compact(seller_disclosure_text)[:60000] if seller_disclosure_text
                                   else "(No disclosure provided)")
-            inspection_excerpt = inspection_report_text[:6000] if inspection_report_text else "(No inspection provided)"
+            inspection_excerpt = _compact(inspection_report_text)[:6000] if inspection_report_text else "(No inspection provided)"
             
             prompt = f"""You are an expert real estate analyst cross-referencing a seller's disclosure against independent government records.
 

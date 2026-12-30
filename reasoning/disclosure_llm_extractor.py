@@ -51,7 +51,9 @@ def _disclosure_addressable_ids(checklist_ids: List[str]) -> List[str]:
 
 def _build_prompt(addressable_ids: List[str], disclosure_text: str) -> str:
     ids_block = "\n".join(f"  - {i}" for i in addressable_ids)
-    text = disclosure_text[:60000]
+    # compact first: layout padding would otherwise eat most of the 60K budget
+    from ai_json import compact_text
+    text = compact_text(disclosure_text)[:60000]
     return f"""You are extracting what a home SELLER disclosed, from a US \
 residential real-estate seller-disclosure packet. This may be any state's form — \
 a California TDS/SPQ/NHD, a Texas TREC Seller's Disclosure Notice, a Washington \

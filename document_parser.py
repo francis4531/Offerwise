@@ -38,6 +38,167 @@ class IssueCategory(Enum):
     GENERAL = "general"
 
 
+
+# ── Inspection-findings read sharing (v5.89.369) ───────────────────────────────
+# Reading a report is the slowest step of an analysis (output-bound Sonnet calls,
+# ~1 min per chunk). The browser starts the read as soon as the buyer attaches
+# the report (POST /api/analyze/prefetch), so it usually finishes while they fill
+# in the address and price; /api/analyze then reuses it. Prefetched reads are
+# kept for _FINDINGS_TTL_S; reads made by an analysis are shared only while in
+# flight. Keyed by a hash of the compacted text, so only a read of the identical
+# document is reused. Per process (production runs one gunicorn worker); a miss
+# just reads live.
+import hashlib as _hashlib
+import threading as _threading
+import time as _time
+from collections import OrderedDict as _OrderedDict
+from concurrent.futures import Future as _Future
+
+_FINDINGS_TTL_S = 1800      # keep a finished read this long
+_FINDINGS_WAIT_S = 300      # how long /api/analyze waits for an in-flight read
+_FINDINGS_MAX = 64
+_findings_lock = _threading.Lock()
+_findings_cache = _OrderedDict()   # key -> (created_ts, Future[list|None])
+_prefetch_pool = None
+
+
+def _findings_key(text: str) -> str:
+    return _hashlib.sha256(text.encode('utf-8', 'ignore')).hexdigest()
+
+
+def _findings_claim(key: str):
+    """(future, owner). owner=True: no read of this text exists yet; the caller
+    must do it and call _findings_settle. owner=False: wait on the future."""
+    now = _time.time()
+    with _findings_lock:
+        for k, (ts, f) in list(_findings_cache.items()):
+            if f.done() and now - ts > _FINDINGS_TTL_S:
+                del _findings_cache[k]
+        hit = _findings_cache.get(key)
+        if hit is not None:
+            _findings_cache.move_to_end(key)
+            return hit[1], False
+        fut = _Future()
+        _findings_cache[key] = (now, fut)
+        while len(_findings_cache) > _FINDINGS_MAX:
+            _findings_cache.popitem(last=False)
+        return fut, True
+
+
+def _findings_settle(key: str, fut, result, keep: bool = False) -> None:
+    """Publish a read to anyone waiting on it. Only prefetched reads are kept
+    (keep=True) for later /api/analyze calls; a read made during an analysis is
+    shared only while in flight. Failures are never kept."""
+    import copy
+    if result is None or not keep:
+        with _findings_lock:
+            hit = _findings_cache.get(key)
+            if hit is not None and hit[1] is fut:
+                del _findings_cache[key]
+    if not fut.done():
+        fut.set_result(copy.deepcopy(result) if result is not None else None)
+
+
+def _current_app_or_none():
+    try:
+        from flask import current_app, has_app_context
+        return current_app._get_current_object() if has_app_context() else None
+    except Exception:
+        return None
+
+
+def _parallel_map(fn, items, max_workers: int):
+    """ThreadPoolExecutor.map that carries the Flask app context into the
+    workers, so per-call telemetry (AIParseEvent, cost tracking) still records."""
+    from concurrent.futures import ThreadPoolExecutor
+    app = _current_app_or_none()
+
+    def _wrapped(x):
+        if app is None:
+            return fn(x)
+        with app.app_context():
+            return fn(x)
+
+    with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix='ai_chunk') as ex:
+        return list(ex.map(_wrapped, items))
+
+
+def prefetch_inspection_findings(text: str) -> bool:
+    """Start the model's read of an inspection report in the background.
+
+    Returns True when a read was started, False when one already exists for this
+    text (finished or in flight) or no model is configured. Never raises."""
+    global _prefetch_pool
+    import os
+    try:
+        from ai_json import compact_text
+        if not text or not os.environ.get('ANTHROPIC_API_KEY'):
+            return False
+        body = compact_text(text.replace('\x00', ''))
+        if len(body) < 200:
+            return False
+        key = _findings_key(body)
+        fut, owner = _findings_claim(key)
+        if not owner:
+            return False
+        app = _current_app_or_none()
+
+        def _job():
+            result = None
+            try:
+                if app is not None:
+                    with app.app_context():
+                        result = DocumentParser()._ai_extract_findings_live(body)
+                else:
+                    result = DocumentParser()._ai_extract_findings_live(body)
+            except Exception as e:
+                logging.warning(f"🧠 AI prefetch failed: {e}")
+            finally:
+                _findings_settle(key, fut, result, keep=True)
+
+        with _findings_lock:
+            if _prefetch_pool is None:
+                from concurrent.futures import ThreadPoolExecutor
+                _prefetch_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='ai_prefetch')
+        _prefetch_pool.submit(_job)
+        return True
+    except Exception as e:
+        logging.warning(f"🧠 AI prefetch not started: {e}")
+        return False
+
+
+_RUN_BREAK_RE = re.compile(r'[\[\n]')
+
+
+def _finditer_from_run_starts(pattern: str, text: str):
+    """re.finditer(pattern, text, re.IGNORECASE) for the Yes/No checkbox patterns,
+    in linear instead of quadratic time. Yields exactly the same matches.
+
+    Those patterns start with ([^\[\n]+): a run of characters that are neither
+    '[' nor a newline. Browser-extracted text (pdf.js) puts a whole page on one
+    line, so a run can be thousands of characters long, and re.finditer retries
+    the pattern from EVERY position in it, each attempt scanning to the end of
+    the run: O(L^2) per page, ~4s on a real 19K-char disclosure, and the regex
+    engine holds the GIL the whole time.
+
+    Only one attempt per run is needed. If a match starts at position p inside a
+    run, a match also starts at p-1 (the leading group is one character longer),
+    so the leftmost match always starts where the run starts or where the scan
+    resumes after the previous match. If the attempt there fails, nothing in the
+    rest of that run can match, so we jump past the next '[' or newline."""
+    rx = re.compile(pattern, re.IGNORECASE)
+    pos, n = 0, len(text)
+    while pos < n:
+        m = rx.match(text, pos)
+        if m:
+            yield m
+            pos = m.end() if m.end() > pos else pos + 1
+            continue
+        brk = _RUN_BREAK_RE.search(text, pos)
+        if not brk:
+            return
+        pos = brk.end()
+
 @dataclass
 class InspectionFinding:
     """A single issue found during inspection"""
@@ -441,6 +602,7 @@ class DocumentParser:
     # context comfortably holds a full report; for very long documents we chunk
     # on page boundaries and concatenate the findings.
     AI_CHUNK_CHARS = 60000
+    AI_CHUNK_PARALLEL = 4   # chunks read concurrently (one report rarely has more)
 
     def _split_for_ai(self, text: str) -> List[str]:
         """Split on page markers into chunks of <= AI_CHUNK_CHARS. A document that
@@ -448,7 +610,8 @@ class DocumentParser:
         import re as _re
         if len(text) <= self.AI_CHUNK_CHARS:
             return [text]
-        pieces = _re.split(r'(?=\n*={3}\s*Page\s*\d+[^\n]*={3})', text)
+        # page markers: '=== Page N ===' (browser/pdf.js) or '--- Page N ---' (server)
+        pieces = _re.split(r'(?=\n*(?:={3}|-{3})\s*Page\s*\d+[^\n]*(?:={3}|-{3}))', text)
         chunks, cur = [], ''
         for piece in pieces:
             if not piece:
@@ -477,11 +640,17 @@ class DocumentParser:
           - []    -> the AI read the document and found NO defects. This is a real,
                      authoritative answer; the caller must NOT fall back.
           - [...] -> findings.
-        """
-        import os, json
 
-        # Strip NUL bytes and other control characters that break JSON/DB
-        text = text.replace('\x00', '')
+        Latency (v5.89.369): a prefetch started when the buyer attaches the
+        report (see prefetch_inspection_findings) is awaited/reused instead of
+        repeated, as is a concurrent read of the same text.
+        """
+        import os, copy
+        from ai_json import compact_text
+
+        # Strip NUL bytes and other control characters that break JSON/DB, and
+        # layout padding that only costs tokens.
+        text = compact_text(text.replace('\x00', ''))
 
         # v5.89.355: distinguish "no reader configured" from "the reader was
         # called and failed". Only the first may fall back to the keyword
@@ -489,35 +658,75 @@ class DocumentParser:
         # configured system yields ZERO findings and a low-confidence report;
         # the keyword parser is the path that fabricated the Edgemont findings.
         self._last_ai_failure = None
-        api_key = os.environ.get('ANTHROPIC_API_KEY')
-        if not api_key:
+        if not os.environ.get('ANTHROPIC_API_KEY'):
             self._last_ai_failure = 'no_key'
             return None
 
+        key = _findings_key(text)
+        fut, owner = _findings_claim(key)
+        if not owner:
+            # Another thread (an upload-time prefetch, or a concurrent run) is
+            # reading this exact text. Wait for it rather than paying twice.
+            try:
+                cached = fut.result(timeout=_FINDINGS_WAIT_S)
+            except Exception:
+                cached = None
+            if cached is not None:
+                logging.info(f"🧠 AI parser: reused findings for this report ({len(cached)} findings)")
+                return copy.deepcopy(cached)
+            # The other read failed or timed out: read it ourselves, uncached.
+            return self._ai_extract_findings_live(text)
+
+        result = None
         try:
-            import anthropic
-            client = anthropic.Anthropic(api_key=api_key)
+            result = self._ai_extract_findings_live(text)
+        finally:
+            _findings_settle(key, fut, result)
+        return copy.deepcopy(result) if result is not None else None
+
+    def _ai_extract_findings_live(self, text: str) -> Optional[List[InspectionFinding]]:
+        """One read of `text` by the model. Chunks run in parallel: the wait is
+        the slowest chunk, not the sum (each chunk is an output-bound call of up
+        to 8,000 tokens, ~1 minute)."""
+        try:
+            import anthropic, os
+            client = anthropic.Anthropic(api_key=os.environ.get('ANTHROPIC_API_KEY'))
         except Exception:
             self._last_ai_failure = 'no_key'
             return None
 
         chunks = self._split_for_ai(text)
+        total = len(chunks)
+
+        def _run(idx_chunk):
+            idx, chunk = idx_chunk
+            try:
+                return self._ai_extract_chunk(client, chunk, idx, total)
+            except Exception as e:
+                logging.warning(f"🧠 AI parser: chunk {idx}/{total} raised {e}")
+                return None
+
+        if total == 1:
+            parts = [_run((1, chunks[0]))]
+        else:
+            parts = list(_parallel_map(_run, list(enumerate(chunks, 1)),
+                                       max_workers=min(total, self.AI_CHUNK_PARALLEL)))
+
         results: List[InspectionFinding] = []
         ok_chunks = 0
-        for idx, chunk in enumerate(chunks, 1):
-            part = self._ai_extract_chunk(client, chunk, idx, len(chunks))
+        for idx, part in enumerate(parts, 1):
             if part is None:
-                logging.warning(f"🧠 AI parser: chunk {idx}/{len(chunks)} failed")
+                logging.warning(f"🧠 AI parser: chunk {idx}/{total} failed")
                 continue
             ok_chunks += 1
             results.extend(part)
         if ok_chunks == 0:
             self._last_ai_failure = 'call_failed'
             return None
-        if ok_chunks < len(chunks):
-            logging.warning(f"🧠 AI parser: only {ok_chunks}/{len(chunks)} chunks read — "
+        if ok_chunks < total:
+            logging.warning(f"🧠 AI parser: only {ok_chunks}/{total} chunks read — "
                             f"findings may be incomplete (no rules fallback: it fabricates)")
-        logging.info(f"🧠 AI document parsing: {len(results)} findings across {len(chunks)} chunk(s)")
+        logging.info(f"🧠 AI document parsing: {len(results)} findings across {total} chunk(s)")
         return results
 
     def _ai_extract_chunk(self, client, text: str, chunk_idx: int = 1,
@@ -1414,9 +1623,19 @@ INSPECTION REPORT:
             page_num: Page number for source tracking
         """
         items = []
-        
+
+        # Collapse layout padding first. Server-extracted text (pdfplumber layout
+        # mode) pads lines with long runs of spaces, and the Format 2 patterns
+        # below start with ([^\[\n]+)\s* -- two pieces that can both match a
+        # space -- so each padding run backtracks quadratically (~0.6s per
+        # pattern on a 44-page report even with the run-start scan). Words,
+        # line breaks and page markers are unchanged.
+        text = re.sub(r'[ \t\u00a0]+', ' ', text or '')
+
         # Look for checkbox patterns - MULTIPLE FORMATS
-        
+        # Formats 1 & 2 are scanned with _finditer_from_run_starts (linear time,
+        # identical matches to re.finditer) -- see its docstring.
+
         # Format 1: Question [X] Yes [ ] No or [ ] Yes [X] No (traditional)
         yes_pattern1 = r'([^\[\n]+)[\[\(]([Xx✓✔])[\]\)]\s*(?:Yes|Y)\s*[\[\(]\s*[\]\)]\s*(?:No|N)'
         no_pattern1 = r'([^\[\n]+)[\[\(]\s*[\]\)]\s*(?:Yes|Y)\s*[\[\(]([Xx✓✔])[\]\)]\s*(?:No|N)'
@@ -1433,7 +1652,7 @@ INSPECTION REPORT:
         
         # Extract Format 1 & 2 (Yes/No pairs)
         for pattern in [yes_pattern1, yes_pattern2]:
-            for match in re.finditer(pattern, text, re.IGNORECASE):
+            for match in _finditer_from_run_starts(pattern, text):
                 question = match.group(1).strip()
                 if len(question) > 15:
                     items.append(DisclosureItem(
@@ -1446,7 +1665,7 @@ INSPECTION REPORT:
                     ))
         
         for pattern in [no_pattern1, no_pattern2]:
-            for match in re.finditer(pattern, text, re.IGNORECASE):
+            for match in _finditer_from_run_starts(pattern, text):
                 question = match.group(1).strip()
                 if len(question) > 15:
                     items.append(DisclosureItem(

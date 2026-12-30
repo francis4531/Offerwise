@@ -2738,6 +2738,17 @@
                   setTimeout(() => setUploadingDisclosure(false), 500);
                 } else {
                   setInspectionText(extractedText);
+                  // Start the server's read of the report now (the slowest step of an
+                  // analysis) so it is usually done by the time Analyze is clicked.
+                  // Fire-and-forget: /api/analyze reads it itself if this did not run.
+                  try {
+                    fetch('/api/analyze/prefetch', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ inspection_report_text: extractedText })
+                    }).catch(() => {});
+                  } catch (e) { /* never block the upload on this */ }
                   setInspectionFile({
                     name: file.name,
                     size: file.size,

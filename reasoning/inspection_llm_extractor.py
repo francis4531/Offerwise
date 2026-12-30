@@ -48,7 +48,9 @@ _SEVERITY_RANK = {"clean": 0, "minor": 1, "moderate": 2, "major": 3, "critical":
 def _build_prompt(checklist_ids: List[str], report_text: str) -> str:
     ids_block = "\n".join(f"  - {i}" for i in checklist_ids)
     # cap the report text to keep the call bounded; findings cluster early/mid
-    text = report_text[:60000]
+    # compact first: layout padding would otherwise eat most of the 60K budget
+    from ai_json import compact_text
+    text = compact_text(report_text)[:60000]
     return f"""You are extracting structured findings from a home inspection report. The \
 report may be in ANY vendor's format (narrative prose, rating tables, numbered \
 sections — it varies). Read the report and map each genuine finding to the SINGLE \

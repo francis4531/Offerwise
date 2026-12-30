@@ -251,6 +251,30 @@ def _analysis_cleanup():
             _ANALYSIS_JOBS.pop(k, None)
 
 
+@analysis_bp.route('/api/analyze/prefetch', methods=['POST'])
+@_api_login_required
+@validate_origin
+@_limiter.limit("30 per hour")
+def analyze_prefetch():
+    """Start reading the inspection report as soon as the buyer attaches it.
+
+    The model's read of the report is the slowest step of an analysis. The
+    browser calls this the moment the inspection text is extracted, so the read
+    usually finishes while the buyer enters the address and price; /api/analyze
+    then reuses it (document_parser keys it by a hash of the identical text).
+    Same text the buyer is about to submit, same gate as /api/analyze: only
+    users who could run an analysis now (credits > 0). Fire-and-forget."""
+    if (current_user.analysis_credits or 0) <= 0:
+        return jsonify({'started': False, 'reason': 'no_credits'}), 202
+    data = request.get_json(silent=True) or {}
+    text = data.get('inspection_report_text') or ''
+    if not isinstance(text, str) or len(text) > 2_000_000:
+        return jsonify({'started': False, 'reason': 'invalid'}), 400
+    from document_parser import prefetch_inspection_findings
+    started = prefetch_inspection_findings(text)
+    return jsonify({'started': started}), 202
+
+
 @analysis_bp.route('/api/analyze/async', methods=['POST'])
 @_api_login_required
 @validate_origin
@@ -781,6 +805,9 @@ def analyze_property():
                         logging.warning(f"[MARKET] ⚡ Fast market fetch: AVM=${_avm.get('price',0):,} comps={len(_comps)}")
                 except Exception as _fme:
                     logging.warning(f"[MARKET] Fast market fetch failed: {_fme}")
+            research_future = None
+            _research_executor = None
+            _research_deadline = 0.0
             if property_address and len(property_address) >= 15:
                 def _run_research(addr):
                     try:
@@ -814,32 +841,59 @@ def analyze_property():
                 
                 _research_executor = ThreadPoolExecutor(max_workers=1)
                 research_future = _research_executor.submit(_run_research, property_address)
+                import time as _time_rs
+                _research_deadline = _time_rs.time() + 25
                 logging.info(f"🤖 Research agent started for: {property_address[:50]}")
-                
-                # Wait for research to complete (needed for AI cross-referencing)
-                try:
+
+            # v5.89.369: do NOT block here. The research agent (public records,
+            # market data, Sonnet synthesis) used to be awaited for up to 25s
+            # before any document work began, although nothing before the
+            # cross-reference step uses it. The engine now resolves it right
+            # where it is first needed (research_resolver), so it runs in
+            # parallel with document parsing. Same 25s budget, counted from when
+            # research STARTED, so after a long parse there is usually no wait.
+            _rs = {'done': False, 'raw': None, 'eff': None}
+
+            def _resolve_research():
+                if _rs['done']:
+                    return _rs['eff']
+                _rs['done'] = True
+                raw = None
+                if research_future is not None:
                     import time as _time_rw
                     _rw_t0 = _time_rw.time()
-                    research_data = research_future.result(timeout=25)
+                    try:
+                        raw = research_future.result(timeout=max(0.0, _research_deadline - _rw_t0))
+                        if raw:
+                            logging.warning(f"[MARKET] 🤖 Research complete: {raw.get('tools_succeeded', 0)} tools in {raw.get('research_time_ms', 0)}ms")
+                            tool_results = raw.get('tool_results', [])
+                            rc = next((t for t in tool_results if t.get('tool_name') == 'rentcast'), None)
+                            ms = next((t for t in tool_results if t.get('tool_name') == 'market_stats'), None)
+                            logging.warning(f"[MARKET] 🏠 RentCast: {rc.get('status') if rc else 'not run'} AVM={rc.get('data', {}).get('avm_price', 0) if rc and rc.get('data') else 0}")
+                            logging.warning(f"[MARKET] 📊 MarketStats: {ms.get('status') if ms else 'not run'}")
+                    except FuturesTimeoutError:
+                        logging.warning("🤖 Research timed out (25s budget) — proceeding without")
+                    except Exception as e:
+                        logging.warning(f"🤖 Research failed: {e}")
+                    finally:
+                        if _research_executor is not None:
+                            _research_executor.shutdown(wait=False)
                     try:
                         from ai_json import record_stage_timing
                         record_stage_timing('research_wait', (_time_rw.time() - _rw_t0) * 1000.0)
                     except Exception:
                         pass
-                    if research_data:
-                        logging.warning(f"[MARKET] 🤖 Research complete: {research_data.get('tools_succeeded', 0)} tools in {research_data.get('research_time_ms', 0)}ms")
-                        tool_results = research_data.get('tool_results', [])
-                        rc = next((t for t in tool_results if t.get('tool_name') == 'rentcast'), None)
-                        ms = next((t for t in tool_results if t.get('tool_name') == 'market_stats'), None)
-                        logging.warning(f"[MARKET] 🏠 RentCast: {rc.get('status') if rc else 'not run'} AVM={rc.get('data', {}).get('avm_price', 0) if rc and rc.get('data') else 0}")
-                        logging.warning(f"[MARKET] 📊 MarketStats: {ms.get('status') if ms else 'not run'}")
-                except FuturesTimeoutError:
-                    logging.warning("🤖 Research timed out after 25s — proceeding without")
-                except Exception as e:
-                    logging.warning(f"🤖 Research failed: {e}")
-                finally:
-                    _research_executor.shutdown(wait=False)
-            
+                # Use fast market data if full research timed out or failed
+                eff = raw or _fast_market_data
+                if _fast_market_data and raw:
+                    _full_tools = {t.get('tool_name') for t in (raw.get('tool_results') or [])}
+                    for _ft in (_fast_market_data.get('tool_results') or []):
+                        if _ft.get('tool_name') not in _full_tools:
+                            raw['tool_results'].append(_ft)
+                    eff = raw
+                _rs['raw'], _rs['eff'] = raw, eff
+                return eff
+
             # ── FEATURE 6: SSE progress — emit real phase updates ──
             import uuid as _uuid
             sse_job_id = _uuid.uuid4().hex
@@ -848,15 +902,6 @@ def analyze_property():
                 _sp = set_analysis_progress
             except Exception:
                 _sp = lambda jid, phase, msg, pct: None
-
-            # Use fast market data if full research timed out or failed
-            _effective_research = research_data or _fast_market_data
-            if _fast_market_data and research_data:
-                _full_tools = {t.get('tool_name') for t in (research_data.get('tool_results') or [])}
-                for _ft in (_fast_market_data.get('tool_results') or []):
-                    if _ft.get('tool_name') not in _full_tools:
-                        research_data['tool_results'].append(_ft)
-                _effective_research = research_data
 
             # ── BRANCH ON ANALYSIS DEPTH ──────────────────────────────────────
             # address_only:     skip intelligence engine entirely — return research data only
@@ -868,6 +913,8 @@ def analyze_property():
                 # No documents — build result dict from research data only.
                 # No Anthropic API calls, no document parsing, no offer strategy.
                 logging.info("📍 Address-only analysis — skipping intelligence engine")
+                _effective_research = _resolve_research()
+                research_data = _rs['raw']
                 _sp(sse_job_id, 'research', 'Querying public records...', 40)
                 _sp(sse_job_id, 'complete', 'Analysis complete!', 100)
 
@@ -976,8 +1023,10 @@ def analyze_property():
                     property_price=price_to_use,
                     buyer_profile=buyer_profile,
                     property_address=property_address,
-                    research_data=_effective_research
+                    research_resolver=_resolve_research,
                 )
+                _resolve_research()          # no-op unless the engine never needed it
+                research_data = _rs['raw']
 
                 _sp(sse_job_id, 'complete', 'Analysis complete!', 100)
                 logging.info("✅ Intelligence analysis complete")
