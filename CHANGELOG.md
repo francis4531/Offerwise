@@ -1,3 +1,14 @@
+## v5.89.368 - Design system v4, stage 3: the signed-in app and account pages
+
+1. The app, results report, account/settings, dashboard, login, onboarding, contact, compare, checkout, payment and error pages move onto the v4 palette: legacy blue links, buttons, spinners and focus rings become the orange accent; navy/slate surfaces become near-black; dim greys are lifted to pass WCAG AA on dark backgrounds.
+2. One font: Inter replaces DM Sans and DM Serif Display in the app, the results theme and the Scout assistant (whose headings get Inter weights instead of thin serif ones).
+3. `static/ow-system.css` (v3) tokens now match v4: orange accent instead of blue, and `--text-3` lifted from #666, which failed contrast.
+4. Shared scripts follow: the cookie banner and AI-disclaimer box (`compliance.js`), Scout (`ask-widget.js`) and exit feedback.
+5. Report light mode fixes: cards and rows that showed as grey slabs, the invisible "Offer" in the logo, the hidden Top button label and the near-invisible selected tab now read correctly on white; light-mode muted text and the printable letter use darker greys so they keep AA contrast.
+6. OfferWatch "info" alerts in settings are neutral grey rather than the accent, so they no longer look more urgent than warnings.
+7. Login logo drops the leftover " AI".
+8. New `scripts/ds_retheme.py` (hex-to-hex recolor for app-style pages, safe for JS that appends alpha to hex strings); `test_design_system.py` gains 5 stage-3 guards.
+
 ## v5.89.367 - Design system v4: one look across the public site
 
 1. New `static/ow-ds.css`: one set of design tokens (Inter, near-black surfaces, one orange accent, green/amber/red for status only, text colors that pass WCAG AA) plus the shared header, phone menu and footer.
