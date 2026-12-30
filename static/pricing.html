@@ -13,26 +13,30 @@
 <meta property="og:title" content="OfferWise Pricing">
 <meta property="og:description" content="Start free. Plans from $9/month. Every plan includes the complete OfferWise report.">
 <meta property="og:url" content="https://www.getofferwise.ai/pricing">
+<!-- ow:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ow-ds.css">
+<!-- /ow:head -->
 <style>
 /* v5.89.366: pricing page redesign. One font, one accent, near-black.
    Plans compare on volume only, because that is the only thing that
    differs between them in code: every plan ships the full product. */
 :root {
-  --bg: #09090b;
-  --surface: #111113;
-  --surface-2: #17171a;
-  --line: rgba(255,255,255,0.07);
-  --line-2: rgba(255,255,255,0.12);
-  --text: #f4f4f5;
-  --text-2: #a1a1aa;
-  --text-3: #8a8a93;
-  --accent: #f97316;
-  --accent-2: #fb923c;
-  --accent-soft: rgba(249,115,22,0.10);
-  --ok: #4ade80;
+  /* v4 tokens live in /static/ow-ds.css; local names alias them */
+  --bg: var(--ow-bg);
+  --surface: var(--ow-surface);
+  --surface-2: var(--ow-surface-2);
+  --line: var(--ow-line);
+  --line-2: var(--ow-line-2);
+  --text: var(--ow-text);
+  --text-2: var(--ow-text-2);
+  --text-3: var(--ow-text-3);
+  --accent: var(--ow-accent);
+  --accent-2: var(--ow-accent-2);
+  --accent-soft: var(--ow-accent-soft);
+  --ok: var(--ow-ok);
   --radius: 14px;
   --maxw: 1160px;
 }
@@ -48,21 +52,7 @@ a { color: inherit; text-decoration: none; }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* Nav */
-.nav {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(9,9,11,0.78);
-  backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 20px; }
-.logo { font-weight: 700; font-size: 19px; letter-spacing: -0.02em; white-space: nowrap; }
-.logo span { color: var(--accent); }
-.nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; color: var(--text-2); }
-.nav-links a:hover { color: var(--text); }
-.nav-links a[aria-current="page"] { color: var(--text); }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
-
+/* Header and footer: shared shell, see /static/ow-ds.css */
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -211,10 +201,6 @@ table.compare { width: 100%; border-collapse: collapse; min-width: 640px; font-s
 .closing h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: -0.035em; line-height: 1.08; font-weight: 700; }
 .closing p { margin: 14px auto 28px; color: var(--text-2); max-width: 480px; }
 .closing .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-footer { border-top: 1px solid var(--line); padding: 36px 0 44px; color: var(--text-3); font-size: 13px; }
-footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
-footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
-footer nav a:hover { color: var(--text); }
 
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: all .25s; background: #1c1c20; border: 1px solid var(--line-2); color: var(--text); padding: 12px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); z-index: 100; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -231,7 +217,6 @@ footer nav a:hover { color: var(--text); }
 }
 @media (max-width: 768px) {
   .wrap { padding: 0 20px; }
-  .nav-links { display: none; }
   .hero { padding: 64px 0 40px; }
   .hero p.lead { font-size: 16.5px; }
   section.block { padding-top: 80px; }
@@ -252,31 +237,42 @@ footer nav a:hover { color: var(--text); }
   .plan-desc { min-height: 0; }
   .pros { grid-template-columns: minmax(0, 1fr); }
   .pro { min-height: 0; }
-  .nav-actions .btn-ghost { display: none; }
   .stats { grid-template-columns: minmax(0, 1fr); }
   .faq details p { padding-right: 0; }
   .btn { min-height: 48px; }
-  footer .wrap { flex-direction: column; align-items: flex-start; }
 }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a href="/" class="logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
-    <nav class="nav-links" aria-label="Primary">
+<!-- ow:header -->
+<header class="ow-nav">
+  <div class="ow-nav-inner">
+    <a href="/" class="ow-logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="ow-nav-links" aria-label="Primary">
       <a href="/#how-it-works">How it works</a>
       <a href="/sample-analysis">Sample report</a>
-      <a href="/pricing" aria-current="page">Pricing</a>
+      <a href="/pricing">Pricing</a>
       <a href="/guides">Guides</a>
     </nav>
-    <div class="nav-actions" id="nav-actions">
-      <a href="/login" class="btn btn-ghost">Sign in</a>
-      <a href="/login?signup" class="btn btn-light">Start free</a>
+    <div class="ow-nav-actions" id="nav-actions">
+      <a href="/login" class="ow-btn ow-btn-ghost">Sign in</a>
+      <a href="/login?signup" class="ow-btn ow-btn-light">Start free</a>
     </div>
+    <details class="ow-nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="ow-nav-menu-panel">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/sample-analysis">Sample report</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/guides">Guides</a>
+        <hr>
+        <a href="/login">Sign in</a>
+      </div>
+    </details>
   </div>
 </header>
+<!-- /ow:header -->
 
 <main>
   <section class="hero">
@@ -485,17 +481,58 @@ footer nav a:hover { color: var(--text); }
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div>&copy; 2026 OfferWise &nbsp;·&nbsp; OfferScore&trade; Patent Pending</div>
-    <nav aria-label="Footer">
-      <a href="/terms">Terms</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/disclaimer">Disclaimer</a>
-      <a href="/contact">Contact</a>
-    </nav>
+<!-- ow:footer -->
+<footer class="ow-footer">
+  <div class="ow-footer-inner">
+    <div class="ow-footer-grid">
+      <div class="ow-footer-brand">
+        <a href="/" class="ow-logo">Offer<span>Wise</span></a>
+        <p>Cross-checks the inspection against the seller's disclosure and tells you what to offer.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how-it-works">How it works</a></li>
+          <li><a href="/sample-analysis">Sample report</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/free-tools">Free tools</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/guides">Homebuyer guides</a></li>
+          <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
+          <li><a href="/guides/seller-disclosure-guide">Seller disclosures</a></li>
+          <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Professionals</h4>
+        <ul>
+          <li><a href="/for-inspectors">Inspectors</a></li>
+          <li><a href="/for-agents">Agents</a></li>
+          <li><a href="/for-contractors">Contractors</a></li>
+          <li><a href="/enterprise">Enterprise</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ow-footer-base">
+      <p>&copy; 2026 OfferWise. All rights reserved.</p>
+      <p>OfferScore&trade; Patent Pending. Not a substitute for a professional inspection.</p>
+    </div>
   </div>
 </footer>
+<!-- /ow:footer -->
 
 <div class="toast" id="toast" role="alert"></div>
 
@@ -562,7 +599,7 @@ footer nav a:hover { color: var(--text); }
 
   function applyAuth() {
     document.getElementById('nav-actions').innerHTML =
-      '<a href="/settings" class="btn btn-ghost">Account</a><a href="/app" class="btn btn-light">Open app</a>';
+      '<a href="/settings" class="ow-btn ow-btn-ghost">Account</a><a href="/app" class="ow-btn ow-btn-light">Open app</a>';
     var closing = document.getElementById('closing-cta');
     closing.href = '/app'; closing.textContent = 'Analyze a property';
     var free = document.querySelector('[data-cta="free"]');

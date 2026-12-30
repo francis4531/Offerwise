@@ -7,13 +7,16 @@
 <meta name="description" content="What natural hazard disclosures mean for home buyers — flood zones, earthquake risk, wildfire areas, and how they affect your offer, insurance, and long-term costs.">
 <link rel="canonical" href="https://www.getofferwise.ai/guides/natural-hazard-disclosure">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Natural Hazard Disclosures: Earthquake, Flood & Fire Risk for Home Buyers","description":"Complete guide to natural hazard disclosures for home buyers nationwide","author":{"@type":"Organization","name":"OfferWise"},"publisher":{"@type":"Organization","name":"OfferWise","url":"https://www.getofferwise.ai"},"datePublished":"2026-03-29","dateModified":"2026-03-29"}</script>
-<style>
-:root{--bg:#0f172a;--surface:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#3b82f6;--green:#22c55e;--amber:#fbbf24;--red:#ef4444;--border:#334155}
+<!-- ow:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ow-ds.css">
+<!-- /ow:head -->
+    <style>
+:root{--bg:var(--ow-bg);--surface:var(--ow-surface);--text:var(--ow-text);--muted:var(--ow-text-2);--accent:var(--ow-accent);--green:var(--ow-ok);--amber:var(--ow-warn);--red:var(--ow-bad);--border:var(--ow-line-2)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
-header{background:var(--surface);padding:16px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-.header-inner{max-width:800px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:1.4rem;font-weight:800;color:var(--text);text-decoration:none}.logo span{color:#f97316}
 .cta-btn{background:var(--accent);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
 article{max-width:800px;margin:0 auto;padding:48px 24px 96px}
 .breadcrumb{color:var(--muted);font-size:13px;margin-bottom:24px}.breadcrumb a{color:var(--accent);text-decoration:none}
@@ -22,10 +25,10 @@ h1{font-size:2.2rem;font-weight:800;line-height:1.2;margin-bottom:16px}
 .meta{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-bottom:40px}
 h2{font-size:1.45rem;font-weight:700;margin:40px 0 14px}
 h3{font-size:1.1rem;font-weight:700;margin:28px 0 10px;color:var(--accent)}
-p{margin-bottom:16px;color:#cbd5e1}
-ul,ol{margin:0 0 16px 24px;color:#cbd5e1}
+p{margin-bottom:16px;color:#d4d4d8}
+ul,ol{margin:0 0 16px 24px;color:#d4d4d8}
 li{margin-bottom:8px}
-.callout{background:rgba(59,130,246,.08);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin:24px 0}
+.callout{background:rgba(249,115,22,.08);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin:24px 0}
 .callout.warning{background:rgba(245,158,11,.08);border-left-color:var(--amber)}
 .callout.danger{background:rgba(239,68,68,.08);border-left-color:var(--red)}
 .hazard-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:24px 0}
@@ -35,19 +38,48 @@ li{margin-bottom:8px}
 .hazard-card p{font-size:12px;color:var(--muted);margin:0}
 .impact-table{width:100%;border-collapse:collapse;margin:20px 0}
 .impact-table th{background:var(--surface);padding:10px 14px;text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border)}
-.impact-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;color:#cbd5e1;vertical-align:top}
-.tool-cta{background:linear-gradient(135deg,#1e3a5f,#1e293b);border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:28px 32px;margin:40px 0;text-align:center}
+.impact-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;color:#d4d4d8;vertical-align:top}
+.tool-cta{background:linear-gradient(135deg,var(--ow-surface-3),var(--ow-surface));border:1px solid rgba(249,115,22,.3);border-radius:12px;padding:28px 32px;margin:40px 0;text-align:center}
 .tool-cta h3{color:var(--text);font-size:1.2rem;margin:0 0 8px}
 .tool-cta p{color:var(--muted);margin-bottom:20px;font-size:14px}
 .tool-cta a{background:var(--accent);color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px}
-footer{background:var(--surface);padding:32px 24px;text-align:center;border-top:1px solid var(--border)}
-footer p{color:var(--muted);font-size:13px}
-footer a{color:var(--accent);text-decoration:none;margin:0 10px}
 @media(max-width:640px){h1{font-size:1.75rem}.hazard-grid{grid-template-columns:1fr}article{padding:32px 16px 64px}}
-</style>
+        /* ow-table-scroll: wide tables scroll inside the column on phones */
+        @media (max-width: 640px) { article table, main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; } }
+    
+        /* ow-wrap-words: long words and URLs wrap instead of widening the page */
+        article, main { overflow-wrap: break-word; }
+    </style>
 </head>
 <body>
-<header><div class="header-inner"><a href="/" class="logo">Offer<span>Wise</span></a><a href="/risk-check" class="cta-btn">Check Property Risk →</a></div></header>
+<!-- ow:header -->
+<header class="ow-nav">
+  <div class="ow-nav-inner">
+    <a href="/" class="ow-logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="ow-nav-links" aria-label="Primary">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/sample-analysis">Sample report</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/guides">Guides</a>
+    </nav>
+    <div class="ow-nav-actions" id="nav-actions">
+      <a href="/login" class="ow-btn ow-btn-ghost">Sign in</a>
+      <a href="/login?signup" class="ow-btn ow-btn-light">Start free</a>
+    </div>
+    <details class="ow-nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="ow-nav-menu-panel">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/sample-analysis">Sample report</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/guides">Guides</a>
+        <hr>
+        <a href="/login">Sign in</a>
+      </div>
+    </details>
+  </div>
+</header>
+<!-- /ow:header -->
 <article>
 <div class="breadcrumb"><a href="/">OfferWise</a> › <a href="/guides">Guides</a> › Natural Hazard Disclosure</div>
 <h1>Natural Hazard Disclosures: Earthquake, Flood & Fire Risk for Home Buyers</h1>
@@ -134,6 +166,57 @@ footer a{color:var(--accent);text-decoration:none;margin:0 10px}
 <h3>What if the seller didn't disclose a hazard zone?</h3>
 <p>In most states, sellers are required to disclose known natural hazard zone designations. If you discover at closing — or after — that a hazard zone wasn't disclosed and you can show the seller knew, you may have legal recourse. Always run your own verification through FEMA and your state's hazard maps regardless of what the disclosure says.</p>
 </article>
-<footer><p><a href="/">OfferWise</a> · <a href="/guides">All Guides</a> · <a href="/risk-check">Risk Check</a> · <a href="/analyze">Full Analysis</a></p><p style="margin-top:12px">© 2026 OfferWise AI · AI-powered home offer analysis for buyers nationwide</p></footer>
+<!-- ow:footer -->
+<footer class="ow-footer">
+  <div class="ow-footer-inner">
+    <div class="ow-footer-grid">
+      <div class="ow-footer-brand">
+        <a href="/" class="ow-logo">Offer<span>Wise</span></a>
+        <p>Cross-checks the inspection against the seller's disclosure and tells you what to offer.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how-it-works">How it works</a></li>
+          <li><a href="/sample-analysis">Sample report</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/free-tools">Free tools</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/guides">Homebuyer guides</a></li>
+          <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
+          <li><a href="/guides/seller-disclosure-guide">Seller disclosures</a></li>
+          <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Professionals</h4>
+        <ul>
+          <li><a href="/for-inspectors">Inspectors</a></li>
+          <li><a href="/for-agents">Agents</a></li>
+          <li><a href="/for-contractors">Contractors</a></li>
+          <li><a href="/enterprise">Enterprise</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ow-footer-base">
+      <p>&copy; 2026 OfferWise. All rights reserved.</p>
+      <p>OfferScore&trade; Patent Pending. Not a substitute for a professional inspection.</p>
+    </div>
+  </div>
+</footer>
+<!-- /ow:footer -->
 </body>
 </html>
