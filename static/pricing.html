@@ -1,1389 +1,631 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pricing - OfferWise | AI-Powered Property Analysis</title>
-    <script src="/static/gtm-loader.js?v=5.89.365"></script>
-<!-- /GTM head -->
-    <script>if(window.location.hostname==='getofferwise.ai')window.location.replace('https://www.getofferwise.ai'+window.location.pathname+window.location.search);</script>
-    <meta name="description" content="Simple, transparent pricing for homebuyers. Plans from $9/month. Inspectors and contractors have separate plans.">
-    <link rel="icon" type="image/svg+xml" href="/static/logo-icon-only.svg">
-  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
-    
-    <!-- Open Graph -->
-    <meta property="og:title" content="OfferWise Pricing - Simple, Transparent">
-    <meta property="og:description" content="Pay per analysis, starting at $19. Inspector and contractor plans also available.">
-    <meta property="og:url" content="https://www.getofferwise.ai/pricing">
-    
-    <style>
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            min-height: 100vh;
-            color: #ffffff;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px 80px;
-        }
-        
-        /* Header Section */
-        .header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-        
-        .header h1 {
-            font-size: 56px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .header .subtitle {
-            font-size: var(--text-h2);
-            color: #94a3b8;
-            margin-bottom: 12px;
-        }
-        
-        .header .tagline {
-            font-size: var(--text-body-lg);
-            color: #64748b;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        /* Top Header Banner */
-        .top-header {
-            background: rgba(30, 41, 59, 0.8);
-            border-bottom: 1px solid rgba(96, 165, 250, 0.2);
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        
-        .logo {
-            font-size: var(--text-h2);
-            font-weight: 800;
-            cursor: pointer;
-            color: #f1f5f9;
-        }
-        .logo .wise {
-            background: linear-gradient(90deg, #f97316, #f59e0b);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .top-nav {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-        }
-        
-        .top-nav a {
-            color: #94a3b8;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: var(--text-body-sm);
-            transition: color 0.2s;
-        }
-        
-        .top-nav a:hover {
-            color: #60a5fa;
-        }
-        
-        .top-nav a.active {
-            color: #60a5fa;
-        }
-        
-        /* User Profile Dropdown Styles */
-        .user-profile-dropdown {
-            position: relative;
-            margin-left: 16px;
-        }
-        
-        .user-profile-button {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
-            padding: 6px 12px 6px 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-            color: #e2e8f0;
-        }
-        
-        .user-profile-button:hover {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: rgba(59, 130, 246, 0.5);
-        }
-        
-        .user-avatar {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: var(--text-body-sm);
-            color: white;
-            text-transform: uppercase;
-        }
-        
-        .oauth-badge {
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: var(--text-caption-sm);
-            font-weight: 700;
-        }
-        
-        .oauth-badge.google {
-            background: #4285F4;
-            color: white;
-        }
-        
-        .oauth-badge.facebook {
-            background: #1877F2;
-            color: white;
-        }
-        
-        .oauth-badge.apple {
-            background: #ffffff;
-            color: #000000;
-        }
-        
-        .oauth-badge.email {
-            background: rgba(148, 163, 184, 0.3);
-            color: #94a3b8;
-        }
-        
-        .user-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 8px);
-            right: 0;
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
-            min-width: 240px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-            display: none;
-            z-index: 1000;
-            backdrop-filter: blur(12px);
-        }
-        
-        .user-dropdown-menu.show {
-            display: block;
-            animation: slideDownMenu 0.2s ease-out;
-        }
-        
-        @keyframes slideDownMenu {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .user-dropdown-header {
-            padding: 16px;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
-        }
-        
-        .user-dropdown-email {
-            font-size: var(--text-body-sm);
-            font-weight: 600;
-            color: #e2e8f0;
-            margin-bottom: 4px;
-            word-break: break-all;
-        }
-        
-        .user-dropdown-tier {
-            font-size: var(--text-caption);
-            color: #94a3b8;
-            text-transform: capitalize;
-        }
-        
-        .user-dropdown-divider {
-            height: 1px;
-            background: rgba(59, 130, 246, 0.2);
-        }
-        
-        .user-dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            color: #e2e8f0;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-        
-        .user-dropdown-item:hover {
-            background: rgba(59, 130, 246, 0.1);
-        }
-        
-        .user-dropdown-item svg {
-            color: #94a3b8;
-        }
-        
-        .user-dropdown-logout {
-            border-top: 1px solid rgba(59, 130, 246, 0.2);
-            color: #fca5a5;
-        }
-        
-        .user-dropdown-logout:hover {
-            background: rgba(239, 68, 68, 0.1);
-        }
-        
-        .user-dropdown-logout svg {
-            color: #fca5a5;
-        }
-        
-        /* Guarantee Section */
-        .guarantee-section {
-            background: rgba(59, 130, 246, 0.1);
-            border: 2px solid rgba(59, 130, 246, 0.3);
-            border-radius: 16px;
-            padding: 32px;
-            margin-bottom: 32px;
-            text-align: center;
-        }
-        
-        .guarantee-section h3 {
-            font-size: var(--text-h1);
-            font-weight: 700;
-            color: #60a5fa;
-            margin-bottom: 12px;
-        }
-        
-        .guarantee-text {
-            font-size: var(--text-body);
-            color: #cbd5e1;
-            line-height: 1.6;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        /* Expectations Section */
-        .expectations-section {
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 20px;
-            padding: 40px;
-            margin-bottom: 48px;
-        }
-        
-        .expectations-section h3 {
-            font-size: var(--text-h1);
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 32px;
-            text-align: center;
-        }
-        
-        .expectations-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            margin-bottom: 32px;
-        }
-        
-        .expectation-item {
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-        }
-        
-        .expectation-icon {
-            font-size: var(--text-h1);
-            flex-shrink: 0;
-        }
-        
-        .expectation-content h4 {
-            font-size: var(--text-body-lg);
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 8px;
-        }
-        
-        .expectation-content p {
-            font-size: var(--text-body-sm);
-            color: #94a3b8;
-            line-height: 1.6;
-        }
-        
-        .sample-analysis-cta {
-            text-align: center;
-            padding-top: 32px;
-            border-top: 1px solid rgba(148, 163, 184, 0.2);
-        }
-        
-        .sample-link {
-            display: inline-block;
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            color: white;
-            padding: 16px 40px;
-            border-radius: 12px;
-            font-size: var(--text-body-lg);
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
-            transition: all 0.3s ease;
-        }
-        
-        .sample-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 35px rgba(139, 92, 246, 0.4);
-        }
-        
-        .sample-note {
-            margin-top: 12px;
-            font-size: var(--text-body-sm);
-            color: #94a3b8;
-        }
-        
-        /* Pricing Grid */
-        .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 32px;
-            margin-bottom: 48px;
-        }
-        
-        /* Pricing Cards */
-        .pricing-card {
-            background: rgba(30, 41, 59, 0.8);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            border-radius: 20px;
-            padding: 40px 32px;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-        
-        .pricing-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
-            border-color: rgba(148, 163, 184, 0.3);
-        }
-        
-        .pricing-card.featured {
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%);
-            border: 2px solid #fbbf24;
-            box-shadow: 0 25px 50px rgba(251, 191, 36, 0.3);
-        }
-        
-        .pricing-card.best-value {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%);
-            border: 2px solid #a78bfa;
-            box-shadow: 0 25px 50px rgba(139, 92, 246, 0.3);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing · OfferWise</title>
+<script src="/static/gtm-loader.js?v=5.89.366"></script>
+<script>if(window.location.hostname==='getofferwise.ai')window.location.replace('https://www.getofferwise.ai'+window.location.pathname+window.location.search);</script>
+<meta name="description" content="OfferWise pricing. Start free with one full analysis a month. Paid plans from $9/month. Every plan includes the complete report.">
+<link rel="icon" type="image/svg+xml" href="/static/logo-icon-only.svg">
+<link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+<link rel="canonical" href="https://www.getofferwise.ai/pricing">
+<meta property="og:title" content="OfferWise Pricing">
+<meta property="og:description" content="Start free. Plans from $9/month. Every plan includes the complete OfferWise report.">
+<meta property="og:url" content="https://www.getofferwise.ai/pricing">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* v5.89.366: pricing page redesign. One font, one accent, near-black.
+   Plans compare on volume only, because that is the only thing that
+   differs between them in code: every plan ships the full product. */
+:root {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --line: rgba(255,255,255,0.07);
+  --line-2: rgba(255,255,255,0.12);
+  --text: #f4f4f5;
+  --text-2: #a1a1aa;
+  --text-3: #8a8a93;
+  --accent: #f97316;
+  --accent-2: #fb923c;
+  --accent-soft: rgba(249,115,22,0.10);
+  --ok: #4ade80;
+  --radius: 14px;
+  --maxw: 1160px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text);
+  font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01";
+}
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+.num { font-variant-numeric: tabular-nums; }
 
-        .pricing-card.standard {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
-            border: 2px solid rgba(96, 165, 250, 0.35);
-            box-shadow: 0 25px 50px rgba(59, 130, 246, 0.15);
-        }
-        
-        .badge {
-            position: absolute;
-            top: -16px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 8px 24px;
-            border-radius: 20px;
-            font-size: var(--text-caption-lg);
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-        
-        .badge.best-value-badge {
-            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
-        }
-        
-        .badge.popular-badge {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
-        }
+/* Nav */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(9,9,11,0.78);
+  backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 20px; }
+.logo { font-weight: 700; font-size: 19px; letter-spacing: -0.02em; white-space: nowrap; }
+.logo span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; color: var(--text-2); }
+.nav-links a:hover { color: var(--text); }
+.nav-links a[aria-current="page"] { color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
 
-        .badge.standard-badge {
-            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-        }
-        
-        .plan-name {
-            font-size: var(--text-h1);
-            font-weight: 700;
-            margin-bottom: 12px;
-            color: #f1f5f9;
-        }
-        
-        .plan-description {
-            font-size: var(--text-body);
-            color: #94a3b8;
-            margin-bottom: 24px;
-            line-height: 1.6;
-        }
-        
-        .price-container {
-            margin-bottom: 8px;
-        }
-        
-        .price {
-            font-size: var(--text-display-xl);
-            font-weight: 800;
-            line-height: 1;
-            color: #ffffff;
-        }
-        
-        .price-unit {
-            font-size: var(--text-h3);
-            color: #94a3b8;
-            font-weight: 400;
-        }
-        
-        .price-detail {
-            font-size: var(--text-body);
-            color: #64748b;
-            margin-bottom: 24px;
-        }
-        
-        .savings {
-            display: inline-block;
-            background: rgba(16, 185, 129, 0.2);
-            color: #10b981;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: var(--text-body-sm);
-            font-weight: 700;
-            margin-bottom: 24px;
-        }
-        
-        .features {
-            list-style: none;
-            margin-bottom: 32px;
-        }
-        
-        .features li {
-            padding: 12px 0;
-            font-size: var(--text-body);
-            color: #cbd5e1;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            line-height: 1.5;
-        }
-        
-        .features li::before {
-            content: '✓';
-            color: #10b981;
-            font-weight: 700;
-            font-size: var(--text-h3);
-            flex-shrink: 0;
-        }
-        
-        .cta-button {
-            width: 100%;
-            padding: 18px;
-            border-radius: 12px;
-            font-size: var(--text-body);
-            font-weight: 700;
-            cursor: pointer;
-            border: none;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: block;
-            text-align: center;
-        }
-        
-        .cta-button.primary {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            color: white;
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
-        }
-        
-        .cta-button.primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4);
-        }
-        
-        .cta-button.secondary {
-            background: rgba(148, 163, 184, 0.1);
-            color: #e2e8f0;
-            border: 2px solid rgba(148, 163, 184, 0.3);
-        }
-        
-        .cta-button.secondary:hover {
-            background: rgba(148, 163, 184, 0.2);
-            border-color: rgba(148, 163, 184, 0.5);
-        }
-        
-        .cta-button.featured {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            color: #78350f;
-            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
-        }
-        
-        .cta-button.featured:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 35px rgba(251, 191, 36, 0.4);
-        }
-        
-        .cta-button.best-value {
-            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-            color: white;
-            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
-        }
-        
-        .cta-button.best-value:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 35px rgba(139, 92, 246, 0.4);
-        }
-        
-        /* Professional Tier */
-        .pro-banner {
-            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: 16px;
-            padding: 32px;
-            text-align: center;
-            margin-bottom: 48px;
-        }
-        
-        .pro-banner h3 {
-            font-size: var(--text-h2);
-            color: #06b6d4;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-        
-        .pro-banner p {
-            font-size: var(--text-body);
-            color: #94a3b8;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-        
-        .pro-banner .contact-button {
-            display: inline-block;
-            background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
-            color: white;
-            padding: 14px 32px;
-            border-radius: 10px;
-            font-size: var(--text-body);
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-        
-        .pro-banner .contact-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(6, 182, 212, 0.4);
-        }
-        
-        /* Support Section */
-        .support-section {
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 20px;
-            padding: 48px 40px;
-            margin: 60px auto;
-            max-width: 1000px;
-        }
-        
-        .support-section h2 {
-            font-size: var(--text-h1);
-            font-weight: 700;
-            color: #f1f5f9;
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        
-        .support-subtitle {
-            text-align: center;
-            color: #94a3b8;
-            font-size: var(--text-body-lg);
-            margin-bottom: 40px;
-        }
-        
-        .support-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 24px;
-        }
-        
-        .support-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            border-radius: 16px;
-            padding: 32px 24px;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-        
-        .support-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(59, 130, 246, 0.3);
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
-        }
-        
-        .support-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-        }
-        
-        .support-card h3 {
-            font-size: var(--text-h3);
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 12px;
-        }
-        
-        .support-card p {
-            font-size: var(--text-body);
-            color: #94a3b8;
-            line-height: 1.6;
-            margin-bottom: 8px;
-        }
-        
-        .support-time {
-            font-size: var(--text-caption-lg);
-            color: #10b981;
-            font-weight: 600;
-        }
-        
-        /* FAQ Section */
-        .faq-section {
-            max-width: 800px;
-            margin: 60px auto 0;
-        }
-        
-        .faq-section h2 {
-            font-size: var(--text-h1);
-            text-align: center;
-            margin-bottom: 32px;
-            color: #f1f5f9;
-        }
-        
-        .faq-item {
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 16px;
-        }
-        
-        .faq-item h3 {
-            font-size: var(--text-body-lg);
-            color: #f1f5f9;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-        
-        .faq-item p {
-            font-size: var(--text-body);
-            color: #94a3b8;
-            line-height: 1.6;
-        }
-        
-        /* Back Link */
-        .back-link {
-            text-align: center;
-            margin-top: 48px;
-        }
-        
-        .back-link a {
-            color: #60a5fa;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: var(--text-body);
-            transition: color 0.3s ease;
-        }
-        
-        .back-link a:hover {
-            color: #93c5fd;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: var(--text-display-l);
-            }
-            
-            .header .subtitle {
-                font-size: var(--text-h3);
-            }
-            
-            .guarantee-section {
-                padding: 24px;
-            }
-            
-            .guarantee-section h3 {
-                font-size: var(--text-h2);
-            }
-            
-            .expectations-section {
-                padding: 24px;
-            }
-            
-            .expectations-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            
-            .sample-link {
-                padding: 14px 32px;
-                font-size: var(--text-body);
-            }
-            
-            .support-section {
-                padding: 32px 24px;
-            }
-            
-            .support-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .pricing-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .price {
-                font-size: 52px;
-            }
-        }
-        
-        /* Footer */
-        .footer {
-            background: rgba(15, 23, 42, 0.8);
-            border-top: 1px solid #334155;
-            padding: 40px 0;
-            margin-top: 80px;
-            text-align: center;
-            color: #64748b;
-        }
-        
-        .footer a {
-            color: #94a3b8;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        
-        .footer a:hover {
-            color: #60a5fa;
-        }
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: 10px;
+  font: 600 14px/1 'Inter', sans-serif; letter-spacing: -0.005em;
+  border: 1px solid var(--line-2); background: transparent; color: var(--text);
+  cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s, opacity .15s;
+}
+.btn:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #ea580c; border-color: #ea580c; }
+.btn-light { background: var(--text); border-color: var(--text); color: #09090b; }
+.btn-light:hover { background: #fff; border-color: #fff; }
+.btn-ghost { border-color: transparent; color: var(--text-2); }
+.btn-ghost:hover { color: var(--text); background: transparent; border-color: transparent; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        @media (max-width: 600px) {
-            .container { padding: 0 16px; }
-            .pricing-grid { grid-template-columns: 1fr !important; gap: 16px; }
-            .pricing-card { padding: 24px 20px; }
-            .inspector-grid, .agent-grid, .contractor-grid { grid-template-columns: 1fr !important; }
-            .plan-cards { grid-template-columns: 1fr !important; }
-            h1, .page-title { font-size: clamp(1.6rem, 6vw, 2.2rem) !important; }
-            input, select { font-size: 16px !important; min-height: 48px; }
-            .btn, button, a.btn { min-height: 48px; font-size: 15px; }
-            .billing-toggle { flex-wrap: wrap; justify-content: center; }
-            nav { padding: 0.75rem 1rem; }
-            .nav-links { gap: 0.75rem; }
-            /* v5.89.365: the header (logo + 3 links + profile menu) was 501px
-               wide on a 390px phone, so the page scrolled sideways. Keep the
-               logo, "New Analysis" and the profile menu. */
-            .top-header { padding: 12px 16px; gap: 12px; }
-            .logo { white-space: nowrap; flex-shrink: 0; font-size: 1.25rem; }
-            .top-nav { gap: 12px; min-width: 0; }
-            .top-nav a { white-space: nowrap; }
-            .top-nav a.active, .top-nav a[href="/settings"] { display: none; }
-            .user-profile-dropdown { margin-left: 0; }
-        }
-        @media (max-width: 380px) {
-            .pricing-card { padding: 20px 16px; }
-        }
-    
-/* ── MOBILE RESPONSIVE PATCH ── */
+/* Hero */
+.hero { position: relative; padding: 96px 0 56px; text-align: center; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -40% -10% auto; height: 620px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(249,115,22,0.13), transparent 70%);
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 65%);
+          mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 65%);
+}
+.hero .wrap { position: relative; z-index: 1; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255,255,255,0.02);
+}
+.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.hero h1 {
+  margin: 22px auto 18px; max-width: 760px;
+  font-size: clamp(2.3rem, 5.4vw, 3.9rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700;
+}
+.hero h1 em { font-style: normal; color: var(--text-2); }
+.hero p.lead { max-width: 600px; margin: 0 auto; color: var(--text-2); font-size: 18px; line-height: 1.6; }
 
+.notice {
+  display: none; max-width: 640px; margin: 28px auto 0; padding: 12px 16px; text-align: left;
+  border: 1px solid rgba(249,115,22,0.35); background: var(--accent-soft); border-radius: 10px;
+  font-size: 14px; color: var(--text); gap: 12px; align-items: flex-start;
+}
+.notice.show { display: flex; }
+.notice b { color: var(--accent-2); font-weight: 600; }
+.notice button { margin-left: auto; background: none; border: 0; color: var(--text-2); font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* Plans */
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); position: relative; }
+.plan { position: relative; padding: 30px 26px 28px; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.plan:first-child { border-left: 0; }
+.plan.featured {
+  background: linear-gradient(180deg, rgba(249,115,22,0.07), rgba(249,115,22,0) 46%), var(--surface-2);
+  box-shadow: inset 0 0 0 1px rgba(249,115,22,0.35);
+  border-left-color: transparent;
+}
+.plan.featured + .plan { border-left-color: transparent; }
+.plan.featured::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+.plan-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-2); background: var(--accent-soft); border: 1px solid rgba(249,115,22,0.3); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.current { color: var(--ok); background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.3); }
+.plan-desc { margin-top: 6px; color: var(--text-3); font-size: 14px; line-height: 1.5; min-height: 42px; }
+.price { margin-top: 26px; display: flex; align-items: baseline; gap: 6px; }
+.price .amt { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.price .per { color: var(--text-3); font-size: 14px; }
+.unit { margin-top: 10px; font-size: 13px; color: var(--text-3); min-height: 20px; }
+.plan .btn { margin-top: 24px; }
+.plan-vol { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: baseline; gap: 8px; }
+.plan-vol strong { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.plan-vol span { color: var(--text-2); font-size: 14px; }
+.plan-foot { margin-top: 8px; font-size: 13px; color: var(--text-3); }
+
+.assure { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin: 26px 0 0; color: var(--text-3); font-size: 13px; }
+.assure span { display: inline-flex; align-items: center; gap: 8px; }
+.assure svg { width: 15px; height: 15px; stroke: var(--text-2); }
+
+/* Sections */
+section.block { padding: 112px 0 0; }
+.kicker { font-size: 13px; font-weight: 600; color: var(--accent-2); letter-spacing: .02em; }
+.h2 { margin-top: 10px; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }
+.sub { margin-top: 14px; color: var(--text-2); font-size: 17px; max-width: 560px; }
+.sub a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 64px; align-items: start; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.feature { padding: 26px 32px 26px 0; border-bottom: 1px solid var(--line); }
+.feature:nth-child(even) { padding: 26px 0 26px 32px; border-left: 1px solid var(--line); }
+.feature svg { width: 22px; height: 22px; stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.feature h3 { margin-top: 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.feature p { margin-top: 6px; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
+
+/* Comparison table */
+.table-scroll { margin-top: 40px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table.compare { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 14.5px; }
+.compare th, .compare td { padding: 16px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+.compare thead th { font-size: 14px; font-weight: 600; color: var(--text); background: rgba(255,255,255,0.015); }
+.compare thead th.corner { text-align: left; color: var(--text-3); font-weight: 500; }
+.compare thead th.is-featured { color: var(--accent-2); }
+.compare th[scope="row"] { text-align: left; font-weight: 500; color: var(--text-2); }
+.compare .is-featured { background: rgba(249,115,22,0.04); }
+.compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
+.compare td strong { font-weight: 600; }
+.check { display: inline-block; width: 18px; height: 18px; stroke: var(--text); stroke-width: 2; fill: none; vertical-align: middle; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Value band */
+.band { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 48px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, rgba(249,115,22,0.09), transparent 55%), var(--surface); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stat { background: var(--surface); padding: 22px 20px; }
+.stat b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+.stat span { display: block; margin-top: 4px; color: var(--text-3); font-size: 13px; line-height: 1.45; }
+
+/* Professionals */
+.pros { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pro { display: flex; flex-direction: column; gap: 6px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color .15s, background .15s; min-height: 140px; }
+.pro:hover { border-color: var(--line-2); background: var(--surface-2); }
+.pro b { font-size: 15px; font-weight: 600; }
+.pro span { color: var(--text-3); font-size: 13.5px; line-height: 1.5; }
+.pro i { margin-top: auto; padding-top: 8px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.pro:hover i { color: var(--accent-2); }
+
+/* FAQ */
+.faq { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 64px; }
+.faq-list { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  min-height: 48px; padding: 18px 0; font-size: 16px; font-weight: 500; letter-spacing: -0.01em;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--text-3); font-size: 22px; font-weight: 300; line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 40px 22px 0; color: var(--text-2); font-size: 15px; line-height: 1.7; }
+.faq details p a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+
+/* Closing CTA and footer */
+.closing { margin: 120px 0 0; padding: 72px 28px; text-align: center; border-top: 1px solid var(--line); background: radial-gradient(60% 120% at 50% 0%, rgba(249,115,22,0.10), transparent 70%); }
+.closing h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: -0.035em; line-height: 1.08; font-weight: 700; }
+.closing p { margin: 14px auto 28px; color: var(--text-2); max-width: 480px; }
+.closing .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+footer { border-top: 1px solid var(--line); padding: 36px 0 44px; color: var(--text-3); font-size: 13px; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+footer nav a:hover { color: var(--text); }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: all .25s; background: #1c1c20; border: 1px solid var(--line-2); color: var(--text); padding: 12px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100vw - 32px); z-index: 100; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: sp .7s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan:nth-child(3) { border-left: 0; }
+  .plan:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .plan.featured + .plan { border-left-color: var(--line); }
+  .pros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 768px) {
-  .pricing-grid { grid-template-columns: 1fr !important; max-width: 420px !important; margin: 0 auto !important; }
-  .plans-row { flex-direction: column !important; align-items: center !important; gap: 1.25rem !important; }
-  .plan-card { width: 100% !important; max-width: 420px !important; }
+  .wrap { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 64px 0 40px; }
+  .hero p.lead { font-size: 16.5px; }
+  section.block { padding-top: 80px; }
+  .split, .faq, .band { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .band { padding: 32px 24px; }
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .feature, .feature:nth-child(even) { padding: 22px 0; border-left: 0; }
+  .closing { margin-top: 88px; padding: 56px 20px; }
 }
 @media (max-width: 480px) {
-  .pricing-hero { padding: 3rem 1.25rem 2rem !important; }
-  .pricing-hero h1 { font-size: clamp(1.8rem, 7vw, 2.6rem) !important; }
-  button, .btn, a.btn { min-height: 48px !important; font-size: 16px !important; }
-  .faq-item summary { min-height: 48px; display: flex; align-items: center; }
-  .toggle-row { flex-direction: column; gap: 0.5rem; }
+  .hero { padding: 40px 0 28px; }
+  .hero h1 { font-size: 2rem; margin: 16px auto 12px; }
+  .hero p.lead { font-size: 15.5px; }
+  .eyebrow { display: none; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .plan { border-left: 0 !important; border-top: 1px solid var(--line); padding: 26px 22px; }
+  .plan:first-child { border-top: 0; }
+  .plan-desc { min-height: 0; }
+  .pros { grid-template-columns: minmax(0, 1fr); }
+  .pro { min-height: 0; }
+  .nav-actions .btn-ghost { display: none; }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .faq details p { padding-right: 0; }
+  .btn { min-height: 48px; }
+  footer .wrap { flex-direction: column; align-items: flex-start; }
 }
-
 </style>
-    <!-- analytics-loader.js is injected by /static/js/compliance.js after cookie consent -->
-  <link rel="canonical" href="https://www.getofferwise.ai/pricing">
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-527FGN9K"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-    <!-- Top Header Banner -->
-    <div class="top-header">
-        <a href="/settings?tab=analyses" style="text-decoration: none; color: inherit;"><div class="logo">Offer<span class="wise">Wise</span></div></a>
-        <div class="top-nav">
-            <a href="/pricing" class="active">Pricing</a>
-            <a href="/settings">My Account</a>
-            <a href="/app">New Analysis</a>
-            
-            <!-- User Profile Dropdown -->
-            <div class="user-profile-dropdown" id="user-profile-dropdown">
-                <button class="user-profile-button" id="user-profile-button">
-                    <div class="user-avatar" id="user-avatar">
-                        <span id="user-initial">?</span>
-                    </div>
-                    <div class="oauth-badge" id="oauth-badge" title="Login method"></div>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="margin-left: 4px;">
-                        <path d="M4 6l4 4 4-4"/>
-                    </svg>
-                </button>
-                
-                <div class="user-dropdown-menu" id="user-dropdown-menu">
-                    <div class="user-dropdown-header">
-                        <div class="user-dropdown-email" id="user-dropdown-email">Loading...</div>
-                        <div class="user-dropdown-tier" id="user-dropdown-tier">Free Plan</div>
-                    </div>
-                    <div class="user-dropdown-divider"></div>
-                    <a href="/settings" class="user-dropdown-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="3"/>
-                            <path d="M12 1v6m0 6v6M1 12h6m6 0h6"/>
-                        </svg>
-                        Settings
-                    </a>
-                    <a href="/logout" class="user-dropdown-item user-dropdown-logout">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9"/>
-                        </svg>
-                        Logout
-                    </a>
-                </div>
-            </div>
-        </div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="/" class="logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/sample-analysis">Sample report</a>
+      <a href="/pricing" aria-current="page">Pricing</a>
+      <a href="/guides">Guides</a>
+    </nav>
+    <div class="nav-actions" id="nav-actions">
+      <a href="/login" class="btn btn-ghost">Sign in</a>
+      <a href="/login?signup" class="btn btn-light">Start free</a>
     </div>
-    
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <h1>Simple, Transparent Pricing</h1>
-            <p class="subtitle">Professional Property Analysis Powered by AI</p>
-            <p class="tagline">Start free. Monthly plans from $9, cancel anytime. No hidden fees.</p>
-        </div>
+  </div>
+</header>
 
-        <!-- FREE CREDIT HERO BANNER — shown to logged-out visitors and new users -->
-        <!-- Hidden via JS if user is already signed in and has used their credit -->
-        <div id="free-credit-hero" style="
-            max-width: 860px;
-            margin: 0 auto 40px;
-            background: linear-gradient(135deg, rgba(16,185,129,0.13) 0%, rgba(59,130,246,0.08) 100%);
-            border: 2px solid rgba(16,185,129,0.45);
-            border-radius: 18px;
-            padding: 28px 36px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            flex-wrap: wrap;
-            position: relative;
-            overflow: hidden;
-        ">
-            <!-- Background glow -->
-            <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(16,185,129,0.1),transparent);pointer-events:none;"></div>
-
-            <div style="display:flex;align-items:center;gap:20px;flex:1;min-width:0;">
-                <div style="font-size:2.75rem;flex-shrink:0;">🎁</div>
-                <div>
-                    <div style="font-size:20px;font-weight:800;color:#f1f5f9;margin-bottom:5px;letter-spacing:-0.01em;">
-                        Haven't tried it yet? Your first analysis is free.
-                    </div>
-                    <div style="font-size:14px;color:#94a3b8;line-height:1.6;">
-                        Sign up and get <strong style="color:#4ade80;">1 free analysis credit</strong> instantly. No credit card, no trial, no catch.
-                        The plans below are for when you need more.
-                    </div>
-                    <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;">
-                        <span style="font-size:12px;color:#4ade80;font-weight:600;">✓ Full report</span>
-                        <span style="font-size:12px;color:#4ade80;font-weight:600;">✓ No credit card</span>
-                        <span style="font-size:12px;color:#4ade80;font-weight:600;">✓ No credit card required</span>
-                        <span style="font-size:12px;color:#4ade80;font-weight:600;">✓ Results in 60 seconds</span>
-                    </div>
-                </div>
-            </div>
-            <div style="flex-shrink:0;">
-                <a href="/login?signup" style="
-                    display: inline-block;
-                    background: linear-gradient(135deg, #10b981, #059669);
-                    color: white;
-                    padding: 14px 28px;
-                    border-radius: 10px;
-                    font-weight: 800;
-                    font-size: 15px;
-                    text-decoration: none;
-                    white-space: nowrap;
-                    box-shadow: 0 4px 16px rgba(16,185,129,0.35);
-                    transition: opacity 0.15s, transform 0.15s;
-                " onmouseover="this.style.opacity='0.92';this.style.transform='translateY(-1px)'"
-                   onmouseout="this.style.opacity='1';this.style.transform=''">
-                    Sign Up Free →
-                </a>
-                <div style="font-size:11px;color:#475569;text-align:center;margin-top:6px;">
-                    Already signed up? <a href="/login" style="color:#60a5fa;text-decoration:none;">Log in</a>
-                </div>
-            </div>
-        </div>
-
-        <script>
-        // Hide the free credit hero if user is already logged in
-        (function() {
-            fetch('/api/user/info', { credentials: 'include' })
-                .then(r => r.ok ? r.json() : null)
-                .then(data => {
-                    if (!data) return; // not logged in — keep banner visible
-                    const hero = document.getElementById('free-credit-hero');
-                    if (!hero) return;
-                    // Hide for any logged-in user — they've already signed up
-                    // Whether they have credits, used their free one, or are paying
-                    hero.style.display = 'none';
-                })
-                .catch(() => {}); // network error — keep banner visible
-        })();
-        </script>
-        
-        <!-- Guarantee Policy -->
-        
-        
-        <!-- Important Notes - Set Clear Expectations -->
-        <div class="expectations-section">
-            <h3>📋 Before You Purchase - Important Notes</h3>
-            <div class="expectations-grid">
-                <!-- Merged Document Requirements -->
-                <div class="expectation-item">
-                    <div class="expectation-icon">📄</div>
-                    <div class="expectation-content">
-                        <h4>Document Requirements</h4>
-                        <p>Upload both inspection report and seller disclosure for best results. Best results with typed, professional documents. Scanned or handwritten documents may have limitations and reduce analysis accuracy.</p>
-                    </div>
-                </div>
-                
-                <!-- AI-Powered Insights -->
-                <div class="expectation-item">
-                    <div class="expectation-icon">🤖</div>
-                    <div class="expectation-content">
-                        <h4>AI-Powered Insights</h4>
-                        <p>Our AI provides data-driven insights and recommendations, not professional advice. Always verify findings with licensed professionals.</p>
-                    </div>
-                </div>
-                
-                <!-- Decision Support Tool -->
-                <div class="expectation-item">
-                    <div class="expectation-icon">🎯</div>
-                    <div class="expectation-content">
-                        <h4>Decision Support Tool</h4>
-                        <p>OfferWise helps you make informed decisions by analyzing documents you provide. Results depend on document quality and completeness.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="sample-analysis-cta">
-                <a href="/sample-analysis" class="sample-link">
-                    👁️ View Sample Analysis Report
-                </a>
-                <p class="sample-note">See exactly what you'll get before you buy</p>
-            </div>
-        </div>
-        
-        <!-- Free first analysis callout (secondary — above cards) -->
-        <div id="free-credit-strip" style="
-            max-width: 700px;
-            margin: 0 auto 40px;
-            background: rgba(16,185,129,0.07);
-            border: 1px solid rgba(16,185,129,0.25);
-            border-radius: 12px;
-            padding: 14px 22px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        ">
-            <span style="font-size:1.25rem;flex-shrink:0;">🎁</span>
-            <div style="flex:1;min-width:160px;font-size:14px;color:#94a3b8;">
-                <strong style="color:#4ade80;">New here?</strong> Your first analysis is free. No credit card needed.
-            </div>
-            <a href="/login?signup" style="
-                background: transparent;
-                border: 1px solid rgba(16,185,129,0.4);
-                color: #4ade80;
-                padding: 6px 16px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 700;
-                text-decoration: none;
-                white-space: nowrap;
-                flex-shrink: 0;
-            ">Sign Up Free →</a>
-        </div>
-
-        <!-- Pricing Cards -->
-        <div class="pricing-grid">
-
-            <!-- v5.88.95: Tier cards rewritten. The previous version gated
-                 AI Negotiation Coach / Property comparisons / Repair
-                 addendum drafting / Investor-grade reports / Bulk upload /
-                 API access / Priority support / Dedicated support behind
-                 specific paid tiers. None of those features are tier-gated
-                 in code — every buyer (including free) has access to the
-                 same product. The only real differentiator is the monthly
-                 analysis cap (1/10/30/unlimited). "Investor-grade reports"
-                 and "Bulk upload" and user-facing "API access" don't exist
-                 in the codebase at all. Cards now compare only on volume,
-                 with the same feature list shown once (every tier gets
-                 the full product). Honest pitch: pick the plan that
-                 matches how many properties you're evaluating. -->
-
-            <!-- Starter -->
-            <div class="pricing-card standard">
-                <div class="badge standard-badge">🏠 Starter</div>
-                <div class="plan-name">Starter</div>
-                <p class="plan-description">For buyers evaluating a few properties</p>
-                <div class="price-container">
-                    <span class="price">$9</span>
-                </div>
-                <p class="price-detail">per month</p>
-                <ul class="features">
-                    <li><strong>10</strong> analyses per month</li>
-                    <li>Full OfferScore™ Report</li>
-                    <li>Property Risk DNA™</li>
-                    <li>Seller Transparency Report™</li>
-                    <li>AI Negotiation Coach</li>
-                    <li>Property comparisons</li>
-                    <li>Repair addendum drafting</li>
-                </ul>
-                <button class="cta-button secondary" onclick="startCheckout('buyer_starter')">
-                    Get Started
-                </button>
-            </div>
-
-            <!-- Pro -->
-            <div class="pricing-card featured">
-                <div class="badge popular-badge">⭐ Most Popular</div>
-                <div class="plan-name">Pro</div>
-                <p class="plan-description">For active buyers comparing multiple properties</p>
-                <div class="price-container">
-                    <span class="price">$19</span>
-                </div>
-                <p class="price-detail">per month</p>
-                <ul class="features">
-                    <li><strong>30</strong> analyses per month</li>
-                    <li>Full OfferScore™ Report</li>
-                    <li>Property Risk DNA™</li>
-                    <li>Seller Transparency Report™</li>
-                    <li>AI Negotiation Coach</li>
-                    <li>Property comparisons</li>
-                    <li>Repair addendum drafting</li>
-                </ul>
-                <button class="cta-button featured" onclick="startCheckout('buyer_pro')">
-                    Get Started →
-                </button>
-            </div>
-
-            <!-- Unlimited -->
-            <div class="pricing-card best-value">
-                <div class="badge best-value-badge">💎 Unlimited</div>
-                <div class="plan-name">Unlimited</div>
-                <p class="plan-description">For investors and high-volume buyers</p>
-                <div class="price-container">
-                    <span class="price">$49</span>
-                </div>
-                <p class="price-detail">per month</p>
-                <ul class="features">
-                    <li><strong>Unlimited</strong> analyses</li>
-                    <li>Full OfferScore™ Report</li>
-                    <li>Property Risk DNA™</li>
-                    <li>Seller Transparency Report™</li>
-                    <li>AI Negotiation Coach</li>
-                    <li>Property comparisons</li>
-                    <li>Repair addendum drafting</li>
-                </ul>
-                <button class="cta-button best-value" onclick="startCheckout('buyer_unlimited')">
-                    Get Started
-                </button>
-            </div>
-
-        </div>
-
-        <!-- Free tier note -->
-        <div style="text-align:center;margin:24px 0 8px;font-size:14px;color:#94a3b8;">
-            Not ready to commit? <a href="/signup" style="color:#f97316;font-weight:600;">Sign up free</a> and get 1 full analysis every month. No credit card required.
-        </div>
-
-        <script>
-        // Force redirect to www if on bare domain — must happen before any user interaction
-        if (window.location.hostname === 'getofferwise.ai') {
-            window.location.replace('https://www.getofferwise.ai' + window.location.pathname + window.location.search);
-        }
-        function startCheckout(plan) {
-            fetch('/api/create-checkout-session', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                credentials: 'include',
-                body: JSON.stringify({plan: plan})
-            })
-            .then(r => {
-                if (!r.ok && r.status === 401) {
-                    window.location.href = '/login?redirect=/pricing';
-                    throw new Error('auth');
-                }
-                return r.json();
-            })
-            .then(data => {
-                if (data.sessionId) {
-                    const stripe = Stripe(data.stripe_publishable_key || window.STRIPE_KEY || '');
-                    stripe.redirectToCheckout({sessionId: data.sessionId});
-                } else if (data.error && data.error.includes('log in')) {
-                    window.location.href = '/login?redirect=/pricing';
-                } else {
-                    alert(data.error || 'Something went wrong. Please try again.');
-                }
-            })
-            .catch(e => { if (e.message !== 'auth') alert('Network error. Please try again.'); });
-        }
-        </script>
-        
-        <!-- Support Section -->
-        <div class="support-section">
-            <h2>💬 Questions? We're Here to Help</h2>
-            <p class="support-subtitle">Get fast, friendly support whenever you need it</p>
-            
-            <div class="support-grid">
-                <div class="support-card">
-                    <div class="support-icon">📧</div>
-                    <h3>Email Support</h3>
-                    <p>support@getofferwise.ai</p>
-                    <p class="support-time">Response within 24 hours</p>
-                </div>
-                
-                <div class="support-card">
-                    <div class="support-icon">💡</div>
-                    <h3>Before Purchase</h3>
-                    <p>Unsure if your documents will work? Email us a sample and we'll let you know before you buy.</p>
-                </div>
-                
-                <div class="support-card">
-                    <div class="support-icon">🔧</div>
-                    <h3>Issues or Questions</h3>
-                    <p>Analysis didn't work as expected? We'll help troubleshoot and make it right.</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- FAQ Section -->
-        <div class="faq-section">
-            <h2>Frequently Asked Questions</h2>
-            
-            <div class="faq-item">
-                <h3>Do unused analyses roll over?</h3>
-                <p>Subscription analyses reset monthly and don't roll over. However, any referral credits you earn never expire and stack on top of your subscription allowance.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>What's included in each analysis?</h3>
-                <p>Every analysis includes: AI-powered document parsing, cross-reference checking (disclosure vs inspection), risk scoring across 12 categories, detailed repair cost estimates, transparency analysis, and objective offer recommendations.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>What if something goes wrong?</h3>
-                <p>If our analysis fails to process your documents due to a technical issue on our end, contact support@getofferwise.ai and we will work with you to resolve it.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>What if my documents aren't clear enough?</h3>
-                <p>Our AI works best with typed, professional documents (PDFs). Scanned or handwritten documents may have limitations. Before purchasing, ensure your inspection report and disclosure forms are reasonably clear and complete. Contact us if you're unsure about document quality.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>Can I get help if I have issues?</h3>
-                <p>Absolutely! Email support@getofferwise.ai and we'll respond within 24 hours (usually much faster). We'll help troubleshoot document issues, re-run failed analyses, or answer any questions about your results.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>Can I buy more analyses later?</h3>
-                <p>Yes, analyses reset on the 1st of each billing period. You can upgrade your plan at any time to get more. If you earn referral credits, those stack on top of your subscription allowance.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>Is this better than a traditional home inspection?</h3>
-                <p>OfferWise complements (doesn't replace) home inspections. Use OfferWise to analyze properties BEFORE making offers, then get a physical inspection on your finalist. Paid plans work out to about $1 per analysis (Starter: 10 for $9/month) vs $300-500 per inspection, so you can analyze many properties affordably.</p>
-            </div>
-            
-            <div class="faq-item">
-                <h3>What payment methods do you accept?</h3>
-                <p>We accept all major credit cards (Visa, Mastercard, American Express, Discover) through our secure Stripe payment processor.</p>
-            </div>
-        </div>
-        
-        <!-- Back Link -->
-        <div class="back-link">
-            <a href="/">← Back to Home</a>
-        </div>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Pricing</span>
+      <h1>Every plan gets the full report. <em>You only choose how many homes.</em></h1>
+      <p class="lead">One analysis cross-checks the inspection against the seller's disclosure, prices the repairs and gives you a defensible offer. Start free, upgrade when your search picks up, cancel anytime.</p>
+      <div class="notice" id="notice" role="status"><div id="notice-text"></div><button type="button" aria-label="Dismiss" onclick="this.parentElement.classList.remove('show')">&times;</button></div>
     </div>
-    
-    <!-- Message Banner (shows when redirected from credits error) -->
-    <div id="messageBanner" style="display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); max-width: 600px; width: 90%; background: #ea580c; color: white; padding: 20px 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; text-align: center;">
-        <div style="font-size: var(--text-body-lg); font-weight: 700; margin-bottom: 8px;">⚠️ No Analyses Remaining</div>
-        <div id="messageText" style="font-size: var(--text-body-sm); line-height: 1.5;"></div>
-        <button onclick="document.getElementById('messageBanner').style.display='none'" style="margin-top: 12px; background: white; color: #ef4444; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">Got it</button>
-    </div>
-    
-    <script>
-        // Role-aware redirect: inspectors and contractors see their own pricing
-        (async function() {
-            try {
-                const [inspRes, ctorRes] = await Promise.all([
-                    fetch('/api/inspector/profile', { credentials: 'include' }),
-                    fetch('/api/contractor/me', { credentials: 'include' }),
-                ]);
-                const insp = inspRes.ok ? await inspRes.json() : {};
-                const ctor = ctorRes.ok ? await ctorRes.json() : {};
-                if (insp.registered) {
-                    // Show a banner pointing to inspector pricing instead of redirecting
-                    const banner = document.createElement('div');
-                    banner.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#0f1e35;border:1px solid rgba(249,115,22,.3);border-radius:12px;padding:14px 18px;font-family:sans-serif;font-size:13px;color:#f1f5f9;z-index:9999;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4);';
-                    banner.innerHTML = '<div style="font-weight:700;color:#f97316;margin-bottom:4px;">You\'re an Inspector ✓</div><div style="color:#94a3b8;font-size:12px;margin-bottom:10px;">This page shows buyer pricing. Your plan is on the inspector portal.</div><a href="/for-inspectors#pricing" style="display:inline-block;padding:6px 14px;background:linear-gradient(90deg,#f97316,#f59e0b);color:white;border-radius:6px;font-weight:700;font-size:12px;text-decoration:none;margin-right:8px;">Inspector Pricing →</a><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;vertical-align:middle;">✕</button>';
-                    document.body.appendChild(banner);
-                } else if (ctor.registered) {
-                    const banner = document.createElement('div');
-                    banner.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#0f1e35;border:1px solid rgba(249,115,22,.3);border-radius:12px;padding:14px 18px;font-family:sans-serif;font-size:13px;color:#f1f5f9;z-index:9999;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4);';
-                    banner.innerHTML = '<div style="font-weight:700;color:#f97316;margin-bottom:4px;">You\'re a Contractor ✓</div><div style="color:#94a3b8;font-size:12px;margin-bottom:10px;">This page shows buyer pricing. Your subscription plan is on the contractor page.</div><a href="/for-contractors#pricing" style="display:inline-block;padding:6px 14px;background:linear-gradient(90deg,#f97316,#f59e0b);color:white;border-radius:6px;font-weight:700;font-size:12px;text-decoration:none;margin-right:8px;">Contractor Pricing →</a><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;vertical-align:middle;">✕</button>';
-                    document.body.appendChild(banner);
-                }
-            } catch(e) { /* non-blocking */ }
-        })();
+  </section>
 
-        // User Profile Dropdown
-        async function loadUserProfile() {
-            try {
-                const response = await fetch('/api/user', { credentials: 'include' });
-                const data = await response.json();
-                
-                // Set initial
-                const initial = data.email ? data.email.charAt(0).toUpperCase() : '?';
-                document.getElementById('user-initial').textContent = initial;
-                
-                // Set email
-                document.getElementById('user-dropdown-email').textContent = data.email || 'No email';
-                
-                // Set tier
-                const tierEl = document.getElementById('user-dropdown-tier');
-                tierEl.textContent = `${data.tier || 'free'} Plan`.toUpperCase();
-                
-                // Set OAuth badge
-                const badge = document.getElementById('oauth-badge');
-                if (data.email && data.email.includes('google')) {
-                    badge.classList.add('google');
-                    badge.textContent = 'G';
-                } else if (data.email && data.email.includes('apple')) {
-                    badge.classList.add('apple');
-                    badge.textContent = '';
-                } else {
-                    badge.classList.add('email');
-                    badge.textContent = '@';
-                }
-            } catch (error) {
-                console.error('Error loading user profile:', error);
-            }
-        }
-        
-        // Toggle dropdown
-        document.getElementById('user-profile-button').addEventListener('click', function(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('user-dropdown-menu');
-            menu.classList.toggle('show');
-        });
-        
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(e) {
-            const dropdown = document.getElementById('user-profile-dropdown');
-            const menu = document.getElementById('user-dropdown-menu');
-            if (dropdown && !dropdown.contains(e.target)) {
-                menu.classList.remove('show');
-            }
-        });
-        
-        // Load user profile on page load
-        loadUserProfile();
-        
-        // Check for message parameter in URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const message = urlParams.get('message');
-        
-        if (message) {
-            // Show the message banner
-            document.getElementById('messageText').textContent = decodeURIComponent(message);
-            document.getElementById('messageBanner').style.display = 'block';
-            
-            // Scroll to top
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            
-            // Clean URL (remove message parameter)
-            const newUrl = window.location.pathname;
-            window.history.replaceState({}, document.title, newUrl);
-        }
-    </script>
-    
-    <!-- Footer -->
-    <div class="footer">
-        <div class="container">
-            <p>&copy; 2026 OfferWise. All rights reserved.</p>
-            <p style="margin-top: 16px;">
-                <a href="/terms">Terms of Service</a> • 
-                <a href="/privacy">Privacy Policy</a> • 
-                <a href="/contact">Contact</a> • 
-                <a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">r/offerwiseAi</a>
-            </p>
-            <p style="margin-top: 12px; font-size: var(--text-caption); color: #475569;">
-                OfferScore™ Patent Pending
-            </p>
-        </div>
+  <div class="wrap">
+    <div class="plans" id="plans">
+      <div class="plan" data-plan="free">
+        <div class="plan-head"><div class="plan-name">Free</div></div>
+        <p class="plan-desc">Try it on the home you're serious about.</p>
+        <div class="price"><span class="amt num">$0</span><span class="per">/ month</span></div>
+        <div class="unit">No card required</div>
+        <a href="/login?signup" class="btn btn-block" data-cta="free">Start free</a>
+        <div class="plan-vol"><strong class="num">1</strong><span>analysis per month</span></div>
+        <div class="plan-foot">Full report included</div>
+      </div>
+
+      <div class="plan" data-plan="buyer_starter">
+        <div class="plan-head"><div class="plan-name">Starter</div></div>
+        <p class="plan-desc">For buyers comparing a short list.</p>
+        <div class="price"><span class="amt num">$9</span><span class="per">/ month</span></div>
+        <div class="unit num">$0.90 per analysis</div>
+        <button type="button" class="btn btn-block" data-cta="buyer_starter">Choose Starter</button>
+        <div class="plan-vol"><strong class="num">10</strong><span>analyses per month</span></div>
+        <div class="plan-foot">Full report included</div>
+      </div>
+
+      <div class="plan featured" data-plan="buyer_pro">
+        <div class="plan-head"><div class="plan-name">Pro</div><span class="tag" data-tag>Recommended</span></div>
+        <p class="plan-desc">For an active search across many listings.</p>
+        <div class="price"><span class="amt num">$19</span><span class="per">/ month</span></div>
+        <div class="unit num">$0.63 per analysis</div>
+        <button type="button" class="btn btn-primary btn-block" data-cta="buyer_pro">Choose Pro</button>
+        <div class="plan-vol"><strong class="num">30</strong><span>analyses per month</span></div>
+        <div class="plan-foot">Full report included</div>
+      </div>
+
+      <div class="plan" data-plan="buyer_unlimited">
+        <div class="plan-head"><div class="plan-name">Unlimited</div></div>
+        <p class="plan-desc">For investors and high-volume buyers.</p>
+        <div class="price"><span class="amt num">$49</span><span class="per">/ month</span></div>
+        <div class="unit">No monthly cap</div>
+        <button type="button" class="btn btn-block" data-cta="buyer_unlimited">Choose Unlimited</button>
+        <div class="plan-vol"><strong>Unlimited</strong><span>analyses</span></div>
+        <div class="plan-foot">Full report included</div>
+      </div>
     </div>
-<script src="/static/js/compliance.js?v=5.89.365"></script>
-<script src="/static/js/analytics.js?v=5.89.365" defer></script>
+
+    <div class="assure">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure checkout by Stripe</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Cancel anytime from your account</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>Referral credits stack on any plan</span>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap split">
+      <div>
+        <div class="kicker">Included in every plan</div>
+        <h2 class="h2">No feature tiers. The whole product, every time.</h2>
+        <p class="sub">Free and Unlimited produce the same report. Plans differ only in monthly volume, so the analysis you run on day one is the analysis you'd pay for.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg>
+          <h3>An offer price, with the math</h3>
+          <p>A recommended offer and the line-by-line reasoning behind every dollar of the discount.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><path d="M9 4H5v16h14V9l-5-5H9z"/><path d="M14 4v5h5"/><path d="M8.5 14l2 2 4-4"/></svg>
+          <h3>Seller Transparency Report&trade;</h3>
+          <p>Every inspection finding checked against what the seller disclosed, with contradictions flagged.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
+          <h3>Itemized repair estimates</h3>
+          <p>Costs for confirmed repairs, so your counter rests on numbers rather than a hunch.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v3L12 16l-4-2.5v-3z"/></svg>
+          <h3>Property Risk DNA&trade;</h3>
+          <p>A composite profile across structural, systems, financial, transparency and timing risk.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7"/><path d="M8.5 14.5h4.5"/></svg>
+          <h3>Negotiation playbook</h3>
+          <p>Talking points, a negotiation checklist and a drafted repair addendum to hand your agent.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>
+          <h3>Side-by-side comparisons</h3>
+          <p>Line up the homes on your short list and see which one holds up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="kicker">Compare plans</div>
+      <h2 class="h2">The only difference is volume.</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col" class="corner">Plan</th><th scope="col">Free</th><th scope="col">Starter</th><th scope="col" class="is-featured">Pro</th><th scope="col">Unlimited</th></tr>
+          </thead>
+          <tbody id="compare-body">
+            <tr><th scope="row">Price</th><td class="num">$0</td><td class="num">$9 / mo</td><td class="num is-featured">$19 / mo</td><td class="num">$49 / mo</td></tr>
+            <tr><th scope="row">Analyses per month</th><td><strong class="num">1</strong></td><td><strong class="num">10</strong></td><td class="is-featured"><strong class="num">30</strong></td><td><strong>Unlimited</strong></td></tr>
+            <tr data-all><th scope="row">Offer price and the math</th></tr>
+            <tr data-all><th scope="row">Seller Transparency Report&trade;</th></tr>
+            <tr data-all><th scope="row">Repair estimates and Risk DNA&trade;</th></tr>
+            <tr data-all><th scope="row">Negotiation playbook and addendum</th></tr>
+            <tr data-all><th scope="row">Property comparisons</th></tr>
+            <tr><th scope="row">Card required</th><td>No</td><td>Yes</td><td class="is-featured">Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <div class="kicker">Why volume matters</div>
+          <h2 class="h2">Run it on every home, not just the finalist.</h2>
+          <p class="sub">A physical inspection is worth doing on the house you'll buy. OfferWise is how you decide which house that is, and what to offer once you do.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b class="num">$0.63</b><span>per analysis on Pro</span></div>
+          <div class="stat"><b class="num">$300+</b><span>typical cost of one home inspection</span></div>
+          <div class="stat"><b class="num">1 / mo</b><span>full analysis on Free, no card</span></div>
+          <div class="stat"><b>Anytime</b><span>cancel or change plans from your account</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="kicker">For professionals</div>
+      <h2 class="h2">Separate plans for the rest of the transaction.</h2>
+      <div class="pros">
+        <a class="pro" href="/for-inspectors#pricing"><b>Home inspectors</b><span>Send a buyer intelligence report alongside your own.</span><i>Inspector plans &rarr;</i></a>
+        <a class="pro" href="/for-agents"><b>Agents</b><span>A one-page client briefing in your voice, under your name.</span><i>Agent plans &rarr;</i></a>
+        <a class="pro" href="/for-contractors#pricing"><b>Contractors</b><span>Pre-qualified repair leads matched by trade and ZIP.</span><i>Contractor plans &rarr;</i></a>
+        <a class="pro" href="/enterprise"><b>Lenders, title &amp; insurance</b><span>Volume pricing, white-label reports and API access.</span><i>Talk to sales &rarr;</i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap faq">
+      <div>
+        <div class="kicker">Questions</div>
+        <h2 class="h2">Frequently asked.</h2>
+        <p class="sub">Something else? <a href="/contact">Contact us</a> and we'll reply within a day.</p>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Is the free analysis really the full report?</summary>
+          <p>Yes. Your free analysis includes everything a paid plan does: the offer price and the math behind it, the Seller Transparency Report, repair estimates, Risk DNA and the negotiation playbook. Free accounts get one analysis each month.</p>
+        </details>
+        <details>
+          <summary>Do unused analyses roll over?</summary>
+          <p>Plan analyses reset each billing period and don't roll over. Referral credits never expire and stack on top of any plan.</p>
+        </details>
+        <details>
+          <summary>Can I change or cancel my plan?</summary>
+          <p>Anytime, from the Subscription section of your account.</p>
+        </details>
+        <details>
+          <summary>What documents do I need?</summary>
+          <p>An address is enough to start. For the full cross-check, add the inspection report and the seller's disclosure as PDFs. Typed, professionally produced documents give the best results; scanned or handwritten pages may limit what we can read.</p>
+        </details>
+        <details>
+          <summary>Does this replace a home inspection?</summary>
+          <p>No. OfferWise complements an inspection. Use it to compare homes and set your offer before you commit, then get a physical inspection on the one you choose.</p>
+        </details>
+        <details>
+          <summary>What if an analysis fails?</summary>
+          <p>If a document doesn't process because of an issue on our side, email <a href="mailto:support@getofferwise.ai">support@getofferwise.ai</a> and we'll re-run it or resolve it with you.</p>
+        </details>
+        <details>
+          <summary>How do payments work?</summary>
+          <p>Plans bill monthly through Stripe. We accept Visa, Mastercard, American Express and Discover. OfferWise never sees or stores your card number.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <h2>Start with one home. Free.</h2>
+    <p>See the offer, the math and every contradiction before you commit to a number.</p>
+    <div class="row">
+      <a href="/login?signup" class="btn btn-primary" id="closing-cta">Analyze a property free</a>
+      <a href="/sample-analysis" class="btn">View a sample report</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>&copy; 2026 OfferWise &nbsp;·&nbsp; OfferScore&trade; Patent Pending</div>
+    <nav aria-label="Footer">
+      <a href="/terms">Terms</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+(function () {
+  var PLAN_RANK = { free: 0, buyer_starter: 1, buyer_pro: 2, buyer_unlimited: 3 };
+  var state = { authed: false, plan: null };
+  var params = new URLSearchParams(window.location.search);
+
+  // Feature rows: identical on every plan, so they are filled in once here.
+  var CHECK = '<svg class="check" viewBox="0 0 24 24" role="img" aria-label="Included"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  document.querySelectorAll('#compare-body tr[data-all]').forEach(function (tr) {
+    for (var i = 0; i < 4; i++) {
+      var td = document.createElement('td');
+      if (i === 2) td.className = 'is-featured';
+      td.innerHTML = CHECK; tr.appendChild(td);
+    }
+  });
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 4200);
+  }
+  function notice(html) {
+    document.getElementById('notice-text').innerHTML = html;
+    document.getElementById('notice').classList.add('show');
+  }
+  function loginFor(plan) {
+    var back = '/pricing?plan=' + encodeURIComponent(plan);
+    window.location.href = '/login?signup&redirect=' + encodeURIComponent(back);
+  }
+
+  // v5.89.366: redirect to Stripe's hosted checkout URL. The old page called
+  // Stripe() without ever loading Stripe.js, so every click showed an error.
+  function startCheckout(plan, btn) {
+    if (!state.authed) { loginFor(plan); return; }
+    var label = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Opening checkout'; }
+    // Already subscribed: change plans in the Stripe billing portal, as the
+    // account page does. A second Checkout would start a second subscription.
+    var endpoint = PLAN_RANK[state.plan] > 0 ? '/api/billing-portal' : '/api/create-checkout-session';
+    fetch(endpoint, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ plan: plan })
+    }).then(function (r) {
+      if (r.status === 401) { loginFor(plan); throw new Error('auth'); }
+      return r.json();
+    }).then(function (data) {
+      if (data.url) { window.location.href = data.url; return; }
+      throw new Error(data.error || data.message || 'Checkout is unavailable right now. Please try again.');
+    }).catch(function (e) {
+      if (e.message === 'auth') return;
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
+      toast(e.message && e.message !== 'Failed to fetch' ? e.message : 'Network error. Please try again.');
+    });
+  }
+  window.startCheckout = startCheckout;
+
+  document.querySelectorAll('button[data-cta]').forEach(function (b) {
+    b.addEventListener('click', function () { startCheckout(b.getAttribute('data-cta'), b); });
+  });
+
+  function applyAuth() {
+    document.getElementById('nav-actions').innerHTML =
+      '<a href="/settings" class="btn btn-ghost">Account</a><a href="/app" class="btn btn-light">Open app</a>';
+    var closing = document.getElementById('closing-cta');
+    closing.href = '/app'; closing.textContent = 'Analyze a property';
+    var free = document.querySelector('[data-cta="free"]');
+    free.href = '/app'; free.textContent = 'Open app';
+
+    var current = PLAN_RANK.hasOwnProperty(state.plan) ? state.plan : 'free';
+    var card = document.querySelector('.plan[data-plan="' + current + '"]');
+    if (card) {
+      var head = card.querySelector('.plan-head');
+      var old = head.querySelector('[data-tag]'); if (old) old.remove();
+      var tag = document.createElement('span'); tag.className = 'tag current'; tag.textContent = 'Current plan';
+      head.appendChild(tag);
+      var cta = card.querySelector('button[data-cta]');
+      if (cta) { cta.disabled = true; cta.textContent = 'Current plan'; }
+    }
+    if (PLAN_RANK[current] > 0) {
+      Object.keys(PLAN_RANK).forEach(function (p) {
+        if (p === 'free' || p === current) return;
+        var b = document.querySelector('button[data-cta="' + p + '"]');
+        if (b) b.textContent = PLAN_RANK[p] > PLAN_RANK[current] ? 'Upgrade' : 'Switch';
+      });
+    }
+
+    // Back from sign-in with a plan chosen: continue straight to checkout.
+    var want = params.get('plan');
+    if (want && PLAN_RANK.hasOwnProperty(want) && want !== 'free' && want !== current) {
+      startCheckout(want, document.querySelector('button[data-cta="' + want + '"]'));
+    }
+  }
+
+  fetch('/api/user/credits', { credentials: 'include', headers: { 'Accept': 'application/json' } })
+    .then(function (r) {
+      var ct = r.headers.get('content-type') || '';
+      return r.ok && ct.indexOf('json') !== -1 ? r.json() : null;
+    })
+    .then(function (d) {
+      if (!d || d.error) return;
+      state.authed = true; state.plan = d.subscription_plan || 'free';
+      applyAuth();
+    })
+    .catch(function () {});
+
+  // ?message= from the app (e.g. out of analyses).
+  var msg = params.get('message');
+  if (msg) {
+    var safe = document.createElement('div'); safe.textContent = msg;
+    notice('<b>Heads up.</b> ' + safe.innerHTML);
+    var clean = new URLSearchParams(params); clean.delete('message');
+    var q = clean.toString();
+    window.history.replaceState({}, document.title, window.location.pathname + (q ? '?' + q : ''));
+  }
+
+  // Inspectors and contractors have their own plans.
+  Promise.all([
+    fetch('/api/inspector/profile', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+    fetch('/api/contractor/me', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  ]).then(function (res) {
+    if (res[0] && res[0].registered) notice('<b>You have an inspector account.</b> These are homebuyer plans. Yours is on <a href="/for-inspectors#pricing" style="text-decoration:underline">inspector pricing</a>.');
+    else if (res[1] && res[1].registered) notice('<b>You have a contractor account.</b> These are homebuyer plans. Yours is on <a href="/for-contractors#pricing" style="text-decoration:underline">contractor pricing</a>.');
+  });
+})();
+</script>
+<script src="/static/js/compliance.js?v=5.89.366"></script>
+<script src="/static/js/analytics.js?v=5.89.366" defer></script>
 </body>
 </html>

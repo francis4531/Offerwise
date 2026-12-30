@@ -56,7 +56,8 @@ class TestTopbarWidgetMarkup(unittest.TestCase):
         """Removing the widget must not disturb the rest of the nav."""
         r = self.client.get('/')
         body = r.data.decode('utf-8')
-        self.assertIn('href="#pricing"', body)
+        # v5.89.366: the homepage pricing section moved to /pricing.
+        self.assertIn('href="/pricing"', body)
         self.assertIn('href="/login"', body)
         self.assertIn('Analyze Free', body)
         self.assertIn('Products', body)

@@ -7046,7 +7046,7 @@ def create_checkout_session():
                 }
             )
             logging.info(f"✅ Inspector Pro checkout session: {checkout_session.id}")
-            return jsonify({'sessionId': checkout_session.id})
+            return jsonify({'sessionId': checkout_session.id, 'url': getattr(checkout_session, 'url', None)})
 
         # Contractor subscriptions — Starter / Pro / Enterprise
         CONTRACTOR_PLANS = {
@@ -7075,7 +7075,7 @@ def create_checkout_session():
                 }
             )
             logging.info(f"✅ {plan_info['name']} checkout session: {checkout_session.id}")
-            return jsonify({'sessionId': checkout_session.id})
+            return jsonify({'sessionId': checkout_session.id, 'url': getattr(checkout_session, 'url', None)})
 
         # Buyer subscription plans (monthly recurring)
         from auth_config import PRICING_TIERS
@@ -7117,7 +7117,10 @@ def create_checkout_session():
         )
 
         logging.info(f"✅ Subscription checkout session created: {checkout_session.id}")
-        return jsonify({'sessionId': checkout_session.id})
+        # v5.89.366: return Stripe's hosted URL too. /pricing called Stripe()
+        # without ever loading Stripe.js, so every buyer "Get Started" click
+        # threw and showed "Network error". The new page redirects to `url`.
+        return jsonify({'sessionId': checkout_session.id, 'url': getattr(checkout_session, 'url', None)})
         
     except stripe.error.StripeError as e:
         logging.error(f"❌ Stripe error: {type(e).__name__} - {str(e)}")
