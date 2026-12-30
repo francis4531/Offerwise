@@ -1,3 +1,21 @@
+## v5.89.366 - New pricing page; buyer checkout fixed; homepage pricing section removed
+
+ 1. Buyer checkout from /pricing was broken: the page called Stripe() without
+    ever loading Stripe.js, so every "Get Started" click showed "Network
+    error". /api/create-checkout-session now also returns Stripe's hosted
+    checkout URL (all three branches) and the page redirects to it.
+ 2. static/pricing.html rebuilt: one font, one accent, four plans compared on
+    monthly volume only (every plan ships the full report), per-analysis
+    cost, "included in every plan" section, comparison table, professionals
+    row and FAQ accordion.
+ 3. Signed-in visitors see their current plan. Subscribers who change plans
+    go to the Stripe billing portal instead of starting a second
+    subscription. A plan chosen while signed out resumes checkout after
+    sign-up (/pricing?plan=...).
+ 4. Homepage: pricing cards and the "Built for every role" tile grid
+    removed; Pricing links go to /pricing.
+ 5. New test_pricing_page.py; test_topbar_widget expects /pricing.
+
 ## v5.89.365 - Email report links fixed; phone layouts, paywall buttons, pricing copy and logo cleaned up
 
  1. OfferWatch alert emails linked /app?analysis=<analysis id>, but app.html
