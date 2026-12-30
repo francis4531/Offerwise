@@ -6,19 +6,21 @@
 <title>OfferWise for Agents — A briefing in your voice, in 90 seconds</title>
 <link rel="icon" type="image/svg+xml" href="/static/logo-icon-only.svg">
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
-<style>
+<!-- ow:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ow-ds.css?v=5.89.367">
+<!-- /ow:head -->
+    <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg: #060d1a; --surface: #0f1e35; --surface2: #162032; --border: rgba(255,255,255,0.08);
-  --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b;
-  --fire1: #f97316; --fire2: #f59e0b; --green: #22c55e; --blue: #60a5fa;
+  --bg: var(--ow-bg); --surface: var(--ow-surface); --surface2: var(--ow-surface-2); --border: rgba(255,255,255,0.08);
+  --text: var(--ow-text); --muted: var(--ow-text-2); --dim: var(--ow-text-3);
+  --fire1: var(--ow-accent); --fire2: var(--ow-accent); --green: var(--ow-ok); --blue: var(--ow-accent-2);
 }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; }
-nav { display:flex; align-items:center; justify-content:space-between; padding:18px 40px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(6,13,26,0.95); backdrop-filter:blur(12px); z-index:100; }
-.nav-logo { font-size:1.3rem; font-weight:900; letter-spacing:-.02em; color:var(--text); text-decoration:none; }
-.nav-logo .wise { background:linear-gradient(90deg,var(--fire1),var(--fire2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-.nav-cta { background:linear-gradient(90deg,var(--fire1),var(--fire2)); color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+body { background: var(--bg); color: var(--text); font-family: var(--ow-font); line-height: 1.6; }
 .hero { text-align:center; padding:80px 24px 64px; max-width:780px; margin:0 auto; }
 .hero-tag { display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--fire1); border:1px solid rgba(249,115,22,.3); background:rgba(249,115,22,.08); padding:5px 14px; border-radius:20px; margin-bottom:24px; }
 .hero h1 { font-size:clamp(2rem,5vw,3.2rem); font-weight:900; letter-spacing:-.03em; line-height:1.12; margin-bottom:20px; }
@@ -76,7 +78,7 @@ nav { display:flex; align-items:center; justify-content:space-between; padding:1
 .honest-note strong { color:var(--text); }
 
 .pricing-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:640px; margin:0 auto; }
-@media (max-width:560px) { .pricing-grid { grid-template-columns:1fr; } }
+@media (max-width:560px) { .pricing-grid { grid-template-columns:1fr; }}
 .plan-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; }
 .plan-card.featured { border-color:rgba(249,115,22,.4); background:linear-gradient(135deg,rgba(249,115,22,.06),rgba(245,158,11,.04)); }
 .plan-badge { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--fire1); background:rgba(249,115,22,.1); padding:3px 10px; border-radius:4px; display:inline-block; margin-bottom:12px; }
@@ -86,7 +88,7 @@ nav { display:flex; align-items:center; justify-content:space-between; padding:1
 .plan-features { list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:24px; }
 .plan-features li { font-size:13px; color:var(--muted); display:flex; gap:8px; }
 .plan-features li::before { content:'✓'; color:var(--green); font-weight:700; flex-shrink:0; }
-.plan-cta { width:100%; padding:12px; border-radius:9px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; border:none; }
+.plan-cta { width:100%; padding:12px; border-radius:9px; font-weight:700; font-size:14px; cursor:pointer; font-family: var(--ow-font); border:none; }
 .free-cta { background:rgba(255,255,255,.07); color:var(--text); }
 .pro-cta { background:linear-gradient(90deg,var(--fire1),var(--fire2)); color:white; }
 .pricing-note { max-width:520px; margin:24px auto 0; font-size:12px; line-height:1.6; color:var(--dim); text-align:center; }
@@ -96,18 +98,15 @@ nav { display:flex; align-items:center; justify-content:space-between; padding:1
 .signup-inner h2 { font-size:2rem; font-weight:800; margin-bottom:8px; letter-spacing:-.02em; }
 .signup-inner > p { color:var(--muted); margin-bottom:32px; }
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-@media (max-width:520px) { .form-grid { grid-template-columns:1fr; } }
+@media (max-width:520px) { .form-grid { grid-template-columns:1fr; }}
 .form-group { display:flex; flex-direction:column; gap:6px; }
 .form-group.full { grid-column:1/-1; }
 .form-group label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
-.form-group input, .form-group select { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:14px; font-family:inherit; outline:none; transition:border-color .15s; }
+.form-group input, .form-group select { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:14px; font-family: var(--ow-font); outline:none; transition:border-color .15s; }
 .form-group input:focus, .form-group select:focus { border-color:rgba(249,115,22,.5); }
 .form-group select option { background:var(--surface); }
-#agent-signup-btn { width:100%; padding:14px; background:linear-gradient(90deg,var(--fire1),var(--fire2)); border:none; border-radius:10px; color:white; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:20px; }
-#signup-success { display:none; text-align:center; padding:32px; background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.2); border-radius:14px; }
-footer { text-align:center; padding:32px; font-size:12px; color:var(--dim); border-top:1px solid var(--border); }
-footer a { color:var(--dim); text-decoration:none; }
-</style>
+#agent-signup-btn { width:100%; padding:14px; background:linear-gradient(90deg,var(--fire1),var(--fire2)); border:none; border-radius:10px; color:white; font-size:16px; font-weight:700; cursor:pointer; font-family: var(--ow-font); margin-top:20px; }
+#signup-success { display:none; text-align:center; padding:32px; background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.2); border-radius:14px; }</style>
     <!-- Reddit Pixel Base Code -->
     <script>
     !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.queue.push(arguments)};p.queue=[];var t=d.createElement('script');t.src='https://www.redditstatic.com/ads/pixel.js';t.async=!0;var s=d.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s)}}(window,document);
@@ -118,10 +117,34 @@ footer a { color:var(--dim); text-decoration:none; }
   <link rel="canonical" href="https://www.getofferwise.ai/for-agents">
 </head>
 <body>
-<nav>
-  <a href="/" class="nav-logo">Offer<span class="wise">Wise</span></a>
-  <a href="#signup" class="nav-cta">Get Started Free</a>
-</nav>
+<!-- ow:header cta-href="#signup" cta-label="Get started free" -->
+<header class="ow-nav">
+  <div class="ow-nav-inner">
+    <a href="/" class="ow-logo" aria-label="OfferWise home">Offer<span>Wise</span></a>
+    <nav class="ow-nav-links" aria-label="Primary">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/sample-analysis">Sample report</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/guides">Guides</a>
+    </nav>
+    <div class="ow-nav-actions" id="nav-actions">
+      <a href="/login" class="ow-btn ow-btn-ghost">Sign in</a>
+      <a href="#signup" class="ow-btn ow-btn-light">Get started free</a>
+    </div>
+    <details class="ow-nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div class="ow-nav-menu-panel">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/sample-analysis">Sample report</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/guides">Guides</a>
+        <hr>
+        <a href="/login">Sign in</a>
+      </div>
+    </details>
+  </div>
+</header>
+<!-- /ow:header -->
 
 <section class="hero">
   <div class="hero-tag">For Licensed Real Estate Agents</div>
@@ -305,9 +328,70 @@ footer a { color:var(--dim); text-decoration:none; }
   </div>
 </div>
 
-<footer>
-  <a href="/">OfferWise AI</a> &nbsp;·&nbsp; <a href="/for-inspectors">For Inspectors</a> &nbsp;·&nbsp; <a href="/privacy">Privacy</a> &nbsp;·&nbsp; <a href="/terms">Terms</a>
+<!-- ow:footer -->
+<footer class="ow-footer">
+  <div class="ow-footer-inner">
+    <div class="ow-footer-grid">
+      <div class="ow-footer-brand">
+        <a href="/" class="ow-logo">Offer<span>Wise</span></a>
+        <p>Cross-checks the inspection against the seller's disclosure and tells you what to offer.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how-it-works">How it works</a></li>
+          <li><a href="/sample-analysis">Sample report</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/free-tools">Free tools</a></li>
+          <li><a href="/comparison">Benchmark</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/guides">Homebuyer guides</a></li>
+          <li><a href="/guides/how-to-read-inspection-report">Reading an inspection</a></li>
+          <li><a href="/guides/negotiate-after-inspection">Negotiating repairs</a></li>
+          <li><a href="/risk">Bay Area risk reports</a></li>
+          <li><a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">Community</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Professionals</h4>
+        <ul>
+          <li><a href="/for-inspectors">Inspectors</a></li>
+          <li><a href="/for-agents">Agents</a></li>
+          <li><a href="/for-contractors">Contractors</a></li>
+          <li><a href="/for-appraisers">Appraisers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Enterprise</h4>
+        <ul>
+          <li><a href="/for-lenders">Lenders</a></li>
+          <li><a href="/for-title-companies">Title companies</a></li>
+          <li><a href="/for-insurance">Insurance</a></li>
+          <li><a href="/enterprise">Enterprise API</a></li>
+          <li><a href="/api/docs">API docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ow-footer-base">
+      <p>&copy; 2026 OfferWise. All rights reserved.</p>
+      <p>OfferScore&trade; Patent Pending. Not a substitute for a professional inspection.</p>
+    </div>
+  </div>
 </footer>
+<!-- /ow:footer -->
 
 <script>
 async function agentSignup() {

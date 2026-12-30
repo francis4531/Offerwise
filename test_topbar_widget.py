@@ -59,8 +59,11 @@ class TestTopbarWidgetMarkup(unittest.TestCase):
         # v5.89.366: the homepage pricing section moved to /pricing.
         self.assertIn('href="/pricing"', body)
         self.assertIn('href="/login"', body)
-        self.assertIn('Analyze Free', body)
-        self.assertIn('Products', body)
+        # v5.89.367: the homepage uses the shared design-system header
+        # (scripts/apply_shell.py); its primary button keeps the homepage CTA.
+        self.assertIn('class="ow-nav"', body)
+        self.assertIn('href="/login?signup" class="ow-btn ow-btn-light">Analyze free', body)
+        self.assertIn('href="/guides"', body)
         self.assertIn('Resources', body)
 
     def test_risk_check_still_reachable_and_cta_tracking_kept(self):

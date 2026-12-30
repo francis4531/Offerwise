@@ -1,3 +1,15 @@
+## v5.89.367 - Design system v4: one look across the public site
+
+1. New `static/ow-ds.css`: one set of design tokens (Inter, near-black surfaces, one orange accent, green/amber/red for status only, text colors that pass WCAG AA) plus the shared header, phone menu and footer.
+2. New `scripts/apply_shell.py`: the header and footer markup lives in one place and is stamped into pages between `ow:` markers (`--check` fails on drift). A page can keep its own header button via `cta-href` / `cta-label`.
+3. New `scripts/ds_migrate.py`: moves a legacy page onto v4 (palette and font remap, removes per-page header/footer CSS, scopes diagram styles under `svg`).
+4. On the shared header, footer and palette: homepage, pricing, for-inspectors, for-agents, for-contractors, enterprise, all 30 guides and all 26 Bay Area risk reports (62 pages).
+5. Risk reports move from a light theme with per-page CSS to one shared dark stylesheet, `static/risk-page.css`; the data-source disclaimer is kept above the footer.
+6. The shared footer carries every link the old homepage mega menu and footer had (lenders, title companies, insurance, appraisers, benchmark, API docs, community).
+7. Guide diagram style sheets no longer leak into the article text.
+8. Phone fixes: wide guide tables scroll inside the column, long words wrap, the first-time-buyer checklist and the contractor plan cards no longer run off the right edge.
+9. New `test_design_system.py` (8 tests); `test_topbar_widget.py` updated for the new homepage header.
+
 ## v5.89.366 - New pricing page; buyer checkout fixed; homepage pricing section removed
 
  1. Buyer checkout from /pricing was broken: the page called Stripe() without

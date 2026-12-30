@@ -1,0 +1,157 @@
+/* Zip-code risk reports (/risk, /risk/<zip>) on design system v4.
+   Shared by every page in static/risk/. Tokens come from /static/ow-ds.css.
+   Each zip page sets only --grade-color / --grade-bg inline. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--ow-font); background: var(--ow-bg); color: var(--ow-text);
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ow-accent-2); }
+.num, .grade-circle, .grade-exposure, .score-num, .stat-num, .rank, .exposure { font-variant-numeric: tabular-nums; }
+
+/* shared column */
+.breadcrumb, .hero, .grade-banner, .risks-section, .detail-section, .insurance-note,
+.cta-section, .faq-section, .nearby-section, .sources, .risk-disclaimer {
+  max-width: 900px; margin-left: auto; margin-right: auto; padding: 0 24px;
+}
+
+.breadcrumb { margin-top: 28px; font-size: 13px; color: var(--ow-text-3); }
+.breadcrumb a { color: var(--ow-text-2); text-decoration: none; }
+.breadcrumb a:hover { color: var(--ow-text); }
+
+.hero { margin-top: 16px; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: var(--ow-text); margin-bottom: 12px; }
+.hero-sub { font-size: 17px; color: var(--ow-text-2); max-width: 640px; margin-bottom: 28px; }
+
+/* grade */
+.grade-card {
+  background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-xl);
+  padding: 28px 32px; display: flex; gap: 32px; align-items: center; flex-wrap: wrap;
+}
+.grade-circle {
+  width: 90px; height: 90px; border-radius: 50%; flex-shrink: 0;
+  background: var(--grade-bg); border: 2px solid var(--grade-color); color: var(--grade-color);
+  display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700;
+}
+.grade-details { flex: 1; min-width: 200px; }
+.grade-details h2 { font-size: 13px; font-weight: 600; color: var(--ow-text-3); margin-bottom: 4px; letter-spacing: 0; }
+.grade-exposure { font-size: 32px; font-weight: 700; color: var(--grade-color); letter-spacing: -0.02em; }
+.grade-rank { font-size: 14px; color: var(--ow-text-2); margin-top: 4px; }
+.grade-score { text-align: center; flex-shrink: 0; }
+.grade-score .score-num { font-size: 28px; font-weight: 700; color: var(--ow-text); }
+.grade-score .score-label { font-size: 12px; color: var(--ow-text-3); }
+
+/* risk chips */
+.risks-section { margin-top: 28px; }
+.risks-section h3, .detail-card h3 { letter-spacing: 0; }
+.risks-section h3 { font-size: 13px; font-weight: 600; color: var(--ow-text-3); margin-bottom: 12px; }
+.risk-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.risk-card {
+  background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-md);
+  padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ow-text);
+}
+.risk-icon { font-size: 18px; }
+
+/* detail */
+.detail-section { margin-top: 32px; }
+.detail-card { background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-xl); overflow: hidden; }
+.detail-card h3 { font-size: 16px; font-weight: 600; padding: 20px 24px 0; color: var(--ow-text); }
+.detail-prose { padding: 12px 24px 20px; font-size: 15px; color: var(--ow-text-2); line-height: 1.7; }
+.data-table { border-top: 1px solid var(--ow-line); }
+.data-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--ow-line); font-size: 14px; }
+.data-row:last-child { border-bottom: none; }
+.data-label { color: var(--ow-text-2); font-weight: 500; white-space: nowrap; }
+.data-value { color: var(--ow-text); font-weight: 600; text-align: right; }
+
+/* insurance note */
+.insurance-note { margin-top: 28px; }
+.insurance-card {
+  background: var(--ow-warn-soft); border: 1px solid rgba(251,191,36,0.30); border-radius: var(--ow-r-lg);
+  padding: 18px 22px; font-size: 14px; color: #fde68a; line-height: 1.6;
+}
+.insurance-card strong { display: block; margin-bottom: 4px; color: var(--ow-warn); }
+
+/* CTA */
+.cta-section { margin-top: 40px; }
+.cta-card, .cta-section.cta-block {
+  background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-xl);
+  padding: 40px 32px; text-align: center;
+}
+.cta-card h3, .cta-section h2 { color: var(--ow-text); font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.015em; }
+.cta-card p, .cta-section p { color: var(--ow-text-2); font-size: 15px; margin: 0 auto 24px; max-width: 480px; }
+.cta-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  background: var(--ow-accent); color: #fff; padding: 0 32px; border-radius: var(--ow-r-md);
+  text-decoration: none; font-size: 16px; font-weight: 600; transition: background .15s;
+}
+.cta-btn:hover { background: var(--ow-accent-hover); color: #fff; }
+.cta-sub { color: var(--ow-text-3); font-size: 13px; margin-top: 12px; }
+
+/* FAQ */
+.faq-section { margin-top: 56px; }
+.faq-section h2 { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: var(--ow-text); }
+.faq-item { border-bottom: 1px solid var(--ow-line-2); padding: 18px 0; }
+.faq-item:first-of-type { border-top: 1px solid var(--ow-line-2); }
+.faq-q { font-size: 16px; font-weight: 600; color: var(--ow-text); margin-bottom: 8px; }
+.faq-a { font-size: 15px; color: var(--ow-text-2); line-height: 1.7; }
+
+/* nearby */
+.nearby-section { margin-top: 48px; }
+.nearby-section h2 { font-size: 18px; font-weight: 700; margin-bottom: 14px; color: var(--ow-text); }
+.nearby-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.nearby-grid a {
+  background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-sm);
+  padding: 8px 14px; font-size: 13px; color: var(--ow-text-2); text-decoration: none; transition: border-color .15s, color .15s;
+}
+.nearby-grid a:hover { border-color: var(--ow-accent-line); color: var(--ow-text); }
+
+/* sources */
+.sources { margin-top: 32px; }
+.sources details { background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-md); padding: 14px 20px; }
+.sources summary { font-size: 14px; font-weight: 600; color: var(--ow-text-2); cursor: pointer; }
+.sources ul { margin-top: 12px; list-style: none; padding: 0; }
+.sources li { font-size: 13px; color: var(--ow-text-3); padding: 4px 0; overflow-wrap: anywhere; }
+.sources li a { color: var(--ow-accent-2); }
+
+/* data-source disclaimer (was the page footer) */
+.risk-disclaimer { margin-top: 56px; margin-bottom: 8px; padding-top: 24px; padding-bottom: 24px; border-top: 1px solid var(--ow-line); color: var(--ow-text-3); font-size: 13px; line-height: 1.8; }
+.risk-disclaimer strong { color: var(--ow-text-2); }
+.risk-disclaimer a { color: var(--ow-text-2); }
+
+/* ── index (/risk) ── */
+.container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+.container h1 { margin: 48px 0 12px; }
+.subtitle { font-size: 17px; color: var(--ow-text-2); max-width: 600px; margin-bottom: 36px; }
+.stats-bar { display: flex; gap: 40px; margin-bottom: 36px; flex-wrap: wrap; }
+.stat { text-align: left; }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--ow-text); letter-spacing: -0.02em; }
+.stat-label { font-size: 12px; color: var(--ow-text-3); }
+.risk-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-xl); }
+.container table { width: 100%; border-collapse: collapse; background: var(--ow-surface); }
+.container thead { background: var(--ow-surface-2); }
+.container th { text-align: left; padding: 14px 16px; font-size: 12px; font-weight: 600; color: var(--ow-text-3); border-bottom: 1px solid var(--ow-line-2); white-space: nowrap; }
+.container td { padding: 14px 16px; font-size: 14px; color: var(--ow-text-2); border-bottom: 1px solid var(--ow-line); }
+.container tbody tr:last-child td { border-bottom: none; }
+.container tbody tr:hover { background: rgba(255,255,255,0.02); }
+.rank { color: var(--ow-text-3); font-size: 13px; }
+.exposure, .grade-cell { font-weight: 700; }
+.container td a { color: var(--ow-text); text-decoration: none; font-weight: 600; }
+.container td a:hover { color: var(--ow-accent-2); }
+.risk-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.risk-tags span { background: var(--ow-surface-3); padding: 2px 8px; border-radius: 6px; font-size: 12px; color: var(--ow-text-2); white-space: nowrap; }
+.container .cta-section { max-width: none; padding: 40px 32px; margin: 48px 0; background: var(--ow-surface); border: 1px solid var(--ow-line-2); border-radius: var(--ow-r-xl); text-align: center; }
+
+@media (max-width: 768px) {
+  .risk-tags { display: none; }
+  .container th:last-child, .container td:last-child { display: none; }
+}
+@media (max-width: 640px) {
+  .grade-card { padding: 20px; gap: 20px; }
+  .grade-circle { width: 70px; height: 70px; font-size: 34px; }
+  .grade-exposure { font-size: 26px; }
+  .data-row { flex-direction: column; gap: 4px; }
+  .data-value { text-align: left; }
+  .data-label { white-space: normal; }
+  .stats-bar { gap: 24px; }
+}
