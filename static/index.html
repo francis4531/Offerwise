@@ -868,6 +868,13 @@
         @media (max-width: 768px) {
             .nav-links a:not(.btn):not(.login-link) { display: none; }
             .nav-links { gap: 0.75rem; }
+            /* v5.89.365: the desktop-sized CTA wrapped its arrow onto a second
+               line and pushed "Login" into the logo on phones. */
+            .nav-content { gap: 1rem; }
+            .logo { font-size: 1.3rem; white-space: nowrap; flex-shrink: 0; }
+            .nav-links { flex-shrink: 0; }
+            .nav-links a { white-space: nowrap; }
+            .nav-links .btn { padding: 0.55rem 0.95rem !important; font-size: 0.9rem; } /* beats the inline desktop padding */
             .steps { grid-template-columns: 1fr; }
             .comparison-row { grid-template-columns: 1fr 1fr; }
             .comparison-cell { padding: 0.75rem 0.5rem; font-size: 0.8rem; }
@@ -1124,7 +1131,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </h1>
         
         <p class="subtitle">
-            We cross-reference every inspection finding against the seller disclosure and 13 public-records sources. We surface contradictions, estimating repair costs, and giving you a defensible offer range.
+            We cross-reference every inspection finding against the seller disclosure and 13 public-records sources. We surface contradictions, estimate repair costs, and give you a defensible offer range.
         </p>
         
         <div class="cta-group">
@@ -2090,7 +2097,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <style>
     footer a { display:block; color:#94a3b8; text-decoration:none; padding:3px 0; font-size:13px; transition:color .12s; }
     footer a:hover { color:#f1f5f9; }
-    @media(max-width:640px) { footer > div:first-child { grid-template-columns:1fr 1fr; gap:24px; } }
+    @media(max-width:640px) { footer > div:first-child { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:24px !important; } } /* v5.89.365: !important — the inline 4-column grid overrode this, so the footer ran 80px off the right edge on phones */
     </style>
     
     <!-- Live Chat Widget (Crisp) -->

@@ -171,11 +171,14 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 
 /* ── RESPONSIVE ── */
 @media (max-width: 900px) {
-  .page-layout { grid-template-columns: 1fr; }
+  /* v5.89.365: minmax(0,1fr) + min-width:0. A plain 1fr track grew to fit the
+     non-wrapping mobile tab bar (482px on a 390px phone), so the whole page
+     scrolled sideways and cards, buttons and scores were cut off. */
+  .page-layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
-  .mobile-nav { display: flex !important; }
+  .mobile-nav { display: flex !important; min-width: 0; }
   .stats-row { grid-template-columns: 1fr 1fr; }
-  .main-content { padding: 20px 16px; }
+  .main-content { padding: 20px 16px; min-width: 0; }
 }
 .mobile-nav {
   display: none;
@@ -247,7 +250,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 
 <!-- ── TOP NAV ── -->
 <header class="top-nav">
-  <a href="/dashboard" class="nav-logo">Offer<span class="wise">Wise</span> AI</a>
+  <a href="/dashboard" class="nav-logo">Offer<span class="wise">Wise</span></a>
   <div class="nav-right">
     <span class="nav-badge" id="nav-plan-badge">🏠 Buyer</span>
 

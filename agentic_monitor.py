@@ -487,7 +487,7 @@ def _check_comps_for_watch(watch, db):
     </div>"""
 
     # Notify buyer
-    _analysis_url = (f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=comps_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=comps_alert&utm_medium=email")
+    _analysis_url = (f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=comps_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=comps_alert&utm_medium=email")
     _send(user.email,
           f"📊 Market update: New comps support lower offer on {watch.address[:40]}",
           _email_html(title, body_html, watch.address, "📊", cta_label="Recalculate your offer →", cta_url=_analysis_url),
@@ -616,7 +616,7 @@ def _check_earthquake_for_watch(watch, db):
     <p style='font-size:12px;color:#64748b;'>Recommended: Request an updated structural inspection before close. Reference this seismic event when negotiating your inspection contingency.</p>"""
 
     # Notify buyer
-    _analysis_url = (f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=earthquake_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=earthquake_alert&utm_medium=email")
+    _analysis_url = (f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=earthquake_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=earthquake_alert&utm_medium=email")
     _send(user.email,
           f"⚠️ Seismic alert: M{mag} earthquake near {watch.address[:35]}",
           _email_html(title, body_html, watch.address, "🌍", cta_label="Review structural risk →", cta_url=_analysis_url),
@@ -736,7 +736,7 @@ def _check_price_for_watch(watch, db):
     </div>"""
 
     # Notify buyer
-    _analysis_url = (f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=price_drop_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=price_drop_alert&utm_medium=email")
+    _analysis_url = (f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=price_drop_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=price_drop_alert&utm_medium=email")
     _send(user.email,
           f"💰 Price drop: {watch.address[:40]} value fell {drop_pct:.1f}%",
           _email_html(title, body_html, watch.address, "💰", cta_label="See your updated leverage →", cta_url=_analysis_url),
@@ -1073,7 +1073,7 @@ def _check_permits_for_watch(watch, db):
     <p style='font-size:12px;color:#64748b;margin-top:12px;'>Suggested: ask the seller (or their agent) what the permit covers if the work isn't clear from the description.</p>"""
 
     # Notify buyer
-    _analysis_url = (f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=permit_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=permit_alert&utm_medium=email")
+    _analysis_url = (f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=permit_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=permit_alert&utm_medium=email")
     # v5.88.87 B: subject line no longer leads with 🚩 Alert. For repair
     # permits the subject says "Repair permit filed" (informative). For
     # other permits it says "Permit filed" (low-key). The emoji in the
@@ -1398,7 +1398,7 @@ Respond ONLY with valid JSON. Be precise and clinically accurate — this is use
 
         subject = f"🌍 AI update: Structural risk re-assessed after M{magnitude} earthquake"
         _analysis_url = (
-            f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=seismic_reanalysis&utm_medium=email"
+            f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=seismic_reanalysis&utm_medium=email"
             if watch.analysis_id else
             "https://www.getofferwise.ai/app?utm_source=seismic_reanalysis&utm_medium=email"
         )
@@ -1636,7 +1636,7 @@ Respond ONLY with valid JSON."""
 
         subject = f"💰 AI update: Offer strategy revised — {_format_price(new_offer)} recommended"
         analysis_url = (
-            f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=price_cut_alert&utm_medium=email"
+            f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=price_cut_alert&utm_medium=email"
             if watch.analysis_id
             else "https://www.getofferwise.ai/app?utm_source=price_cut_alert&utm_medium=email"
         )
@@ -2384,7 +2384,7 @@ def _check_earthquake_p2(watch, db, mag: float, place: str, quake_time: str):
 
     _send(user.email,
           f"🧠 AI re-analysis: M{mag} earthquake changes your structural risk at {watch.address[:35]}",
-          _email_html(title, body_html, watch.address, "🌍", cta_url=(f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=earthquake_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=earthquake_alert&utm_medium=email"), cta_label="View structural analysis →"),
+          _email_html(title, body_html, watch.address, "🌍", cta_url=(f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=earthquake_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=earthquake_alert&utm_medium=email"), cta_label="View structural analysis →"),
           user_id=user.id)
 
     _save_alert(
@@ -2538,7 +2538,7 @@ def _check_price_p2(watch, db, current_avm: float, drop: float, drop_pct: float)
 
     _send(user.email,
           f"🧠 Offer updated: {watch.address[:40]} — new target is {_format_price(new_offer)}",
-          _email_html(title, body_html, watch.address, "💰", cta_url=(f"https://www.getofferwise.ai/app?analysis={watch.analysis_id}&utm_source=price_drop_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=price_drop_alert&utm_medium=email"), cta_label="See your updated offer →"),
+          _email_html(title, body_html, watch.address, "💰", cta_url=(f"https://www.getofferwise.ai/app?analysis_id={watch.analysis_id}&utm_source=price_drop_alert&utm_medium=email" if watch.analysis_id else "https://www.getofferwise.ai/app?utm_source=price_drop_alert&utm_medium=email"), cta_label="See your updated offer →"),
           user_id=user.id)
 
     _save_alert(
