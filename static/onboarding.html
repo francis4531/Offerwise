@@ -6,7 +6,7 @@
     <title>Welcome to OfferWise · Get Started</title>
     <link rel="icon" type="image/svg+xml" href="/static/logo-icon-only.svg">
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/static/ow-system.css?v=5.89.367">
+    <link rel="stylesheet" href="/static/ow-system.css?v=5.89.368">
     <style>
         * {
             margin: 0;
@@ -15,9 +15,9 @@
         }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #09090b 0%, #17171a 100%);
+            color: #f4f4f5;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -38,7 +38,7 @@
         
         .progress-bar {
             height: 8px;
-            background: rgba(30, 41, 59, 0.8);
+            background: rgba(23,23,26, 0.8);
             border-radius: 4px;
             overflow: hidden;
             margin-bottom: 16px;
@@ -46,21 +46,21 @@
         
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            background: linear-gradient(90deg, #f97316, #8b5cf6);
             transition: width 0.3s ease;
             border-radius: 4px;
         }
         
         .progress-text {
-            color: #94a3b8;
+            color: #a1a1aa;
             font-size: var(--text-body-sm);
             font-weight: 600;
         }
         
         /* Card */
         .card {
-            background: rgba(30, 41, 59, 0.9);
-            border: 2px solid rgba(96, 165, 250, 0.3);
+            background: rgba(23,23,26, 0.9);
+            border: 2px solid rgba(251,146,60, 0.3);
             border-radius: 24px;
             padding: 48px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
@@ -86,14 +86,14 @@
             font-size: var(--text-h1);
             font-weight: 800;
             margin-bottom: 12px;
-            background: linear-gradient(90deg, #f97316, #f59e0b);
+            background: #f97316;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         
         .card-subtitle {
             font-size: var(--text-body);
-            color: #94a3b8;
+            color: #a1a1aa;
             line-height: 1.6;
         }
         
@@ -106,13 +106,13 @@
             display: block;
             font-size: var(--text-body);
             font-weight: 600;
-            color: #e2e8f0;
+            color: #e4e4e7;
             margin-bottom: 8px;
         }
         
         .form-help {
             font-size: var(--text-caption-lg);
-            color: #94a3b8;
+            color: #a1a1aa;
             margin-top: 6px;
         }
         
@@ -122,10 +122,10 @@
         textarea {
             width: 100%;
             padding: 14px 16px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 2px solid rgba(96, 165, 250, 0.2);
+            background: rgba(9,9,11, 0.6);
+            border: 2px solid rgba(251,146,60, 0.2);
             border-radius: 12px;
-            color: #f1f5f9;
+            color: #f4f4f5;
             font-size: var(--text-body);
             transition: all 0.2s;
         }
@@ -134,8 +134,8 @@
         select:focus,
         textarea:focus {
             outline: none;
-            border-color: #60a5fa;
-            background: rgba(15, 23, 42, 0.8);
+            border-color: #fb923c;
+            background: rgba(9,9,11, 0.8);
         }
         
         textarea {
@@ -146,8 +146,8 @@
         
         /* Consent Section */
         .consent-item {
-            background: rgba(15, 23, 42, 0.4);
-            border: 2px solid rgba(96, 165, 250, 0.2);
+            background: rgba(9,9,11, 0.4);
+            border: 2px solid rgba(251,146,60, 0.2);
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 16px;
@@ -155,7 +155,7 @@
         }
         
         .consent-item:hover {
-            border-color: rgba(96, 165, 250, 0.4);
+            border-color: rgba(251,146,60, 0.4);
         }
         
         .consent-label {
@@ -170,7 +170,7 @@
             height: 24px;
             margin-top: 2px;
             cursor: pointer;
-            accent-color: #3b82f6;
+            accent-color: #f97316;
         }
         
         .consent-text {
@@ -180,13 +180,13 @@
         .consent-title {
             font-size: var(--text-body);
             font-weight: 600;
-            color: #f1f5f9;
+            color: #f4f4f5;
             margin-bottom: 6px;
         }
         
         .consent-description {
             font-size: var(--text-body-sm);
-            color: #94a3b8;
+            color: #a1a1aa;
             line-height: 1.6;
         }
         
@@ -209,14 +209,14 @@
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            background: linear-gradient(135deg, #f97316, #8b5cf6);
             color: white;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 4px 12px rgba(249,115,22, 0.4);
         }
         
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.5);
+            box-shadow: 0 6px 16px rgba(249,115,22, 0.5);
         }
         
         .btn-primary:disabled {
@@ -226,13 +226,13 @@
         }
         
         .btn-secondary {
-            background: rgba(96, 165, 250, 0.1);
-            color: #60a5fa;
-            border: 2px solid #60a5fa;
+            background: rgba(251,146,60, 0.1);
+            color: #fb923c;
+            border: 2px solid #fb923c;
         }
         
         .btn-secondary:hover {
-            background: rgba(96, 165, 250, 0.2);
+            background: rgba(251,146,60, 0.2);
         }
         
         /* Success Screen */
@@ -254,7 +254,7 @@
         
         .success-message {
             font-size: var(--text-body-lg);
-            color: #cbd5e1;
+            color: #d4d4d8;
             margin-bottom: 32px;
             line-height: 1.6;
         }
@@ -370,7 +370,7 @@
                         <div class="consent-title">⚖️ Analysis Disclaimer</div>
                         <div class="consent-description">
                             This is for informational purposes only, not professional advice. You should verify important details with qualified professionals.
-                            <br><a href="#" onclick="window.open('/disclaimer', '_blank'); return false;" style="color: #60a5fa; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Analysis Disclaimer</a>
+                            <br><a href="#" onclick="window.open('/disclaimer', '_blank'); return false;" style="color: #fb923c; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Analysis Disclaimer</a>
                         </div>
                     </div>
                 </label>
@@ -383,7 +383,7 @@
                         <div class="consent-title">📋 Terms of Service</div>
                         <div class="consent-description">
                             You retain all rights to your documents. Your PDFs are parsed in your browser and never uploaded to our servers. You can delete your account anytime.
-                            <br><a href="#" onclick="window.open('/terms', '_blank'); return false;" style="color: #60a5fa; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Terms of Service</a>
+                            <br><a href="#" onclick="window.open('/terms', '_blank'); return false;" style="color: #fb923c; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Terms of Service</a>
                         </div>
                     </div>
                 </label>
@@ -396,7 +396,7 @@
                         <div class="consent-title">🔒 Privacy Policy</div>
                         <div class="consent-description">
                             Your documents never leave your device. Only extracted text is analyzed. We never sell or share your personal data. You control who sees your information.
-                            <br><a href="#" onclick="window.open('/privacy', '_blank'); return false;" style="color: #60a5fa; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Privacy Policy</a>
+                            <br><a href="#" onclick="window.open('/privacy', '_blank'); return false;" style="color: #fb923c; text-decoration: underline; font-size: var(--text-caption-lg); margin-top: 8px; display: inline-block; cursor: pointer;">📄 Read Privacy Policy</a>
                         </div>
                     </div>
                 </label>
@@ -423,7 +423,7 @@
 
                 <!-- The gift box — main credit callout -->
                 <div id="credit-status" style="
-                    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(59,130,246,0.08));
+                    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(249,115,22,0.08));
                     border: 2px solid rgba(16,185,129,0.45);
                     border-radius: 16px;
                     padding: 28px 24px;
@@ -436,36 +436,36 @@
                     <div style="font-size:22px;font-weight:800;color:#4ade80;margin-bottom:6px;">
                         1 Free Analysis Credit · Loaded &amp; Ready
                     </div>
-                    <div style="font-size:14px;color:#94a3b8;margin-bottom:20px;line-height:1.6;">
+                    <div style="font-size:14px;color:#a1a1aa;margin-bottom:20px;line-height:1.6;">
                         No credit card needed. Use it on any property you're considering.
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-bottom:20px;">
                         <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
                             <span style="font-size:1.25rem;">🎯</span>
                             <div>
-                                <div style="font-size:13px;font-weight:700;color:#f1f5f9;">OfferScore™</div>
-                                <div style="font-size:11px;color:#64748b;">0 to 100 property grade</div>
+                                <div style="font-size:13px;font-weight:700;color:#f4f4f5;">OfferScore™</div>
+                                <div style="font-size:11px;color:#8a8a93;">0 to 100 property grade</div>
                             </div>
                         </div>
                         <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
                             <span style="font-size:1.25rem;">🧬</span>
                             <div>
-                                <div style="font-size:13px;font-weight:700;color:#f1f5f9;">Risk DNA™</div>
-                                <div style="font-size:11px;color:#64748b;">12 risk categories</div>
+                                <div style="font-size:13px;font-weight:700;color:#f4f4f5;">Risk DNA™</div>
+                                <div style="font-size:11px;color:#8a8a93;">12 risk categories</div>
                             </div>
                         </div>
                         <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
                             <span style="font-size:1.25rem;">🔍</span>
                             <div>
-                                <div style="font-size:13px;font-weight:700;color:#f1f5f9;">Transparency Report™</div>
-                                <div style="font-size:11px;color:#64748b;">Disclosure gaps exposed</div>
+                                <div style="font-size:13px;font-weight:700;color:#f4f4f5;">Transparency Report™</div>
+                                <div style="font-size:11px;color:#8a8a93;">Disclosure gaps exposed</div>
                             </div>
                         </div>
                         <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
                             <span style="font-size:1.25rem;">💰</span>
                             <div>
-                                <div style="font-size:13px;font-weight:700;color:#f1f5f9;">Offer Price</div>
-                                <div style="font-size:11px;color:#64748b;">+ negotiation talking points</div>
+                                <div style="font-size:13px;font-weight:700;color:#f4f4f5;">Offer Price</div>
+                                <div style="font-size:11px;color:#8a8a93;">+ negotiation talking points</div>
                             </div>
                         </div>
                     </div>
@@ -475,18 +475,18 @@
                 </div>
 
                 <!-- What to do now -->
-                <div style="background:rgba(30,41,59,0.6);border:1px solid rgba(96,165,250,0.15);border-radius:12px;padding:18px 20px;margin-bottom:28px;text-align:left;">
-                    <div style="font-size:13px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">What to do right now</div>
+                <div style="background:rgba(23,23,26,0.6);border:1px solid rgba(251,146,60,0.15);border-radius:12px;padding:18px 20px;margin-bottom:28px;text-align:left;">
+                    <div style="font-size:13px;font-weight:700;color:#a1a1aa;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">What to do right now</div>
                     <div style="display:flex;flex-direction:column;gap:10px;">
-                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#cbd5e1;">
-                            <div style="width:24px;height:24px;background:rgba(59,130,246,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#60a5fa;flex-shrink:0;">1</div>
-                            Get your <strong style="color:#f1f5f9;">seller disclosure</strong> from your agent (they're required to give it to you)
+                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#d4d4d8;">
+                            <div style="width:24px;height:24px;background:rgba(249,115,22,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fb923c;flex-shrink:0;">1</div>
+                            Get your <strong style="color:#f4f4f5;">seller disclosure</strong> from your agent (they're required to give it to you)
                         </div>
-                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#cbd5e1;">
-                            <div style="width:24px;height:24px;background:rgba(59,130,246,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#60a5fa;flex-shrink:0;">2</div>
-                            Add your <strong style="color:#f1f5f9;">inspection report</strong> if you have one (even better)
+                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#d4d4d8;">
+                            <div style="width:24px;height:24px;background:rgba(249,115,22,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fb923c;flex-shrink:0;">2</div>
+                            Add your <strong style="color:#f4f4f5;">inspection report</strong> if you have one (even better)
                         </div>
-                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#cbd5e1;">
+                        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#d4d4d8;">
                             <div style="width:24px;height:24px;background:rgba(16,185,129,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#4ade80;flex-shrink:0;">3</div>
                             <strong style="color:#4ade80;">Upload &amp; get your results in 60 seconds</strong>
                         </div>
@@ -502,8 +502,8 @@
                     </button>
                 </div>
 
-                <p style="margin-top:16px;font-size:12px;color:#475569;text-align:center;">
-                    Don't have documents yet? <a href="/dashboard" style="color:#60a5fa;text-decoration:none;">Go to your dashboard</a> to explore nearby listings first.
+                <p style="margin-top:16px;font-size:12px;color:#52525b;text-align:center;">
+                    Don't have documents yet? <a href="/dashboard" style="color:#fb923c;text-decoration:none;">Go to your dashboard</a> to explore nearby listings first.
                 </p>
             </div>
         </div>
@@ -720,7 +720,7 @@
                     creditStatus.innerHTML = `
                         <div style="font-size:2.5rem;margin-bottom:12px;">💳</div>
                         <div style="font-size:20px;font-weight:800;color:#ef4444;margin-bottom:8px;">No Free Credit Available</div>
-                        <div style="font-size:14px;color:#94a3b8;margin-bottom:16px;">Purchase a plan to start analyzing properties.</div>
+                        <div style="font-size:14px;color:#a1a1aa;margin-bottom:16px;">Purchase a plan to start analyzing properties.</div>
                     `;
                     document.getElementById('start-analysis-btn').textContent = '💎 View Plans';
                     document.getElementById('start-analysis-btn').onclick = () => window.location.href = '/pricing';
@@ -811,6 +811,6 @@
             }
         })();
     </script>
-<script src="/static/js/compliance.js?v=5.89.367"></script>
+<script src="/static/js/compliance.js?v=5.89.368"></script>
 </body>
 </html>

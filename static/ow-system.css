@@ -1,52 +1,52 @@
 /* ============================================================
-   OfferWise Design System v3.0
-   One font: Inter. Near-black. Clean.
+   OfferWise Design System v3.0 (tokens aligned to v4, see /static/ow-ds.css)
+   One font: Inter. Near-black. One orange accent. Clean.
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 /* ── Tokens ── */
 :root {
-  --bg:        #0a0a0a;
-  --bg-2:      #111111;
-  --bg-card:   #161616;
-  --bg-card-h: #1a1a1a;
+  --bg:        #09090b;
+  --bg-2:      #111113;
+  --bg-card:   #17171a;
+  --bg-card-h: #1e1e22;
 
-  --text-1:  #f5f5f5;
-  --text-2:  #a0a0a0;
-  --text-3:  #666666;
+  --text-1:  #f4f4f5;
+  --text-2:  #a1a1aa;
+  --text-3:  #8a8a93;  /* was #666: failed AA */
 
-  --accent:      #3b82f6;
-  --accent-glow: rgba(59,130,246,0.15);
-  --amber:       #f59e0b;
-  --green:       #22c55e;
-  --red:         #ef4444;
+  --accent:      #f97316;
+  --accent-glow: rgba(249,115,22,0.15);
+  --amber:       #fbbf24;
+  --green:       #4ade80;
+  --red:         #f87171;
 
-  --border:     rgba(255,255,255,0.06);
+  --border:     rgba(255,255,255,0.07);
   --border-h:   rgba(255,255,255,0.12);
-  --border-act: rgba(59,130,246,0.5);
+  --border-act: rgba(249,115,22,0.5);
 
   /* legacy aliases so old pages don't break */
   --bg-void:      var(--bg);
   --bg-base:      var(--bg);
   --bg-surface:   var(--bg-card);
-  --bg-elevated:  #1a1a1a;
-  --bg-overlay:   #1f1f1f;
+  --bg-elevated:  #1e1e22;
+  --bg-overlay:   #232327;
   --border-dim:    var(--border);
   --border-subtle: rgba(255,255,255,0.08);
   --border-active: var(--border-act);
   --text-primary:   var(--text-1);
   --text-secondary: var(--text-2);
   --text-muted:     var(--text-3);
-  --text-ghost:     #444;
+  --text-ghost:     #52525b;
   --blue:        var(--accent);
-  --blue-bright: #60a5fa;
-  --blue-dim:    rgba(59,130,246,0.1);
+  --blue-bright: #fb923c;  /* legacy name, now accent */
+  --blue-dim:    rgba(249,115,22,0.1);
   --amber-bright:#fcd34d;
   --amber-dim:   rgba(245,158,11,0.1);
   --green-dim:   rgba(34,197,94,0.1);
   --red-dim:     rgba(239,68,68,0.1);
-  --purple:      #8b5cf6;
+  --purple:      #fb923c;
   --font-display: 'Inter', sans-serif;
   --font-ui:      'Inter', sans-serif;
 
@@ -76,7 +76,7 @@
   --shadow-sm: 0 1px 3px rgba(0,0,0,.6);
   --shadow-md: 0 4px 16px rgba(0,0,0,.7);
   --shadow-lg: 0 8px 32px rgba(0,0,0,.8);
-  --shadow-blue:  0 0 24px rgba(59,130,246,.2);
+  --shadow-blue:  0 0 24px rgba(249,115,22,.2);
   --shadow-amber: 0 0 24px rgba(245,158,11,.2);
 
   --ease-out:    cubic-bezier(0.16,1,0.3,1);
@@ -129,7 +129,7 @@ input,textarea,select { font-family: inherit; }
   gap: 0.5rem;
 }
 .ow-nav__logo .wise {
-  background: linear-gradient(90deg, #f97316, #f59e0b);
+  background: #f97316;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -137,7 +137,7 @@ input,textarea,select { font-family: inherit; }
 .ow-nav__logo .logo-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #f97316, #f59e0b);
+  background: #f97316;
   box-shadow: 0 0 8px #f97316;
   animation: dot-pulse 2.5s infinite;
 }
@@ -224,16 +224,16 @@ input,textarea,select { font-family: inherit; }
   background: var(--accent); color: #fff; border-color: var(--accent);
 }
 .btn-primary:hover {
-  background: #2563eb; border-color: #2563eb;
-  transform: translateY(-1px); box-shadow: 0 4px 16px rgba(59,130,246,.3);
+  background: #ea580c; border-color: #ea580c;
+  transform: translateY(-1px); box-shadow: 0 4px 16px rgba(249,115,22,.3);
 }
 
 .btn-cta {
   background: var(--accent); color: #fff; font-weight: 700;
 }
 .btn-cta:hover {
-  background: #2563eb; transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(59,130,246,.3);
+  background: #ea580c; transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(249,115,22,.3);
 }
 
 .btn-ghost {
@@ -279,7 +279,7 @@ input,textarea,select { font-family: inherit; }
 .form-input::placeholder { color: var(--text-3); }
 .form-input:focus {
   border-color: var(--border-act);
-  box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+  box-shadow: 0 0 0 3px rgba(249,115,22,.1);
 }
 
 /* ── Badges ── */
@@ -289,11 +289,11 @@ input,textarea,select { font-family: inherit; }
   letter-spacing: .05em; text-transform: uppercase;
   border-radius: var(--radius-full);
 }
-.badge-blue   { background: rgba(59,130,246,.1);  color: #60a5fa; border: 1px solid rgba(59,130,246,.2); }
+.badge-blue   { background: rgba(249,115,22,.1);  color: #fb923c; border: 1px solid rgba(249,115,22,.2); }
 .badge-amber  { background: rgba(245,158,11,.1);  color: #fcd34d; border: 1px solid rgba(245,158,11,.2); }
 .badge-green  { background: rgba(34,197,94,.1);   color: #4ade80; border: 1px solid rgba(34,197,94,.2); }
 .badge-red    { background: rgba(239,68,68,.1);   color: #fca5a5; border: 1px solid rgba(239,68,68,.2); }
-.badge-purple { background: rgba(139,92,246,.1);  color: #c4b5fd; border: 1px solid rgba(139,92,246,.2); }
+.badge-purple { background: rgba(255,255,255,.06); color: #d4d4d8; border: 1px solid rgba(255,255,255,.12); }
 
 /* ── Section helpers ── */
 .section-label {
@@ -354,7 +354,7 @@ input,textarea,select { font-family: inherit; }
   max-width: var(--w-xl); margin: 0 auto; padding: 0 2rem;
 }
 .gradient-text {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  background: #f97316;
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text;
 }

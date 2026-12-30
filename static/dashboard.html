@@ -7,19 +7,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard · OfferWise AI</title>
     <script>if(window.location.hostname==='getofferwise.ai')window.location.replace('https://www.getofferwise.ai'+window.location.pathname+window.location.search);</script>
-    <link rel="stylesheet" href="/static/typography.css?v=5.89.367">
+    <link rel="stylesheet" href="/static/typography.css?v=5.89.368">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-          --bg: #060d1a; --surface: #0f1e35; --surface2: #162032;
+          --bg: #09090b; --surface: #111113; --surface2: #17171a;
           --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.05);
-          --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b;
+          --text: #f4f4f5; --muted: #a1a1aa; --dim: #8a8a93;
           --fire1: #f97316; --fire2: #f59e0b;
-          --green: #22c55e; --blue: #60a5fa; --red: #ef4444;
+          --green: #22c55e; --blue: #fb923c; --red: #ef4444;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg);
             min-height: 100vh;
             color: var(--text);
@@ -71,7 +71,7 @@
         }
         
         .welcome p {
-            color: #94a3b8;
+            color: #a1a1aa;
             font-size: var(--text-body-lg);
         }
         
@@ -220,7 +220,7 @@
         .empty-state {
             text-align: center;
             padding: 80px 20px;
-            color: #64748b;
+            color: #8a8a93;
         }
         
         .empty-state-icon {
@@ -259,7 +259,7 @@
         }
         
         .footer a {
-            color: #60a5fa;
+            color: #fb923c;
             text-decoration: none;
         }
         
@@ -277,25 +277,25 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(9,9,11, 0.6);
+            border: 1px solid rgba(249,115,22, 0.3);
             border-radius: 12px;
             padding: 6px 12px 6px 6px;
             cursor: pointer;
             transition: all 0.2s;
-            color: #e2e8f0;
+            color: #e4e4e7;
         }
         
         .user-profile-button:hover {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(249,115,22, 0.1);
+            border-color: rgba(249,115,22, 0.5);
         }
         
         .user-avatar {
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+            background: linear-gradient(135deg, #f97316 0%, #06b6d4 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -332,16 +332,16 @@
         }
         
         .oauth-badge.email {
-            background: rgba(148, 163, 184, 0.3);
-            color: #94a3b8;
+            background: rgba(161,161,170, 0.3);
+            color: #a1a1aa;
         }
         
         .user-dropdown-menu {
             position: absolute;
             top: calc(100% + 8px);
             right: 0;
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(9,9,11, 0.95);
+            border: 1px solid rgba(249,115,22, 0.3);
             border-radius: 12px;
             min-width: 240px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
@@ -368,26 +368,26 @@
         
         .user-dropdown-header {
             padding: 16px;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            border-bottom: 1px solid rgba(249,115,22, 0.2);
         }
         
         .user-dropdown-email {
             font-size: var(--text-body-sm);
             font-weight: 600;
-            color: #e2e8f0;
+            color: #e4e4e7;
             margin-bottom: 4px;
             word-break: break-all;
         }
         
         .user-dropdown-tier {
             font-size: var(--text-caption);
-            color: #94a3b8;
+            color: #a1a1aa;
             text-transform: capitalize;
         }
         
         .user-dropdown-divider {
             height: 1px;
-            background: rgba(59, 130, 246, 0.2);
+            background: rgba(249,115,22, 0.2);
         }
         
         .user-dropdown-item {
@@ -395,21 +395,21 @@
             align-items: center;
             gap: 12px;
             padding: 12px 16px;
-            color: #e2e8f0;
+            color: #e4e4e7;
             text-decoration: none;
             transition: all 0.2s;
         }
         
         .user-dropdown-item:hover {
-            background: rgba(59, 130, 246, 0.1);
+            background: rgba(249,115,22, 0.1);
         }
         
         .user-dropdown-item svg {
-            color: #94a3b8;
+            color: #a1a1aa;
         }
         
         .user-dropdown-logout {
-            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            border-top: 1px solid rgba(249,115,22, 0.2);
             color: #fca5a5;
         }
         
@@ -549,7 +549,7 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
-            background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(59,130,246,0.08) 100%);
+            background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(249,115,22,0.08) 100%);
             border: 1px solid rgba(16,185,129,0.35);
             border-radius: 14px;
             padding: 18px 24px;
@@ -558,8 +558,8 @@
             <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0;">
                 <div style="font-size:2rem;flex-shrink:0;">🎁</div>
                 <div>
-                    <div style="font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:4px;">Your first analysis is free. No credit card needed.</div>
-                    <div style="font-size:14px;color:#94a3b8;line-height:1.5;">Upload a seller disclosure and inspection report. Get your OfferScore™, risk breakdown, and recommended offer price in 60 seconds.</div>
+                    <div style="font-size:16px;font-weight:700;color:#f4f4f5;margin-bottom:4px;">Your first analysis is free. No credit card needed.</div>
+                    <div style="font-size:14px;color:#a1a1aa;line-height:1.5;">Upload a seller disclosure and inspection report. Get your OfferScore™, risk breakdown, and recommended offer price in 60 seconds.</div>
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
@@ -583,7 +583,7 @@
                 " style="
                     background: transparent;
                     border: none;
-                    color: #64748b;
+                    color: #8a8a93;
                     font-size: 20px;
                     cursor: pointer;
                     padding: 4px 8px;
@@ -638,7 +638,7 @@
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button id="filter-all" onclick="setHistoryFilter('all')" style="
                         padding: 8px 16px;
-                        background: linear-gradient(135deg, #3b82f6, #2563eb);
+                        background: linear-gradient(135deg, #f97316, #ea580c);
                         color: white;
                         border: none;
                         border-radius: 8px;
@@ -651,9 +651,9 @@
                     </button>
                     <button id="filter-favorites" onclick="setHistoryFilter('favorites')" style="
                         padding: 8px 16px;
-                        background: rgba(96, 165, 250, 0.2);
-                        color: #60a5fa;
-                        border: 2px solid #60a5fa;
+                        background: rgba(251,146,60, 0.2);
+                        color: #fb923c;
+                        border: 2px solid #fb923c;
                         border-radius: 8px;
                         font-weight: 600;
                         cursor: pointer;
@@ -679,7 +679,7 @@
               <h2 style="font-size:20px;font-weight:800;margin:0 0 4px">🔭 OfferWatch™</h2>
               <p style="color:var(--muted);font-size:13px;margin:0">Daily monitoring for price drops, comps, permits, and seismic events across all your properties.</p>
             </div>
-            <a href="/settings?tab=alerts" style="font-size:12px;font-weight:600;color:#60a5fa;text-decoration:none;padding:8px 14px;border:1px solid rgba(96,165,250,0.3);border-radius:8px">Notification settings →</a>
+            <a href="/settings?tab=alerts" style="font-size:12px;font-weight:600;color:#fb923c;text-decoration:none;padding:8px 14px;border:1px solid rgba(251,146,60,0.3);border-radius:8px">Notification settings →</a>
           </div>
           <div id="ow-dashboard-alerts">
             <div style="color:var(--muted);font-size:13px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;text-align:center">
@@ -692,7 +692,7 @@
         </div>
         
         <!-- Market Pulse bar (v5.62.92) — populated by JS -->
-        <div id="market-pulse-bar" style="display:none;margin-bottom:20px;padding:18px 24px;background:linear-gradient(135deg,rgba(96,165,250,0.06) 0%,rgba(16,185,129,0.04) 100%);border:1px solid rgba(96,165,250,0.12);border-radius:12px;">
+        <div id="market-pulse-bar" style="display:none;margin-bottom:20px;padding:18px 24px;background:linear-gradient(135deg,rgba(251,146,60,0.06) 0%,rgba(16,185,129,0.04) 100%);border:1px solid rgba(251,146,60,0.12);border-radius:12px;">
             <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;" id="pulse-content"></div>
         </div>
 
@@ -703,13 +703,13 @@
                 Active listings with offer intelligence. Powered by the same engine behind our full analysis
             </p>
             <div id="nearby-listings-container">
-                <div style="text-align:center;padding:40px 20px;color:#64748b;">
+                <div style="text-align:center;padding:40px 20px;color:#8a8a93;">
                     <div style="font-size:24px;margin-bottom:12px;">⏳</div>
                     Loading nearby listings...
                 </div>
             </div>
-            <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(96,165,250,0.1);text-align:center;">
-                <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(251,146,60,0.1);text-align:center;">
+                <p style="color:#a1a1aa;font-size:14px;line-height:1.6;margin:0;">
                     These are quick estimates based on public data. Upload the seller disclosure and inspection report for any property to get a full data-backed offer price.
                 </p>
             </div>
@@ -721,40 +721,40 @@
             <p class="card-subtitle">Learn real homebuying skills while you wait. Play as much as you want, no credits needed.</p>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
 
-                <a href="/static/house-hunt-game.html" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(15,23,42,0.6);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;"
+                <a href="/static/house-hunt-game.html" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(9,9,11,0.6);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;"
                    onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(245,158,11,0.12)';this.style.borderColor='rgba(245,158,11,0.55)'"
                    onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='rgba(245,158,11,0.3)'">
                     <div style="font-size:2.25rem;margin-bottom:12px;">🏠</div>
                     <div style="font-size:16px;font-weight:700;margin-bottom:6px;">House Hunt</div>
-                    <div style="font-size:13px;color:#94a3b8;line-height:1.55;">Navigate the full homebuying journey: bidding wars, inspections, appraisal gaps, escrow drama. 9 acts, real decisions, real consequences.</div>
+                    <div style="font-size:13px;color:#a1a1aa;line-height:1.55;">Navigate the full homebuying journey: bidding wars, inspections, appraisal gaps, escrow drama. 9 acts, real decisions, real consequences.</div>
                     <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fbbf24;">Play now →</div>
                 </a>
 
-                <a href="/games/red-flag-game" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(15,23,42,0.6);border:1px solid rgba(239,68,68,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;"
+                <a href="/games/red-flag-game" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(9,9,11,0.6);border:1px solid rgba(239,68,68,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;"
                    onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(239,68,68,0.1)';this.style.borderColor='rgba(239,68,68,0.5)'"
                    onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='rgba(239,68,68,0.25)'">
                     <div style="font-size:2.25rem;margin-bottom:12px;">🚩</div>
                     <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Red Flag or No Big Deal?</div>
-                    <div style="font-size:13px;color:#94a3b8;line-height:1.55;">Swipe through real inspection findings. Can you tell a deal-breaker from a cosmetic issue before time runs out?</div>
+                    <div style="font-size:13px;color:#a1a1aa;line-height:1.55;">Swipe through real inspection findings. Can you tell a deal-breaker from a cosmetic issue before time runs out?</div>
                     <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#f87171;">Play now →</div>
                 </a>
 
-                <a href="/games/disclosure-detective" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(15,23,42,0.6);border:1px solid rgba(59,130,246,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;"
-                   onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(59,130,246,0.1)';this.style.borderColor='rgba(59,130,246,0.5)'"
-                   onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='rgba(59,130,246,0.25)'">
+                <a href="/games/disclosure-detective" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(9,9,11,0.6);border:1px solid rgba(249,115,22,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;"
+                   onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(249,115,22,0.1)';this.style.borderColor='rgba(249,115,22,0.5)'"
+                   onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='rgba(249,115,22,0.25)'">
                     <div style="font-size:2.25rem;margin-bottom:12px;">🔍</div>
                     <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Disclosure Detective</div>
-                    <div style="font-size:13px;color:#94a3b8;line-height:1.55;">Read real seller disclosures and find what they're hiding. Match disclosure claims against inspection findings before time runs out.</div>
-                    <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#93c5fd;">Play now →</div>
+                    <div style="font-size:13px;color:#a1a1aa;line-height:1.55;">Read real seller disclosures and find what they're hiding. Match disclosure claims against inspection findings before time runs out.</div>
+                    <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fdba74;">Play now →</div>
                 </a>
 
-                <a href="/games/offer-negotiator" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(15,23,42,0.6);border:1px solid rgba(245,164,42,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;"
+                <a href="/games/offer-negotiator" target="_blank" style="display:block;text-decoration:none;color:inherit;background:rgba(9,9,11,0.6);border:1px solid rgba(245,164,42,0.25);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;"
                    onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(245,164,42,0.12)';this.style.borderColor='rgba(245,164,42,0.55)'"
                    onmouseout="this.style.transform='';this.style.boxShadow='';this.style.borderColor='rgba(245,164,42,0.25)'">
                     <div style="position:absolute;top:10px;right:10px;background:rgba(245,164,42,0.15);border:1px solid rgba(245,164,42,0.3);color:#F5A42A;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border-radius:100px;">New</div>
                     <div style="font-size:2.25rem;margin-bottom:12px;">🤝</div>
                     <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Offer Negotiator</div>
-                    <div style="font-size:13px;color:#94a3b8;line-height:1.55;">You're in escrow and the inspection just came back. Negotiate repair credits, price reductions, and walk-away decisions under time pressure.</div>
+                    <div style="font-size:13px;color:#a1a1aa;line-height:1.55;">You're in escrow and the inspection just came back. Negotiate repair credits, price reductions, and walk-away decisions under time pressure.</div>
                     <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#F5A42A;">Play now →</div>
                 </a>
 
@@ -775,17 +775,17 @@
             const favBtn = document.getElementById('filter-favorites');
             
             if (filter === 'all') {
-                allBtn.style.background = 'linear-gradient(135deg, #3b82f6, #2563eb)';
+                allBtn.style.background = 'linear-gradient(135deg, #f97316, #ea580c)';
                 allBtn.style.color = 'white';
                 allBtn.style.border = 'none';
                 
-                favBtn.style.background = 'rgba(96, 165, 250, 0.2)';
-                favBtn.style.color = '#60a5fa';
-                favBtn.style.border = '2px solid #60a5fa';
+                favBtn.style.background = 'rgba(251,146,60, 0.2)';
+                favBtn.style.color = '#fb923c';
+                favBtn.style.border = '2px solid #fb923c';
             } else {
-                allBtn.style.background = 'rgba(96, 165, 250, 0.2)';
-                allBtn.style.color = '#60a5fa';
-                allBtn.style.border = '2px solid #60a5fa';
+                allBtn.style.background = 'rgba(251,146,60, 0.2)';
+                allBtn.style.color = '#fb923c';
+                allBtn.style.border = '2px solid #fb923c';
                 
                 favBtn.style.background = 'linear-gradient(135deg, #fbbf24, #f59e0b)';
                 favBtn.style.color = 'white';
@@ -806,7 +806,7 @@
                 });
                 
                 if (!resp.ok) {
-                    container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#64748b;"><div style="font-size:24px;margin-bottom:12px;">⚠️</div>Could not load nearby listings right now. Try again later.</div>';
+                    container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#8a8a93;"><div style="font-size:24px;margin-bottom:12px;">⚠️</div>Could not load nearby listings right now. Try again later.</div>';
                     return;
                 }
                 
@@ -815,18 +815,18 @@
                 
                 if (listings.length === 0) {
                     const msg = data.message || '';
-                    let emptyHtml = '<div style="text-align:center;padding:40px 20px;color:#94a3b8;">';
+                    let emptyHtml = '<div style="text-align:center;padding:40px 20px;color:#a1a1aa;">';
                     if (msg.includes('No ZIP') || msg.includes('ZIP code')) {
                         emptyHtml += '<div style="font-size:28px;margin-bottom:12px;">📍</div>';
-                        emptyHtml += '<div style="font-weight:600;color:#cbd5e1;margin-bottom:8px;">No location detected yet</div>';
-                        emptyHtml += '<div style="max-width:400px;margin:0 auto;line-height:1.6;">Run a <a href="/risk-check" style="color:#60a5fa;text-decoration:none;font-weight:600;">free Risk Check</a> on any address, or <a href="#" onclick="event.preventDefault(); handleStartAnalysis();" style="color:#60a5fa;text-decoration:none;font-weight:600;">upload documents</a> for a full analysis. We will use the ZIP code to find listings near you.</div>';
+                        emptyHtml += '<div style="font-weight:600;color:#d4d4d8;margin-bottom:8px;">No location detected yet</div>';
+                        emptyHtml += '<div style="max-width:400px;margin:0 auto;line-height:1.6;">Run a <a href="/risk-check" style="color:#fb923c;text-decoration:none;font-weight:600;">free Risk Check</a> on any address, or <a href="#" onclick="event.preventDefault(); handleStartAnalysis();" style="color:#fb923c;text-decoration:none;font-weight:600;">upload documents</a> for a full analysis. We will use the ZIP code to find listings near you.</div>';
                     } else if (msg.includes('API') || msg.includes('error')) {
                         emptyHtml += '<div style="font-size:28px;margin-bottom:12px;">🔄</div>';
-                        emptyHtml += '<div style="font-weight:600;color:#cbd5e1;margin-bottom:8px;">Listings temporarily unavailable</div>';
+                        emptyHtml += '<div style="font-weight:600;color:#d4d4d8;margin-bottom:8px;">Listings temporarily unavailable</div>';
                         emptyHtml += '<div>Our market data provider is being refreshed. Check back shortly.</div>';
                     } else {
                         emptyHtml += '<div style="font-size:28px;margin-bottom:12px;">🏘️</div>';
-                        emptyHtml += '<div style="font-weight:600;color:#cbd5e1;margin-bottom:8px;">No active listings found</div>';
+                        emptyHtml += '<div style="font-weight:600;color:#d4d4d8;margin-bottom:8px;">No active listings found</div>';
                         emptyHtml += '<div>We did not find active listings in your area right now. We will keep checking. New listings are added daily.</div>';
                     }
                     emptyHtml += '</div>';
@@ -850,16 +850,16 @@
                 let prefsBanner = '';
                 if (data.preferences_applied && data.preference_summary) {
                     const ps = data.preference_summary;
-                    prefsBanner = '<div style="display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.12);border-radius:10px;margin-bottom:16px;font-size:var(--text-body-sm);color:#94a3b8;">' +
+                    prefsBanner = '<div style="display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(251,146,60,0.06);border:1px solid rgba(251,146,60,0.12);border-radius:10px;margin-bottom:16px;font-size:var(--text-body-sm);color:#a1a1aa;">' +
                         '<span style="font-size:18px;">🧠</span>' +
-                        '<span>Rankings personalized from <strong style="color:#60a5fa;">' + ps.saved_count + ' saved</strong> and <strong style="color:#60a5fa;">' + ps.dismissed_count + ' dismissed</strong> listings. The more you rate, the smarter it gets.</span>' +
+                        '<span>Rankings personalized from <strong style="color:#fb923c;">' + ps.saved_count + ' saved</strong> and <strong style="color:#fb923c;">' + ps.dismissed_count + ' dismissed</strong> listings. The more you rate, the smarter it gets.</span>' +
                         '</div>';
                 }
                 
                 container.innerHTML = prefsBanner + listings.map(renderNearbyListing).join('');
             } catch (err) {
                 console.warn('Nearby listings error:', err);
-                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#64748b;"><div style="font-size:24px;margin-bottom:12px;">⚠️</div>Could not load nearby listings. Check your connection and try refreshing.</div>';
+                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#8a8a93;"><div style="font-size:24px;margin-bottom:12px;">⚠️</div>Could not load nearby listings. Check your connection and try refreshing.</div>';
             }
         }
         
@@ -880,7 +880,7 @@
             const sqftStr = l.sqft ? ' \u00b7 ' + l.sqft.toLocaleString() + ' sqft' : '';
             const ybStr = l.year_built ? ' \u00b7 Built ' + l.year_built : '';
             const monthlyCost = l.monthly_cost ? '$' + l.monthly_cost.toLocaleString() + '/mo est.' : '';
-            const listingLink = l.listing_url ? '<a href="' + l.listing_url + '" target="_blank" rel="noopener" style="color:#94a3b8;font-size:var(--text-body-sm);font-weight:600;text-decoration:none;padding:8px 16px;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.2);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background=\'rgba(148,163,184,0.2)\'" onmouseout="this.style.background=\'rgba(148,163,184,0.1)\'">View listing \u2197</a>' : '';
+            const listingLink = l.listing_url ? '<a href="' + l.listing_url + '" target="_blank" rel="noopener" style="color:#a1a1aa;font-size:var(--text-body-sm);font-weight:600;text-decoration:none;padding:8px 16px;background:rgba(161,161,170,0.1);border:1px solid rgba(161,161,170,0.2);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background=\'rgba(161,161,170,0.2)\'" onmouseout="this.style.background=\'rgba(161,161,170,0.1)\'">View listing \u2197</a>' : '';
             
             // Match score badge (preference learning)
             let scoreHtml = '';
@@ -893,36 +893,36 @@
             }
             
             return `
-                <div style="background:rgba(15,23,42,0.6);border:1px solid rgba(96,165,250,0.2);border-radius:12px;padding:24px;margin-bottom:16px;transition:all 0.3s;position:relative;" onmouseover="this.style.borderColor='rgba(96,165,250,0.5)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(96,165,250,0.2)';this.style.transform=''">
+                <div style="background:rgba(9,9,11,0.6);border:1px solid rgba(251,146,60,0.2);border-radius:12px;padding:24px;margin-bottom:16px;transition:all 0.3s;position:relative;" onmouseover="this.style.borderColor='rgba(251,146,60,0.5)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(251,146,60,0.2)';this.style.transform=''">
                     ${scoreHtml}
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-                        <div style="font-weight:700;color:#cbd5e1;font-size:var(--text-body-lg);flex:1;">${l.address || ''}</div>
-                        <div style="background:rgba(96,165,250,0.15);color:#60a5fa;padding:6px 14px;border-radius:8px;font-size:var(--text-body);font-weight:700;white-space:nowrap;">$${(l.price || 0).toLocaleString()}</div>
+                        <div style="font-weight:700;color:#d4d4d8;font-size:var(--text-body-lg);flex:1;">${l.address || ''}</div>
+                        <div style="background:rgba(251,146,60,0.15);color:#fb923c;padding:6px 14px;border-radius:8px;font-size:var(--text-body);font-weight:700;white-space:nowrap;">$${(l.price || 0).toLocaleString()}</div>
                     </div>
-                    <div style="color:#94a3b8;font-size:var(--text-body-sm);margin-bottom:12px;">
+                    <div style="color:#a1a1aa;font-size:var(--text-body-sm);margin-bottom:12px;">
                         ${l.bedrooms} bd \u00b7 ${l.bathrooms} ba${sqftStr}${ybStr} \u00b7 ${l.days_on_market} days on market
                     </div>
                     <div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
                         <div style="font-size:var(--text-body-sm);">
-                            <span style="color:#64748b;">Offer range:</span>
-                            <span style="color:#cbd5e1;font-weight:600;">$${(l.offer_range_low || 0).toLocaleString()} to $${(l.offer_range_high || 0).toLocaleString()}</span>
+                            <span style="color:#8a8a93;">Offer range:</span>
+                            <span style="color:#d4d4d8;font-weight:600;">$${(l.offer_range_low || 0).toLocaleString()} to $${(l.offer_range_high || 0).toLocaleString()}</span>
                         </div>
                         <div style="font-size:var(--text-body-sm);">
-                            <span style="color:#64748b;">Risk:</span>
+                            <span style="color:#8a8a93;">Risk:</span>
                             <span style="color:${riskColor};font-weight:600;">${l.risk_tier || 'Medium'}</span>
                         </div>
                         ${vsMktHtml ? '<div style="font-size:var(--text-body-sm);">' + vsMktHtml + '</div>' : ''}
-                        ${monthlyCost ? '<div style="font-size:var(--text-body-sm);color:#94a3b8;">' + monthlyCost + '</div>' : ''}
+                        ${monthlyCost ? '<div style="font-size:var(--text-body-sm);color:#a1a1aa;">' + monthlyCost + '</div>' : ''}
                     </div>
-                    <p style="margin:0 0 16px 0;color:#94a3b8;font-size:var(--text-body-sm);line-height:1.6;">${l.briefing || ''}</p>
+                    <p style="margin:0 0 16px 0;color:#a1a1aa;font-size:var(--text-body-sm);line-height:1.6;">${l.briefing || ''}</p>
                     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
                         <button onclick='saveListing(this, ${JSON.stringify({address:l.address,zip_code:l.zip_code,price:l.price,bedrooms:l.bedrooms,bathrooms:l.bathrooms,sqft:l.sqft,year_built:l.year_built,days_on_market:l.days_on_market,risk_tier:l.risk_tier,score:l.score}).replace(/'/g,"&#39;")})' style="color:#10b981;font-size:var(--text-body-sm);font-weight:600;cursor:pointer;padding:8px 16px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(16,185,129,0.2)'" onmouseout="this.style.background='rgba(16,185,129,0.1)'">
                             ♥ Save
                         </button>
-                        <button onclick='dismissListing(this, ${JSON.stringify({address:l.address,zip_code:l.zip_code,price:l.price,bedrooms:l.bedrooms,bathrooms:l.bathrooms,sqft:l.sqft,year_built:l.year_built,days_on_market:l.days_on_market,risk_tier:l.risk_tier,score:l.score}).replace(/'/g,"&#39;")})' style="color:#64748b;font-size:var(--text-body-sm);font-weight:600;cursor:pointer;padding:8px 16px;background:rgba(100,116,139,0.1);border:1px solid rgba(100,116,139,0.2);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(100,116,139,0.2)'" onmouseout="this.style.background='rgba(100,116,139,0.1)'">
+                        <button onclick='dismissListing(this, ${JSON.stringify({address:l.address,zip_code:l.zip_code,price:l.price,bedrooms:l.bedrooms,bathrooms:l.bathrooms,sqft:l.sqft,year_built:l.year_built,days_on_market:l.days_on_market,risk_tier:l.risk_tier,score:l.score}).replace(/'/g,"&#39;")})' style="color:#8a8a93;font-size:var(--text-body-sm);font-weight:600;cursor:pointer;padding:8px 16px;background:rgba(100,116,139,0.1);border:1px solid rgba(100,116,139,0.2);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(100,116,139,0.2)'" onmouseout="this.style.background='rgba(100,116,139,0.1)'">
                             ✕ Not for me
                         </button>
-                        <a href="#" onclick="event.preventDefault(); handleStartAnalysis();" style="color:#60a5fa;font-size:var(--text-body-sm);font-weight:600;text-decoration:none;padding:8px 16px;background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(96,165,250,0.2)'" onmouseout="this.style.background='rgba(96,165,250,0.1)'">
+                        <a href="#" onclick="event.preventDefault(); handleStartAnalysis();" style="color:#fb923c;font-size:var(--text-body-sm);font-weight:600;text-decoration:none;padding:8px 16px;background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.3);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(251,146,60,0.2)'" onmouseout="this.style.background='rgba(251,146,60,0.1)'">
                             Got documents? Get full analysis \u2192
                         </a>
                         ${listingLink}
@@ -959,15 +959,15 @@
                 if (data.median_price) {
                     let deltaHtml = '';
                     if (data.median_price_delta_pct !== null && data.median_price_delta_pct !== undefined) {
-                        const color = data.median_price_delta_pct < 0 ? '#10b981' : data.median_price_delta_pct > 0 ? '#ef4444' : '#64748b';
+                        const color = data.median_price_delta_pct < 0 ? '#10b981' : data.median_price_delta_pct > 0 ? '#ef4444' : '#8a8a93';
                         const arrow = data.median_price_delta_pct < 0 ? '↓' : data.median_price_delta_pct > 0 ? '↑' : '';
                         deltaHtml = '<div style="font-size:11px;font-weight:600;color:' + color + ';">' + arrow + ' ' + Math.abs(data.median_price_delta_pct).toFixed(1) + '% from last week</div>';
                     }
                     html += '<div style="display:flex;flex-direction:column;gap:2px;">' +
-                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;font-weight:600;">' + (data.zip_code || '') + ' · Median</div>' +
-                        '<div style="font-size:16px;font-weight:700;color:#f1f5f9;">$' + data.median_price.toLocaleString() + '</div>' +
+                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#8a8a93;font-weight:600;">' + (data.zip_code || '') + ' · Median</div>' +
+                        '<div style="font-size:16px;font-weight:700;color:#f4f4f5;">$' + data.median_price.toLocaleString() + '</div>' +
                         deltaHtml + '</div>';
-                    html += '<div style="width:1px;height:36px;background:rgba(96,165,250,0.12);"></div>';
+                    html += '<div style="width:1px;height:36px;background:rgba(251,146,60,0.12);"></div>';
                 }
                 
                 // New listings
@@ -975,35 +975,35 @@
                     let deltaHtml = '';
                     if (data.inventory_delta !== null && data.inventory_delta !== undefined) {
                         const sign = data.inventory_delta > 0 ? '+' : '';
-                        deltaHtml = '<div style="font-size:11px;font-weight:600;color:#64748b;">' + sign + data.inventory_delta + ' vs. last week</div>';
+                        deltaHtml = '<div style="font-size:11px;font-weight:600;color:#8a8a93;">' + sign + data.inventory_delta + ' vs. last week</div>';
                     }
                     html += '<div style="display:flex;flex-direction:column;gap:2px;">' +
-                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;font-weight:600;">New This Week</div>' +
-                        '<div style="font-size:16px;font-weight:700;color:#f1f5f9;">' + data.new_listings_count + '</div>' +
+                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#8a8a93;font-weight:600;">New This Week</div>' +
+                        '<div style="font-size:16px;font-weight:700;color:#f4f4f5;">' + data.new_listings_count + '</div>' +
                         deltaHtml + '</div>';
-                    html += '<div style="width:1px;height:36px;background:rgba(96,165,250,0.12);"></div>';
+                    html += '<div style="width:1px;height:36px;background:rgba(251,146,60,0.12);"></div>';
                 }
                 
                 // Avg DOM
                 if (data.avg_dom) {
                     let deltaHtml = '';
                     if (data.avg_dom_delta !== null && data.avg_dom_delta !== undefined) {
-                        const color = data.avg_dom_delta > 0 ? '#ef4444' : data.avg_dom_delta < 0 ? '#10b981' : '#64748b';
+                        const color = data.avg_dom_delta > 0 ? '#ef4444' : data.avg_dom_delta < 0 ? '#10b981' : '#8a8a93';
                         const arrow = data.avg_dom_delta > 0 ? '↑' : data.avg_dom_delta < 0 ? '↓' : '';
                         const label = data.avg_dom_delta > 2 ? ' (market cooling)' : data.avg_dom_delta < -2 ? ' (market heating)' : '';
                         deltaHtml = '<div style="font-size:11px;font-weight:600;color:' + color + ';">' + arrow + ' ' + Math.abs(data.avg_dom_delta) + ' days' + label + '</div>';
                     }
                     html += '<div style="display:flex;flex-direction:column;gap:2px;">' +
-                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;font-weight:600;">Avg. DOM</div>' +
-                        '<div style="font-size:16px;font-weight:700;color:#f1f5f9;">' + data.avg_dom + ' days</div>' +
+                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#8a8a93;font-weight:600;">Avg. DOM</div>' +
+                        '<div style="font-size:16px;font-weight:700;color:#f4f4f5;">' + data.avg_dom + ' days</div>' +
                         deltaHtml + '</div>';
-                    html += '<div style="width:1px;height:36px;background:rgba(96,165,250,0.12);"></div>';
+                    html += '<div style="width:1px;height:36px;background:rgba(251,146,60,0.12);"></div>';
                 }
                 
                 // Top match
                 if (data.top_match_score) {
                     html += '<div style="display:flex;flex-direction:column;gap:2px;">' +
-                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;font-weight:600;">Your Top Match</div>' +
+                        '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#8a8a93;font-weight:600;">Your Top Match</div>' +
                         '<div style="font-size:16px;font-weight:700;color:#10b981;">Score ' + data.top_match_score + '</div>' +
                         '<div style="font-size:11px;font-weight:600;color:#10b981;">' + (data.top_match_address || '').split(',')[0] + '</div>' +
                         '</div>';
@@ -1036,7 +1036,7 @@
                 if (card.querySelector('.comp-update-bar')) return;
                 
                 const isGreen = update.position === 'improved';
-                const color = isGreen ? '#10b981' : update.position === 'weakened' ? '#ef4444' : '#64748b';
+                const color = isGreen ? '#10b981' : update.position === 'weakened' ? '#ef4444' : '#8a8a93';
                 const bgColor = isGreen ? 'rgba(16,185,129,0.04)' : update.position === 'weakened' ? 'rgba(239,68,68,0.04)' : 'rgba(100,116,139,0.04)';
                 const borderColor = isGreen ? 'rgba(16,185,129,0.15)' : update.position === 'weakened' ? 'rgba(239,68,68,0.15)' : 'rgba(100,116,139,0.15)';
                 const icon = isGreen ? '📈' : update.position === 'weakened' ? '📉' : '➡️';
@@ -1055,7 +1055,7 @@
                 bar.className = 'comp-update-bar';
                 bar.style.cssText = 'padding:14px 24px;background:' + bgColor + ';border-top:1px solid ' + borderColor + ';display:flex;align-items:center;gap:12px;';
                 bar.innerHTML = '<span style="font-size:16px;">' + icon + '</span>' +
-                    '<span style="font-size:13px;color:#94a3b8;flex:1;">' + text + '</span>' +
+                    '<span style="font-size:13px;color:#a1a1aa;flex:1;">' + text + '</span>' +
                     '<span style="padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:' + bgColor + ';color:' + color + ';border:1px solid ' + borderColor + ';">' + badge + '</span>';
                 
                 card.appendChild(bar);
@@ -1178,15 +1178,15 @@
                     container.innerHTML = `
                         <div style="text-align: center; padding: 60px 20px;">
                             <div style="font-size: var(--text-display-xl); margin-bottom: 20px;">⭐</div>
-                            <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f1f5f9; margin-bottom: 12px;">
+                            <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f4f4f5; margin-bottom: 12px;">
                                 No Favorites Yet
                             </h3>
-                            <p style="font-size: var(--text-body); color: #94a3b8; margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                            <p style="font-size: var(--text-body); color: #a1a1aa; margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
                                 Click the star icon on any property to add it to your favorites!
                             </p>
                             <button onclick="setHistoryFilter('all')" style="
                                 padding: 12px 24px;
-                                background: linear-gradient(135deg, #3b82f6, #2563eb);
+                                background: linear-gradient(135deg, #f97316, #ea580c);
                                 color: white;
                                 border: none;
                                 border-radius: 12px;
@@ -1208,13 +1208,13 @@
                     <div class="empty-state" style="text-align: center; padding: 60px 40px;">
                         <!-- Animated illustration -->
                         <div style="margin-bottom: 32px;">
-                            <svg width="200" height="200" viewBox="0 0 200 200" style="filter: drop-shadow(0 10px 30px rgba(96, 165, 250, 0.3));">
+                            <svg width="200" height="200" viewBox="0 0 200 200" style="filter: drop-shadow(0 10px 30px rgba(251,146,60, 0.3));">
                                 <!-- House illustration -->
-                                <rect x="50" y="80" width="100" height="80" fill="#3b82f6" opacity="0.2" rx="4"/>
-                                <path d="M40 90 L100 50 L160 90" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
-                                <rect x="50" y="80" width="100" height="80" fill="none" stroke="#60a5fa" stroke-width="3" rx="4"/>
-                                <rect x="80" y="110" width="20" height="30" fill="#60a5fa" opacity="0.6"/>
-                                <rect x="110" y="110" width="20" height="20" fill="#60a5fa" opacity="0.4"/>
+                                <rect x="50" y="80" width="100" height="80" fill="#f97316" opacity="0.2" rx="4"/>
+                                <path d="M40 90 L100 50 L160 90" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="50" y="80" width="100" height="80" fill="none" stroke="#fb923c" stroke-width="3" rx="4"/>
+                                <rect x="80" y="110" width="20" height="30" fill="#fb923c" opacity="0.6"/>
+                                <rect x="110" y="110" width="20" height="20" fill="#fb923c" opacity="0.4"/>
                                 
                                 <!-- Magnifying glass -->
                                 <circle cx="140" cy="140" r="25" fill="none" stroke="#a78bfa" stroke-width="4"/>
@@ -1228,26 +1228,26 @@
                         </div>
                         
                         <!-- Headline -->
-                        <h3 style="font-size: var(--text-h1); font-weight: 700; color: #f1f5f9; margin-bottom: 12px;">
+                        <h3 style="font-size: var(--text-h1); font-weight: 700; color: #f4f4f5; margin-bottom: 12px;">
                             Ready to Find Your Dream Home?
                         </h3>
                         
-                        <p style="font-size: var(--text-body-lg); color: #cbd5e1; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                        <p style="font-size: var(--text-body-lg); color: #d4d4d8; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
                             Upload property documents and get instant AI-powered insights to make confident offers. 
-                            Our patent-pending analysis helps you <strong style="color: #60a5fa;">understand what you're buying</strong> and <strong style="color: #22c55e;">negotiate from a position of strength</strong>.
+                            Our patent-pending analysis helps you <strong style="color: #fb923c;">understand what you're buying</strong> and <strong style="color: #22c55e;">negotiate from a position of strength</strong>.
                         </p>
                         
                         <!-- How it works -->
-                        <div style="background: rgba(15, 23, 42, 0.5); border: 2px solid rgba(96, 165, 250, 0.2); border-radius: 16px; padding: 32px; margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto;">
-                            <h4 style="font-size: var(--text-body-lg); font-weight: 600; color: #60a5fa; margin-bottom: 24px;">How It Works - 3 Simple Steps</h4>
+                        <div style="background: rgba(9,9,11, 0.5); border: 2px solid rgba(251,146,60, 0.2); border-radius: 16px; padding: 32px; margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                            <h4 style="font-size: var(--text-body-lg); font-weight: 600; color: #fb923c; margin-bottom: 24px;">How It Works - 3 Simple Steps</h4>
                             
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; text-align: left;">
                                 <!-- Step 1 -->
                                 <div style="display: flex; gap: 16px;">
-                                    <div style="flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-body-lg);">1</div>
+                                    <div style="flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-body-lg);">1</div>
                                     <div>
-                                        <div style="font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Upload Documents</div>
-                                        <div style="font-size: var(--text-body-sm); color: #94a3b8; line-height: 1.5;">Inspection reports, disclosures, and property details</div>
+                                        <div style="font-weight: 600; color: #f4f4f5; margin-bottom: 4px;">Upload Documents</div>
+                                        <div style="font-size: var(--text-body-sm); color: #a1a1aa; line-height: 1.5;">Inspection reports, disclosures, and property details</div>
                                     </div>
                                 </div>
                                 
@@ -1255,8 +1255,8 @@
                                 <div style="display: flex; gap: 16px;">
                                     <div style="flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-body-lg);">2</div>
                                     <div>
-                                        <div style="font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">AI Analysis</div>
-                                        <div style="font-size: var(--text-body-sm); color: #94a3b8; line-height: 1.5;">Our AI finds hidden issues and calculates fair value</div>
+                                        <div style="font-weight: 600; color: #f4f4f5; margin-bottom: 4px;">AI Analysis</div>
+                                        <div style="font-size: var(--text-body-sm); color: #a1a1aa; line-height: 1.5;">Our AI finds hidden issues and calculates fair value</div>
                                     </div>
                                 </div>
                                 
@@ -1264,8 +1264,8 @@
                                 <div style="display: flex; gap: 16px;">
                                     <div style="flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-body-lg);">3</div>
                                     <div>
-                                        <div style="font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Get Insights</div>
-                                        <div style="font-size: var(--text-body-sm); color: #94a3b8; line-height: 1.5;">Receive detailed report with offer recommendation</div>
+                                        <div style="font-weight: 600; color: #f4f4f5; margin-bottom: 4px;">Get Insights</div>
+                                        <div style="font-size: var(--text-body-sm); color: #a1a1aa; line-height: 1.5;">Receive detailed report with offer recommendation</div>
                                     </div>
                                 </div>
                             </div>
@@ -1275,60 +1275,60 @@
                         <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px;">
                             <button onclick="handleStartAnalysis()" style="
                                 padding: 18px 40px;
-                                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+                                background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
                                 color: white;
                                 border: none;
                                 border-radius: 12px;
                                 font-size: var(--text-body-lg);
                                 font-weight: 700;
                                 cursor: pointer;
-                                box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+                                box-shadow: 0 10px 25px rgba(249,115,22, 0.4);
                                 transition: all 0.3s ease;
-                            " onmouseover="this.style.transform='translateY(-2px) scale(1.02)'; this.style.boxShadow='0 15px 35px rgba(59, 130, 246, 0.5)';" onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 10px 25px rgba(59, 130, 246, 0.4)';">
+                            " onmouseover="this.style.transform='translateY(-2px) scale(1.02)'; this.style.boxShadow='0 15px 35px rgba(249,115,22, 0.5)';" onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 10px 25px rgba(249,115,22, 0.4)';">
                                 🚀 Analyze Your First Property
                             </button>
                             
                             <button onclick="showExampleAnalysis()" style="
                                 padding: 18px 40px;
-                                background: rgba(96, 165, 250, 0.15);
-                                color: #60a5fa;
-                                border: 2px solid #60a5fa;
+                                background: rgba(251,146,60, 0.15);
+                                color: #fb923c;
+                                border: 2px solid #fb923c;
                                 border-radius: 12px;
                                 font-size: var(--text-body-lg);
                                 font-weight: 600;
                                 cursor: pointer;
                                 transition: all 0.3s ease;
-                            " onmouseover="this.style.background='rgba(96, 165, 250, 0.25)';" onmouseout="this.style.background='rgba(96, 165, 250, 0.15)';">
+                            " onmouseover="this.style.background='rgba(251,146,60, 0.25)';" onmouseout="this.style.background='rgba(251,146,60, 0.15)';">
                                 👀 See Example Analysis
                             </button>
                         </div>
                         
                         <!-- Social Proof -->
-                        <div style="display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; padding-top: 32px; border-top: 1px solid rgba(96, 165, 250, 0.2);">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; padding-top: 32px; border-top: 1px solid rgba(251,146,60, 0.2);">
                             <div style="text-align: center;">
                                 <div style="font-size: var(--text-h1); font-weight: 700; color: #22c55e;">1,000+</div>
-                                <div style="font-size: var(--text-caption-lg); color: #94a3b8;">Properties Analyzed</div>
+                                <div style="font-size: var(--text-caption-lg); color: #a1a1aa;">Properties Analyzed</div>
                             </div>
                             <div style="text-align: center;">
-                                <div style="font-size: var(--text-h1); font-weight: 700; color: #60a5fa;">$47K</div>
-                                <div style="font-size: var(--text-caption-lg); color: #94a3b8;">Avg. Savings Found</div>
+                                <div style="font-size: var(--text-h1); font-weight: 700; color: #fb923c;">$47K</div>
+                                <div style="font-size: var(--text-caption-lg); color: #a1a1aa;">Avg. Savings Found</div>
                             </div>
                             <div style="text-align: center;">
                                 <div style="font-size: var(--text-h1); font-weight: 700; color: #a78bfa;">98%</div>
-                                <div style="font-size: var(--text-caption-lg); color: #94a3b8;">Satisfaction Rate</div>
+                                <div style="font-size: var(--text-caption-lg); color: #a1a1aa;">Satisfaction Rate</div>
                             </div>
                         </div>
                         
                         <!-- Testimonial -->
                         <div style="margin-top: 40px; padding: 24px; background: rgba(139, 92, 246, 0.1); border-left: 4px solid #a78bfa; border-radius: 8px; max-width: 600px; margin-left: auto; margin-right: auto;">
-                            <div style="font-size: var(--text-body); color: #cbd5e1; line-height: 1.6; margin-bottom: 12px; font-style: italic;">
+                            <div style="font-size: var(--text-body); color: #d4d4d8; line-height: 1.6; margin-bottom: 12px; font-style: italic;">
                                 "OfferWise found $65K in hidden repair costs the inspector missed. I negotiated the seller down and still love my home 2 years later!"
                             </div>
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #a78bfa, #8b5cf6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">S</div>
                                 <div style="text-align: left;">
-                                    <div style="font-weight: 600; color: #f1f5f9;">Sarah M.</div>
-                                    <div style="font-size: var(--text-caption-lg); color: #94a3b8;">First-time Homebuyer, Seattle</div>
+                                    <div style="font-weight: 600; color: #f4f4f5;">Sarah M.</div>
+                                    <div style="font-size: var(--text-caption-lg); color: #a1a1aa;">First-time Homebuyer, Seattle</div>
                                 </div>
                             </div>
                         </div>
@@ -1421,8 +1421,8 @@
                                     position: absolute;
                                     top: 8px;
                                     right: 8px;
-                                    background: rgba(15, 23, 42, 0.8);
-                                    border: 2px solid #334155;
+                                    background: rgba(9,9,11, 0.8);
+                                    border: 2px solid #2a2a2f;
                                     width: 36px;
                                     height: 36px;
                                     border-radius: 50%;
@@ -1443,7 +1443,7 @@
                             <div class="history-address">
                                 ${analysis.property_address || 'Property Analysis'}
                             </div>
-                            <div style="color: #94a3b8; font-size: var(--text-caption-lg); margin-top: 4px;">
+                            <div style="color: #a1a1aa; font-size: var(--text-caption-lg); margin-top: 4px;">
                                 🕒 ${formattedDate}
                             </div>
                         </div>
@@ -1465,7 +1465,7 @@
                         </div>
                         ` : ''}
                     </div>
-                    <div style="padding: 12px 16px; border-top: 1px solid #1e293b; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+                    <div style="padding: 12px 16px; border-top: 1px solid #17171a; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
                         ${potentialSavings > 1000 ? `
                         <button onclick="event.stopPropagation(); celebrateSuccess('${analysis.id}')" style="
                             padding: 8px 16px;
@@ -1581,10 +1581,10 @@
                     }
                 </style>
                 
-                <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 2px solid rgba(96, 165, 250, 0.3); border-radius: 24px; max-width: 600px; width: 100%; position: relative; overflow: hidden; animation: slideUp 0.5s ease;">
+                <div style="background: linear-gradient(135deg, #17171a 0%, #09090b 100%); border: 2px solid rgba(251,146,60, 0.3); border-radius: 24px; max-width: 600px; width: 100%; position: relative; overflow: hidden; animation: slideUp 0.5s ease;">
                     <!-- Confetti background -->
                     ${Array(20).fill(0).map((_, i) => `
-                        <div class="confetti" style="left: ${Math.random() * 100}%; animation-delay: ${i * 0.1}s; background: ${['#fbbf24', '#60a5fa', '#a78bfa', '#22c55e', '#f87171'][i % 5]};"></div>
+                        <div class="confetti" style="left: ${Math.random() * 100}%; animation-delay: ${i * 0.1}s; background: ${['#fbbf24', '#fb923c', '#a78bfa', '#22c55e', '#f87171'][i % 5]};"></div>
                     `).join('')}
                     
                     <!-- Close button -->
@@ -1595,11 +1595,11 @@
                         <div style="font-size: 80px; margin-bottom: 24px; animation: bounce 1s ease infinite;">🎉</div>
                         
                         <!-- Headline -->
-                        <h2 style="font-size: var(--text-h1); font-weight: 800; color: #f1f5f9; margin-bottom: 16px;">
+                        <h2 style="font-size: var(--text-h1); font-weight: 800; color: #f4f4f5; margin-bottom: 16px;">
                             Congratulations!
                         </h2>
                         
-                        <p style="font-size: var(--text-h3); color: #cbd5e1; margin-bottom: 8px;">
+                        <p style="font-size: var(--text-h3); color: #d4d4d8; margin-bottom: 8px;">
                             You could save up to
                         </p>
                         
@@ -1608,33 +1608,33 @@
                             ${savingsFormatted}
                         </div>
                         
-                        <p style="font-size: var(--text-body); color: #94a3b8; margin-bottom: 32px; line-height: 1.6;">
+                        <p style="font-size: var(--text-body); color: #a1a1aa; margin-bottom: 32px; line-height: 1.6;">
                             on your offer for this property by negotiating based on our AI analysis!
                         </p>
                         
                         <!-- Share the Win -->
-                        <div style="background: rgba(96, 165, 250, 0.1); border: 2px solid rgba(96, 165, 250, 0.3); border-radius: 16px; padding: 24px; margin-bottom: 32px;">
-                            <div style="font-size: var(--text-body-lg); font-weight: 600; color: #60a5fa; margin-bottom: 16px;">
+                        <div style="background: rgba(251,146,60, 0.1); border: 2px solid rgba(251,146,60, 0.3); border-radius: 16px; padding: 24px; margin-bottom: 32px;">
+                            <div style="font-size: var(--text-body-lg); font-weight: 600; color: #fb923c; margin-bottom: 16px;">
                                 📣 Share Your Win!
                             </div>
-                            <p style="font-size: var(--text-body-sm); color: #cbd5e1; margin-bottom: 20px; line-height: 1.6;">
+                            <p style="font-size: var(--text-body-sm); color: #d4d4d8; margin-bottom: 20px; line-height: 1.6;">
                                 Help your friends save money too. Share on social media and they'll thank you!
                             </p>
                             
                             <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                                <button onclick="shareSuccessTwitter(${savings})" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 2px solid #3b82f6; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(59, 130, 246, 0.3)'" onmouseout="this.style.background='rgba(59, 130, 246, 0.2)'">
+                                <button onclick="shareSuccessTwitter(${savings})" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(249,115,22, 0.2); color: #fdba74; border: 2px solid #f97316; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(249,115,22, 0.3)'" onmouseout="this.style.background='rgba(249,115,22, 0.2)'">
                                     𝕏 Twitter
                                 </button>
-                                <button onclick="shareSuccessFacebook()" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 2px solid #2563eb; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(59, 130, 246, 0.3)'" onmouseout="this.style.background='rgba(59, 130, 246, 0.2)'">
+                                <button onclick="shareSuccessFacebook()" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(249,115,22, 0.2); color: #fb923c; border: 2px solid #ea580c; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(249,115,22, 0.3)'" onmouseout="this.style.background='rgba(249,115,22, 0.2)'">
                                     📘 Facebook
                                 </button>
-                                <button onclick="shareSuccessLinkedIn(${savings})" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 2px solid #0284c7; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(59, 130, 246, 0.3)'" onmouseout="this.style.background='rgba(59, 130, 246, 0.2)'">
+                                <button onclick="shareSuccessLinkedIn(${savings})" style="flex: 1; min-width: 120px; padding: 12px 20px; background: rgba(249,115,22, 0.2); color: #fb923c; border: 2px solid #0284c7; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(249,115,22, 0.3)'" onmouseout="this.style.background='rgba(249,115,22, 0.2)'">
                                     💼 LinkedIn
                                 </button>
                             </div>
                             
                             <div style="margin-top: 16px; padding: 12px; background: rgba(139, 92, 246, 0.1); border-radius: 8px;">
-                                <div style="font-size: var(--text-caption); color: #cbd5e1; line-height: 1.5;">
+                                <div style="font-size: var(--text-caption); color: #d4d4d8; line-height: 1.5;">
                                     💡 <strong>Tip:</strong> Tag the property address or real estate agent for maximum impact!
                                 </div>
                             </div>
@@ -1642,10 +1642,10 @@
                         
                         <!-- CTAs -->
                         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                            <button id="view-analysis-btn" style="padding: 16px 32px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border: none; border-radius: 12px; font-size: var(--text-body); font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(59, 130, 246, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.3)'">
+                            <button id="view-analysis-btn" style="padding: 16px 32px; background: linear-gradient(135deg, #f97316, #ea580c); color: white; border: none; border-radius: 12px; font-size: var(--text-body); font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(249,115,22, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(249,115,22, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(249,115,22, 0.3)'">
                                 📊 View Full Analysis
                             </button>
-                            <button onclick="handleStartAnalysis()" style="padding: 16px 32px; background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 2px solid #60a5fa; border-radius: 12px; font-size: var(--text-body); font-weight: 600; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='rgba(96, 165, 250, 0.3)'" onmouseout="this.style.background='rgba(96, 165, 250, 0.2)'">
+                            <button onclick="handleStartAnalysis()" style="padding: 16px 32px; background: rgba(251,146,60, 0.2); color: #fb923c; border: 2px solid #fb923c; border-radius: 12px; font-size: var(--text-body); font-weight: 600; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='rgba(251,146,60, 0.3)'" onmouseout="this.style.background='rgba(251,146,60, 0.2)'">
                                 🏡 Analyze Another Property
                             </button>
                         </div>
@@ -1757,7 +1757,7 @@
                 position: fixed;
                 bottom: 24px;
                 right: 24px;
-                background: ${type === 'success' ? 'linear-gradient(135deg, #22c55e, #16a34a)' : 'linear-gradient(135deg, #3b82f6, #2563eb)'};
+                background: ${type === 'success' ? 'linear-gradient(135deg, #22c55e, #16a34a)' : 'linear-gradient(135deg, #f97316, #ea580c)'};
                 color: white;
                 padding: 16px 24px;
                 border-radius: 12px;
@@ -1855,12 +1855,12 @@
             `;
             
             modal.innerHTML = `
-                <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 2px solid rgba(96, 165, 250, 0.3); border-radius: 20px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);">
-                    <div style="padding: 32px; border-bottom: 1px solid rgba(96, 165, 250, 0.2);">
+                <div style="background: linear-gradient(135deg, #17171a 0%, #09090b 100%); border: 2px solid rgba(251,146,60, 0.3); border-radius: 20px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);">
+                    <div style="padding: 32px; border-bottom: 1px solid rgba(251,146,60, 0.2);">
                         <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
                             <div>
-                                <h2 style="font-size: var(--text-h1); font-weight: 700; color: #f1f5f9; margin-bottom: 8px;">📊 Example Analysis</h2>
-                                <p style="color: #94a3b8; font-size: var(--text-body);">See what insights you'll get for your property</p>
+                                <h2 style="font-size: var(--text-h1); font-weight: 700; color: #f4f4f5; margin-bottom: 8px;">📊 Example Analysis</h2>
+                                <p style="color: #a1a1aa; font-size: var(--text-body);">See what insights you'll get for your property</p>
                             </div>
                             <button onclick="this.closest('[style*=fixed]').remove()" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: var(--text-h3); transition: all 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.3)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.2)'">×</button>
                         </div>
@@ -1868,13 +1868,13 @@
                     
                     <div style="padding: 32px;">
                         <!-- Property Header -->
-                        <div style="background: rgba(96, 165, 250, 0.1); border: 2px solid rgba(96, 165, 250, 0.3); border-radius: 16px; padding: 24px; margin-bottom: 32px;">
-                            <div style="font-size: var(--text-h2); font-weight: 700; color: #f1f5f9; margin-bottom: 8px;">🏡 123 Maple Street, Seattle, WA 98101</div>
+                        <div style="background: rgba(251,146,60, 0.1); border: 2px solid rgba(251,146,60, 0.3); border-radius: 16px; padding: 24px; margin-bottom: 32px;">
+                            <div style="font-size: var(--text-h2); font-weight: 700; color: #f4f4f5; margin-bottom: 8px;">🏡 123 Maple Street, Seattle, WA 98101</div>
                             <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px;">
-                                <div><span style="color: #94a3b8;">Asking Price:</span> <strong style="color: #f1f5f9;">$875,000</strong></div>
-                                <div><span style="color: #94a3b8;">Bedrooms:</span> <strong style="color: #f1f5f9;">4</strong></div>
-                                <div><span style="color: #94a3b8;">Bathrooms:</span> <strong style="color: #f1f5f9;">2.5</strong></div>
-                                <div><span style="color: #94a3b8;">Square Feet:</span> <strong style="color: #f1f5f9;">2,400</strong></div>
+                                <div><span style="color: #a1a1aa;">Asking Price:</span> <strong style="color: #f4f4f5;">$875,000</strong></div>
+                                <div><span style="color: #a1a1aa;">Bedrooms:</span> <strong style="color: #f4f4f5;">4</strong></div>
+                                <div><span style="color: #a1a1aa;">Bathrooms:</span> <strong style="color: #f4f4f5;">2.5</strong></div>
+                                <div><span style="color: #a1a1aa;">Square Feet:</span> <strong style="color: #f4f4f5;">2,400</strong></div>
                             </div>
                         </div>
                         
@@ -1883,24 +1883,24 @@
                             <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
                                 <div style="font-size: 48px; font-weight: 800; color: #22c55e;">87</div>
                                 <div>
-                                    <div style="font-size: var(--text-body-lg); font-weight: 600; color: #f1f5f9;">OfferScore™</div>
+                                    <div style="font-size: var(--text-body-lg); font-weight: 600; color: #f4f4f5;">OfferScore™</div>
                                     <div style="font-size: var(--text-body-sm); color: #a7f3d0;">Strong Buy Candidate</div>
                                 </div>
                             </div>
-                            <p style="color: #cbd5e1; font-size: var(--text-body-sm); line-height: 1.6;">This property shows strong fundamentals with minor issues. Well-maintained home in desirable neighborhood with good long-term value potential.</p>
+                            <p style="color: #d4d4d8; font-size: var(--text-body-sm); line-height: 1.6;">This property shows strong fundamentals with minor issues. Well-maintained home in desirable neighborhood with good long-term value potential.</p>
                         </div>
                         
                         <!-- Recommended Offer -->
-                        <div style="background: rgba(59, 130, 246, 0.1); border: 2px solid #3b82f6; border-radius: 16px; padding: 24px; margin-bottom: 24px;">
-                            <div style="font-size: var(--text-body); font-weight: 600; color: #60a5fa; margin-bottom: 12px;">💰 Recommended Offer Range</div>
+                        <div style="background: rgba(249,115,22, 0.1); border: 2px solid #f97316; border-radius: 16px; padding: 24px; margin-bottom: 24px;">
+                            <div style="font-size: var(--text-body); font-weight: 600; color: #fb923c; margin-bottom: 12px;">💰 Recommended Offer Range</div>
                             <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px;">
-                                <div style="font-size: var(--text-h1); font-weight: 700; color: #f1f5f9;">$828,000</div>
-                                <div style="color: #94a3b8;">to</div>
-                                <div style="font-size: var(--text-h1); font-weight: 700; color: #f1f5f9;">$847,000</div>
+                                <div style="font-size: var(--text-h1); font-weight: 700; color: #f4f4f5;">$828,000</div>
+                                <div style="color: #a1a1aa;">to</div>
+                                <div style="font-size: var(--text-h1); font-weight: 700; color: #f4f4f5;">$847,000</div>
                             </div>
                             <div style="background: rgba(34, 197, 94, 0.2); border-left: 4px solid #22c55e; padding: 12px; border-radius: 8px;">
                                 <div style="color: #22c55e; font-weight: 600; margin-bottom: 4px;">💎 Potential Savings: $28,000 - $47,000</div>
-                                <div style="color: #cbd5e1; font-size: var(--text-caption-lg);">Based on comparable sales and identified repair costs</div>
+                                <div style="color: #d4d4d8; font-size: var(--text-caption-lg);">Based on comparable sales and identified repair costs</div>
                             </div>
                         </div>
                         
@@ -1908,17 +1908,17 @@
                         <div style="background: rgba(251, 191, 36, 0.1); border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; margin-bottom: 24px;">
                             <div style="font-size: var(--text-body); font-weight: 600; color: #fbbf24; margin-bottom: 16px;">⚠️ Key Issues Found (3)</div>
                             <div style="display: flex; flex-direction: column; gap: 12px;">
-                                <div style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 8px;">
-                                    <div style="color: #f1f5f9; font-weight: 600; margin-bottom: 4px;">🔧 Roof Needs Replacement (5-7 years)</div>
-                                    <div style="color: #94a3b8; font-size: var(--text-caption-lg);">Estimated cost: $15,000 - $20,000</div>
+                                <div style="background: rgba(9,9,11, 0.5); padding: 12px; border-radius: 8px;">
+                                    <div style="color: #f4f4f5; font-weight: 600; margin-bottom: 4px;">🔧 Roof Needs Replacement (5-7 years)</div>
+                                    <div style="color: #a1a1aa; font-size: var(--text-caption-lg);">Estimated cost: $15,000 - $20,000</div>
                                 </div>
-                                <div style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 8px;">
-                                    <div style="color: #f1f5f9; font-weight: 600; margin-bottom: 4px;">🌊 Minor Foundation Settling</div>
-                                    <div style="color: #94a3b8; font-size: var(--text-caption-lg);">Monitor for progression, typical for age</div>
+                                <div style="background: rgba(9,9,11, 0.5); padding: 12px; border-radius: 8px;">
+                                    <div style="color: #f4f4f5; font-weight: 600; margin-bottom: 4px;">🌊 Minor Foundation Settling</div>
+                                    <div style="color: #a1a1aa; font-size: var(--text-caption-lg);">Monitor for progression, typical for age</div>
                                 </div>
-                                <div style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 8px;">
-                                    <div style="color: #f1f5f9; font-weight: 600; margin-bottom: 4px;">🔌 Electrical Panel Upgrade Recommended</div>
-                                    <div style="color: #94a3b8; font-size: var(--text-caption-lg);">Estimated cost: $2,500 - $4,000</div>
+                                <div style="background: rgba(9,9,11, 0.5); padding: 12px; border-radius: 8px;">
+                                    <div style="color: #f4f4f5; font-weight: 600; margin-bottom: 4px;">🔌 Electrical Panel Upgrade Recommended</div>
+                                    <div style="color: #a1a1aa; font-size: var(--text-caption-lg);">Estimated cost: $2,500 - $4,000</div>
                                 </div>
                             </div>
                         </div>
@@ -1929,44 +1929,44 @@
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: var(--text-h3);">🎯</span>
-                                    <span style="color: #cbd5e1; font-size: var(--text-body-sm);">Prime location near schools</span>
+                                    <span style="color: #d4d4d8; font-size: var(--text-body-sm);">Prime location near schools</span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: var(--text-h3);">🔥</span>
-                                    <span style="color: #cbd5e1; font-size: var(--text-body-sm);">New HVAC system (2023)</span>
+                                    <span style="color: #d4d4d8; font-size: var(--text-body-sm);">New HVAC system (2023)</span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: var(--text-h3);">💧</span>
-                                    <span style="color: #cbd5e1; font-size: var(--text-body-sm);">Updated plumbing</span>
+                                    <span style="color: #d4d4d8; font-size: var(--text-body-sm);">Updated plumbing</span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: var(--text-h3);">🪟</span>
-                                    <span style="color: #cbd5e1; font-size: var(--text-body-sm);">Energy-efficient windows</span>
+                                    <span style="color: #d4d4d8; font-size: var(--text-body-sm);">Energy-efficient windows</span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: var(--text-h3);">🌳</span>
-                                    <span style="color: #cbd5e1; font-size: var(--text-body-sm);">Mature landscaping</span>
+                                    <span style="color: #d4d4d8; font-size: var(--text-body-sm);">Mature landscaping</span>
                                 </div>
                             </div>
                         </div>
                         
                         <!-- CTA -->
-                        <div style="text-align: center; padding-top: 24px; border-top: 2px solid rgba(96, 165, 250, 0.2);">
+                        <div style="text-align: center; padding-top: 24px; border-top: 2px solid rgba(251,146,60, 0.2);">
                             <button onclick="this.closest('[style*=fixed]').remove(); handleStartAnalysis();" style="
                                 padding: 18px 48px;
-                                background: linear-gradient(135deg, #3b82f6, #2563eb);
+                                background: linear-gradient(135deg, #f97316, #ea580c);
                                 color: white;
                                 border: none;
                                 border-radius: 12px;
                                 font-size: var(--text-body-lg);
                                 font-weight: 700;
                                 cursor: pointer;
-                                box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+                                box-shadow: 0 10px 25px rgba(249,115,22, 0.4);
                                 transition: all 0.3s;
                             " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                                 🚀 Analyze Your Property Now
                             </button>
-                            <div style="margin-top: 12px; color: #94a3b8; font-size: var(--text-body-sm);">Get insights like these for your property</div>
+                            <div style="margin-top: 12px; color: #a1a1aa; font-size: var(--text-body-sm);">Get insights like these for your property</div>
                         </div>
                     </div>
                 </div>
@@ -2253,13 +2253,13 @@ async function loadAccountsPanel(currentPortal) {
     if (!panel) return;
 
     const colorMap = {
-      buyer:      { badge: 'rgba(96,165,250,.12)',  text: '#60a5fa' },
+      buyer:      { badge: 'rgba(251,146,60,.12)',  text: '#fb923c' },
       inspector:  { badge: 'rgba(249,115,22,.12)',  text: '#f97316' },
       contractor: { badge: 'rgba(34,197,94,.12)',   text: '#22c55e' },
     };
 
     const cards = roles.map(r => {
-      const c = colorMap[r.role] || { badge: 'rgba(255,255,255,.06)', text: '#94a3b8' };
+      const c = colorMap[r.role] || { badge: 'rgba(255,255,255,.06)', text: '#a1a1aa' };
       const isHere = r.role === currentPortal;
       const opacity = r.active ? '1' : '0.6';
       return `<a href="${r.url}" class="account-card ${isHere ? 'here' : ''}" style="opacity:${opacity};">
@@ -2388,8 +2388,8 @@ async function loadAccountsPanel(currentPortal) {
                 }
 
                 var typeIcon = function(t) { return t==='price_drop'?'💰':t==='earthquake'?'🌎':t==='new_comp'?'🏘':t==='new_permit'?'📋':t==='deadline_alert'?'⏰':t==='market_intel'?'📊':'🔔'; };
-                var sevColor = function(s) { return s==='critical'?'#ef4444':s==='warning'?'#f59e0b':'#60a5fa'; };
-                var sevBg    = function(s) { return s==='critical'?'rgba(239,68,68,0.08)':s==='warning'?'rgba(245,158,11,0.08)':'rgba(96,165,250,0.08)'; };
+                var sevColor = function(s) { return s==='critical'?'#ef4444':s==='warning'?'#f59e0b':'#fb923c'; };
+                var sevBg    = function(s) { return s==='critical'?'rgba(239,68,68,0.08)':s==='warning'?'rgba(245,158,11,0.08)':'rgba(251,146,60,0.08)'; };
                 var unread = alerts.filter(function(a){return !a.read_at;}).length;
 
                 var html = '';
@@ -2410,7 +2410,7 @@ async function loadAccountsPanel(currentPortal) {
                         + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">'
                         + '<span style="font-size:14px;font-weight:' + (isUnread?'700':'600') + ';color:var(--text)">' + (a.title||'n/a') + '</span>'
                         + '<span style="font-size:10px;font-weight:700;color:' + sevColor(a.severity) + ';background:' + sevBg(a.severity) + ';padding:2px 8px;border-radius:6px">' + (a.severity||'info') + '</span>'
-                        + (isUnread ? '<span style="width:7px;height:7px;background:#60a5fa;border-radius:50%;flex-shrink:0;display:inline-block"></span>' : '')
+                        + (isUnread ? '<span style="width:7px;height:7px;background:#fb923c;border-radius:50%;flex-shrink:0;display:inline-block"></span>' : '')
                         + '</div>'
                         + (a.body ? '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:4px">' + a.body + '</div>' : '')
                         + '<div style="font-size:11px;color:var(--dim)">' + new Date(a.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) + '</div>'
@@ -2465,14 +2465,14 @@ async function loadAccountsPanel(currentPortal) {
     <!-- Footer -->
     <div class="footer" style="grid-column:1/-1;">
         <div style="max-width:800px;margin:0 auto;padding:0 24px;">
-            <p style="color: #94a3b8;">&copy; 2026 OfferWise. All rights reserved.</p>
-            <p style="margin-top: 16px; color: #cbd5e1;">
+            <p style="color: #a1a1aa;">&copy; 2026 OfferWise. All rights reserved.</p>
+            <p style="margin-top: 16px; color: #d4d4d8;">
                 <a href="/terms">Terms of Service</a> • 
                 <a href="/privacy">Privacy Policy</a> • 
                 <a href="/contact">Contact</a> • 
                 <a href="https://www.reddit.com/r/offerwiseAi/" target="_blank" rel="noopener">r/offerwiseAi</a>
             </p>
-            <p style="margin-top: 12px; font-size: var(--text-caption); color: #64748b;">
+            <p style="margin-top: 12px; font-size: var(--text-caption); color: #8a8a93;">
                 OfferScore™ Patent Pending
             </p>
         </div>
@@ -2525,7 +2525,7 @@ async function loadAccountsPanel(currentPortal) {
                     }
                 </style>
                 <div style="
-                    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+                    background: linear-gradient(135deg, #17171a 0%, #09090b 100%);
                     border: 2px solid rgba(239, 68, 68, 0.3);
                     border-radius: 16px;
                     max-width: 500px;
@@ -2536,15 +2536,15 @@ async function loadAccountsPanel(currentPortal) {
                 ">
                     <div style="font-size: var(--text-display-xl); margin-bottom: 16px;">⚠️</div>
                     
-                    <h2 style="font-size: var(--text-h2); font-weight: 700; color: #f1f5f9; margin-bottom: 12px;">
+                    <h2 style="font-size: var(--text-h2); font-weight: 700; color: #f4f4f5; margin-bottom: 12px;">
                         Delete Analysis?
                     </h2>
                     
-                    <p style="font-size: var(--text-body); color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">
+                    <p style="font-size: var(--text-body); color: #d4d4d8; margin-bottom: 8px; font-weight: 600;">
                         ${analysis.property_address || 'Property Analysis'}
                     </p>
                     
-                    <p style="font-size: var(--text-body-sm); color: #94a3b8; margin-bottom: 24px; line-height: 1.6;">
+                    <p style="font-size: var(--text-body-sm); color: #a1a1aa; margin-bottom: 24px; line-height: 1.6;">
                         This action cannot be undone. The analysis will be permanently removed from your account.
                     </p>
                     
@@ -2552,15 +2552,15 @@ async function loadAccountsPanel(currentPortal) {
                         <button onclick="this.closest('[style*=fixed]').remove()" style="
                             flex: 1;
                             padding: 12px 24px;
-                            background: rgba(96, 165, 250, 0.2);
-                            color: #60a5fa;
-                            border: 2px solid #60a5fa;
+                            background: rgba(251,146,60, 0.2);
+                            color: #fb923c;
+                            border: 2px solid #fb923c;
                             border-radius: 8px;
                             font-weight: 600;
                             cursor: pointer;
                             transition: all 0.2s;
                             font-size: var(--text-body);
-                        " onmouseover="this.style.background='rgba(96, 165, 250, 0.3)'" onmouseout="this.style.background='rgba(96, 165, 250, 0.2)'">
+                        " onmouseover="this.style.background='rgba(251,146,60, 0.3)'" onmouseout="this.style.background='rgba(251,146,60, 0.2)'">
                             Cancel
                         </button>
                         
@@ -2640,7 +2640,7 @@ async function loadAccountsPanel(currentPortal) {
         
         // Toast notification function
         function showToast(message, type = 'info') {
-            const bgColor = type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#60a5fa';
+            const bgColor = type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#fb923c';
             
             const toast = document.createElement('div');
             toast.style.cssText = `
@@ -2683,29 +2683,29 @@ async function loadAccountsPanel(currentPortal) {
     </script>
     
     <!-- User Profile Dropdown Script -->
-    <script src="/static/user-profile.js?v=5.89.367"></script>
-<script src="/static/js/compliance.js?v=5.89.367"></script>
+    <script src="/static/user-profile.js?v=5.89.368"></script>
+<script src="/static/js/compliance.js?v=5.89.368"></script>
 
 <!-- 💬 Persistent Feedback Tab (v5.62.43) -->
 <div id="feedbackTab">
-  <button id="feedbackToggle" onclick="openFeedback()" style="position:fixed;right:-1px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:right center;background:linear-gradient(135deg,#3b82f6,#2563eb);color:white;border:none;padding:6px 16px;border-radius:8px 8px 0 0;font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;cursor:pointer;z-index:10002;box-shadow:0 2px 8px rgba(59,130,246,0.3);">💬 Feedback</button>
+  <button id="feedbackToggle" onclick="openFeedback()" style="position:fixed;right:-1px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:right center;background:linear-gradient(135deg,#f97316,#ea580c);color:white;border:none;padding:6px 16px;border-radius:8px 8px 0 0;font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;cursor:pointer;z-index:10002;box-shadow:0 2px 8px rgba(249,115,22,0.3);">💬 Feedback</button>
 </div>
-<div id="feedbackPanel" style="display:none;position:fixed;right:16px;bottom:16px;width:320px;max-width:calc(100vw - 32px);background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,0.5);z-index:9995;">
+<div id="feedbackPanel" style="display:none;position:fixed;right:16px;bottom:16px;width:320px;max-width:calc(100vw - 32px);background:#17171a;border:1px solid #2a2a2f;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,0.5);z-index:9995;">
   <div id="feedbackForm">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div style="color:#e2e8f0;font-size:14px;font-weight:600;">How's your experience?</div>
-      <button onclick="closeFeedback()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;padding:0;line-height:1;">×</button>
+      <div style="color:#e4e4e7;font-size:14px;font-weight:600;">How's your experience?</div>
+      <button onclick="closeFeedback()" style="background:none;border:none;color:#8a8a93;cursor:pointer;font-size:18px;padding:0;line-height:1;">×</button>
     </div>
     <div id="feedbackReactions" style="display:flex;gap:8px;margin-bottom:14px;"></div>
     <div id="feedbackExtra" style="display:none;">
-      <textarea id="feedbackMsg" placeholder="Tell us more (optional)..." maxlength="2000" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:13px;font-family:inherit;resize:none;height:64px;outline:none;margin-bottom:10px;box-sizing:border-box;"></textarea>
-      <button onclick="submitFeedback()" style="width:100%;padding:10px;border-radius:8px;border:none;background:#3b82f6;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Send Feedback</button>
+      <textarea id="feedbackMsg" placeholder="Tell us more (optional)..." maxlength="2000" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2a2a2f;background:#09090b;color:#e4e4e7;font-size:13px;font-family:inherit;resize:none;height:64px;outline:none;margin-bottom:10px;box-sizing:border-box;"></textarea>
+      <button onclick="submitFeedback()" style="width:100%;padding:10px;border-radius:8px;border:none;background:#f97316;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Send Feedback</button>
     </div>
   </div>
   <div id="feedbackThanks" style="display:none;text-align:center;padding:12px 0;">
     <div style="font-size:32px;margin-bottom:8px;">🙏</div>
     <div style="color:#22c55e;font-weight:600;font-size:15px;">Thanks for the feedback!</div>
-    <div style="color:#64748b;font-size:12px;margin-top:4px;">This helps us build a better OfferWise.</div>
+    <div style="color:#8a8a93;font-size:12px;margin-top:4px;">This helps us build a better OfferWise.</div>
   </div>
 </div>
 <script>
@@ -2721,15 +2721,15 @@ async function loadAccountsPanel(currentPortal) {
   reactions.forEach(function(r){
     var btn = document.createElement('button');
     btn.setAttribute('data-reaction', r.key);
-    btn.style.cssText = 'flex:1;padding:10px 4px;border-radius:10px;border:1px solid #334155;background:#0f172a;cursor:pointer;text-align:center;transition:all 0.15s;';
-    btn.innerHTML = '<div style="font-size:22px;">'+r.emoji+'</div><div style="font-size:10px;color:#64748b;margin-top:2px;">'+r.label+'</div>';
+    btn.style.cssText = 'flex:1;padding:10px 4px;border-radius:10px;border:1px solid #2a2a2f;background:#09090b;cursor:pointer;text-align:center;transition:all 0.15s;';
+    btn.innerHTML = '<div style="font-size:22px;">'+r.emoji+'</div><div style="font-size:10px;color:#8a8a93;margin-top:2px;">'+r.label+'</div>';
     btn.onclick = function(){
       selectedReaction = r.key;
       container.querySelectorAll('button').forEach(function(b){
         var isActive = b.getAttribute('data-reaction') === r.key;
-        b.style.border = isActive ? '2px solid #3b82f6' : '1px solid #334155';
-        b.style.background = isActive ? 'rgba(59,130,246,0.1)' : '#0f172a';
-        b.querySelector('div:last-child').style.color = isActive ? '#93c5fd' : '#64748b';
+        b.style.border = isActive ? '2px solid #f97316' : '1px solid #2a2a2f';
+        b.style.background = isActive ? 'rgba(249,115,22,0.1)' : '#09090b';
+        b.querySelector('div:last-child').style.color = isActive ? '#fdba74' : '#8a8a93';
       });
       document.getElementById('feedbackExtra').style.display = 'block';
     };
@@ -2762,9 +2762,9 @@ async function loadAccountsPanel(currentPortal) {
           document.getElementById('feedbackMsg').value = '';
           selectedReaction = null;
           container.querySelectorAll('button').forEach(function(b){
-            b.style.border = '1px solid #334155';
-            b.style.background = '#0f172a';
-            b.querySelector('div:last-child').style.color = '#64748b';
+            b.style.border = '1px solid #2a2a2f';
+            b.style.background = '#09090b';
+            b.querySelector('div:last-child').style.color = '#8a8a93';
           });
         }, 300);
       }, 1500);
@@ -2775,26 +2775,26 @@ async function loadAccountsPanel(currentPortal) {
 
 <!-- ========== Support Share Modal ========== -->
 <div id="support-share-modal" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); align-items:center; justify-content:center;">
-    <div style="background:#1e293b; border:1px solid #334155; border-radius:16px; padding:32px; max-width:480px; width:90%; position:relative;">
-        <button onclick="closeSupportShare()" style="position:absolute; top:12px; right:16px; background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer; line-height:1;">✕</button>
-        <h3 style="margin:0 0 6px; color:#f1f5f9; font-size:18px;">🆘 Share with OfferWise Support</h3>
-        <p id="ss-address" style="margin:0 0 20px; color:#64748b; font-size:13px;"></p>
+    <div style="background:#17171a; border:1px solid #2a2a2f; border-radius:16px; padding:32px; max-width:480px; width:90%; position:relative;">
+        <button onclick="closeSupportShare()" style="position:absolute; top:12px; right:16px; background:none; border:none; color:#a1a1aa; font-size:20px; cursor:pointer; line-height:1;">✕</button>
+        <h3 style="margin:0 0 6px; color:#f4f4f5; font-size:18px;">🆘 Share with OfferWise Support</h3>
+        <p id="ss-address" style="margin:0 0 20px; color:#8a8a93; font-size:13px;"></p>
 
-        <label style="display:block; color:#94a3b8; font-size:13px; margin-bottom:8px;">What's going on? <span style="color:#64748b;">(optional)</span></label>
+        <label style="display:block; color:#a1a1aa; font-size:13px; margin-bottom:8px;">What's going on? <span style="color:#8a8a93;">(optional)</span></label>
         <textarea id="ss-message" placeholder="e.g. The offer recommendation seems off. Repairs are much higher than expected." style="
             width:100%; box-sizing:border-box;
-            background:#0f172a; border:1px solid #334155; border-radius:8px;
-            color:#f1f5f9; font-size:14px; padding:12px; resize:vertical;
+            background:#09090b; border:1px solid #2a2a2f; border-radius:8px;
+            color:#f4f4f5; font-size:14px; padding:12px; resize:vertical;
             min-height:100px; outline:none; font-family:inherit;
         " maxlength="1000"></textarea>
-        <div style="text-align:right; color:#475569; font-size:11px; margin-top:4px;" id="ss-char-count">0 / 1000</div>
+        <div style="text-align:right; color:#52525b; font-size:11px; margin-top:4px;" id="ss-char-count">0 / 1000</div>
 
-        <p style="margin:16px 0 20px; color:#475569; font-size:12px; line-height:1.5;">
+        <p style="margin:16px 0 20px; color:#52525b; font-size:12px; line-height:1.5;">
             This shares your analysis results and findings with the OfferWise team. Your uploaded documents are not included.
         </p>
 
         <div style="display:flex; gap:10px; justify-content:flex-end;">
-            <button onclick="closeSupportShare()" style="padding:10px 20px; background:transparent; border:1px solid #334155; color:#94a3b8; border-radius:8px; cursor:pointer; font-size:14px;">Cancel</button>
+            <button onclick="closeSupportShare()" style="padding:10px 20px; background:transparent; border:1px solid #2a2a2f; color:#a1a1aa; border-radius:8px; cursor:pointer; font-size:14px;">Cancel</button>
             <button id="ss-submit-btn" onclick="submitSupportShare()" style="padding:10px 24px; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; transition:opacity 0.2s;">Send to Support</button>
         </div>
     </div>
