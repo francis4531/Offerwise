@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pricing - OfferWise | AI-Powered Property Analysis</title>
-    <script src="/static/gtm-loader.js?v=5.89.364"></script>
+    <script src="/static/gtm-loader.js?v=5.89.365"></script>
 <!-- /GTM head -->
     <script>if(window.location.hostname==='getofferwise.ai')window.location.replace('https://www.getofferwise.ai'+window.location.pathname+window.location.search);</script>
     <meta name="description" content="Simple, transparent pricing for homebuyers. Plans from $9/month. Inspectors and contractors have separate plans.">
@@ -819,6 +819,15 @@
             .billing-toggle { flex-wrap: wrap; justify-content: center; }
             nav { padding: 0.75rem 1rem; }
             .nav-links { gap: 0.75rem; }
+            /* v5.89.365: the header (logo + 3 links + profile menu) was 501px
+               wide on a 390px phone, so the page scrolled sideways. Keep the
+               logo, "New Analysis" and the profile menu. */
+            .top-header { padding: 12px 16px; gap: 12px; }
+            .logo { white-space: nowrap; flex-shrink: 0; font-size: 1.25rem; }
+            .top-nav { gap: 12px; min-width: 0; }
+            .top-nav a { white-space: nowrap; }
+            .top-nav a.active, .top-nav a[href="/settings"] { display: none; }
+            .user-profile-dropdown { margin-left: 0; }
         }
         @media (max-width: 380px) {
             .pricing-card { padding: 20px 16px; }
@@ -850,7 +859,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
     <!-- Top Header Banner -->
     <div class="top-header">
-        <a href="/settings?tab=analyses" style="text-decoration: none; color: inherit;"><div class="logo">Offer<span class="wise">Wise</span> AI</div></a>
+        <a href="/settings?tab=analyses" style="text-decoration: none; color: inherit;"><div class="logo">Offer<span class="wise">Wise</span></div></a>
         <div class="top-nav">
             <a href="/pricing" class="active">Pricing</a>
             <a href="/settings">My Account</a>
@@ -897,7 +906,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="header">
             <h1>Simple, Transparent Pricing</h1>
             <p class="subtitle">Professional Property Analysis Powered by AI</p>
-            <p class="tagline">No subscriptions. No hidden fees. Pay only for what you need.</p>
+            <p class="tagline">Start free. Monthly plans from $9, cancel anytime. No hidden fees.</p>
         </div>
 
         <!-- FREE CREDIT HERO BANNER — shown to logged-out visitors and new users -->
@@ -1142,7 +1151,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Free tier note -->
         <div style="text-align:center;margin:24px 0 8px;font-size:14px;color:#94a3b8;">
-            Not ready to commit? <a href="/signup" style="color:#f97316;font-weight:600;">Sign up free</a> and get 10 analyses included. No credit card required.
+            Not ready to commit? <a href="/signup" style="color:#f97316;font-weight:600;">Sign up free</a> and get 1 full analysis every month. No credit card required.
         </div>
 
         <script>
@@ -1241,7 +1250,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             
             <div class="faq-item">
                 <h3>Is this better than a traditional home inspection?</h3>
-                <p>OfferWise complements (doesn't replace) home inspections. Use OfferWise to analyze properties BEFORE making offers, then get a physical inspection on your finalist. At $12-19 per analysis vs $300-500 per inspection, you can analyze many properties affordably.</p>
+                <p>OfferWise complements (doesn't replace) home inspections. Use OfferWise to analyze properties BEFORE making offers, then get a physical inspection on your finalist. Paid plans work out to about $1 per analysis (Starter: 10 for $9/month) vs $300-500 per inspection, so you can analyze many properties affordably.</p>
             </div>
             
             <div class="faq-item">
@@ -1374,7 +1383,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </p>
         </div>
     </div>
-<script src="/static/js/compliance.js?v=5.89.364"></script>
-<script src="/static/js/analytics.js?v=5.89.364" defer></script>
+<script src="/static/js/compliance.js?v=5.89.365"></script>
+<script src="/static/js/analytics.js?v=5.89.365" defer></script>
 </body>
 </html>

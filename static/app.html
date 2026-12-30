@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/results-theme.css?v=5.89.364">
+    <link rel="stylesheet" href="/static/results-theme.css?v=5.89.365">
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
@@ -707,6 +707,41 @@
         .ow-hero-grid { grid-template-columns: 1fr !important; }
         .ow-strategy-grid { grid-template-columns: 1fr !important; }
       }
+      /* v5.89.365: one logo treatment (white "Offer", orange "Wise"), and
+         headers that fit a phone: secondary links hide below 640px. */
+      .ow-logo { font-weight: 800; color: #f1f5f9; letter-spacing: -0.01em; white-space: nowrap; }
+      .ow-logo-wise { color: #f97316; }
+      /* v5.89.365: .ow-btn was only defined inside the paid report, so on the
+         free-tier paywall "Unlock for $9/mo" / "See all plans" rendered as
+         default blue underlined links on near-black. Base rules live here now;
+         the report's own block (later in the page) still refines them. */
+      .ow-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 11px 18px; border-radius: 10px;
+        border: 1px solid rgba(71,85,105,0.7);
+        background: rgba(255,255,255,.04);
+        color: #f1f5f9; font-family: inherit; font-size: 14px; font-weight: 600;
+        cursor: pointer; text-decoration: none; transition: all .15s ease;
+      }
+      .ow-btn:hover { background: rgba(255,255,255,.08); }
+      .ow-btn.primary { background: linear-gradient(90deg, #f97316, #f59e0b); border: 0; color: #fff; }
+      .ow-logout {
+        color: #cbd5e1 !important; background: transparent !important;
+        border: 1px solid rgba(71,85,105,0.7) !important;
+      }
+      .ow-logout:hover { color: #fff !important; border-color: #94a3b8 !important; }
+      .ow-theme-toggle {
+        background: transparent; border: 1px solid rgba(71,85,105,0.7);
+        color: #94a3b8; border-radius: 8px; padding: 6px 12px;
+        font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+      }
+      @media (max-width: 640px) {
+        .ow-hide-sm { display: none !important; }
+        .ow-app-nav { padding: 12px 16px !important; }
+        .ow-app-nav .ow-logo { font-size: 20px !important; }
+        .ow-app-nav a[href="/logout"] { padding: 8px 12px !important; margin-left: 0 !important; }
+        .ow-app-nav > div { gap: 14px !important; }
+      }
     </style>
     <!-- analytics-loader.js is injected by /static/js/compliance.js after cookie consent -->
 </head>
@@ -846,8 +881,9 @@
             } catch(e) {}
           }, [light]);
           return (
-            <button ref={ref} className="ow-theme-toggle" onClick={() => setLight(v => !v)} title="Toggle light / dark report">
-              {light ? '\u2600 Light' : '\u263e Dark'}
+            <button ref={ref} className="ow-theme-toggle" onClick={() => setLight(v => !v)} title="Toggle light / dark report" aria-label={light ? 'Switch report to dark mode' : 'Switch report to light mode'}>
+              {/* v5.89.365: label names the action, not the current state */}
+              {light ? '\u263e Dark mode' : '\u2600 Light mode'}
             </button>
           );
         }
@@ -1501,6 +1537,7 @@
               <>
                 {!isOpen && (
                   <button
+                    className="ow-feedback-tab"
                     onClick={() => setIsOpen(true)}
                     style={{
                       position: 'fixed',
@@ -1508,9 +1545,10 @@
                       top: '50%',
                       transform: 'translateY(-50%) rotate(-90deg)',
                       transformOrigin: 'bottom right',
-                      background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
-                      color: 'white',
-                      border: 'none',
+                      background: 'rgba(30,41,59,0.92)',
+                      color: '#cbd5e1',
+                      border: '1px solid rgba(71,85,105,0.7)',
+                      borderBottom: 'none',
                       padding: '6px 16px',
                       borderRadius: '8px 8px 0 0',
                       fontSize: '12px',
@@ -1519,10 +1557,10 @@
                       letterSpacing: '0.5px',
                       cursor: 'pointer',
                       zIndex: 9990,
-                      boxShadow: '0 2px 8px rgba(59,130,246,0.3)',
+                      boxShadow: 'none',
                       transition: 'all 0.2s'
                     }}
-                  >💬 Feedback</button>
+                  >Feedback</button>
                 )}
                 
                 {isOpen && (
@@ -1980,7 +2018,8 @@
             const checkProfileAndLoadData = async () => {
               // Check for ?analysis=<property_id> URL param (e.g. from email link)
               const urlParams = new URLSearchParams(window.location.search);
-              const analysisParam = urlParams.get('analysis');
+              const analysisIdParam = urlParams.get('analysis_id');
+              const analysisParam = analysisIdParam || urlParams.get('analysis');
               const actionParam   = urlParams.get('action') || '';
               const utmSource    = urlParams.get('utm_source') || '';
               const utmAlertType = urlParams.get('alert_type') || '';
@@ -1990,12 +2029,37 @@
                   const resp = await fetch('/api/user/analyses', { credentials: 'include' });
                   if (resp.ok) {
                     const data = await resp.json();
-                    const match = (data.analyses || []).find(a => String(a.property_id) === String(analysisParam));
+                    // v5.89.365: ?analysis=<property_id> comes from the
+                    // analysis-complete email; ?analysis_id=<analysis id> from
+                    // OfferWatch alerts. Alerts sent before this release used
+                    // ?analysis=<analysis id> with an alert utm_source, so those
+                    // are read as analysis ids too. Property and analysis ids
+                    // differ, so matching the wrong one opened the wrong report.
+                    const byAnalysisId = !!analysisIdParam || (!!utmSource && utmSource !== 'analysis_email');
+                    const list = data.analyses || [];
+                    const match = byAnalysisId
+                      ? list.find(a => String(a.analysis_id ?? a.id) === String(analysisParam))
+                      : list.find(a => String(a.property_id) === String(analysisParam));
                     if (match && match.full_result) {
+                      // v5.89.365: the stored result has no asking price; without
+                      // it the Price tab ("The math", market) rendered nothing.
+                      const loaded = {
+                        ...match.full_result,
+                        property_address: match.full_result.property_address || match.property_address,
+                        property_price: match.full_result.property_price || match.asking_price,
+                      };
                       setPropertyData({ address: match.property_address, price: match.asking_price });
-                      setResult(match.full_result);
-                      window.currentAnalysisResult = match.full_result;
+                      setResult(loaded);
+                      window.currentAnalysisResult = loaded;
                       window._owAnalysisId = match.full_result.analysis_id || null;
+                      // v5.89.365: same fallback as the account-page loader: older
+                      // results lack is_free_tier, so ask the credits API.
+                      if (!match.full_result.is_free_tier) {
+                        fetch('/api/user/credits', { credentials: 'include' })
+                          .then(r => r.ok ? r.json() : null)
+                          .then(cdata => { if (cdata && !cdata.has_paid) { setUserHasPaid(true); window.__owUserHasPaid = true; } })
+                          .catch(() => {});
+                      }
                       if (match.full_result.is_free_tier) {
                         setUserHasPaid(true);
                         window.__owUserHasPaid = true;
@@ -4370,17 +4434,16 @@
                       {/* LEFT: Brand + nav links */}
                       <div style={{ display:'flex', alignItems:'center', gap:'0', flexShrink:0 }}>
                         <a href='/settings' style={{ textDecoration:'none', marginRight:'20px' }}>
-                          <span style={{ fontSize:'15px', fontWeight:800, background:'linear-gradient(90deg,#f97316,#f59e0b)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>OfferWise AI<sup style={{ fontSize: 'var(--ow-fs-micro)', verticalAlign:'super', marginLeft:'1px', WebkitTextFillColor:'#f59e0b' }}>™</sup></span>
+                          <span className="ow-logo" style={{ fontSize:'16px' }}>Offer<span className="ow-logo-wise">Wise</span></span>
                         </a>
-                        <div style={{ width:'1px', height:'20px', background:'rgba(51,65,85,0.7)', marginRight:'20px' }} />
-                        <a href='/pricing' style={{ color:'var(--ow-muted-dim)', textDecoration:'none', fontSize: 'var(--ow-fs-meta)', fontWeight:600, marginRight:'16px' }}>Pricing</a>
-                        <a href='/dashboard' style={{ color:'var(--ow-muted-dim)', textDecoration:'none', fontSize: 'var(--ow-fs-meta)', fontWeight:600, marginRight:'16px' }}>Dashboard</a>
-                        <a href='/settings' style={{ color:'var(--ow-muted-dim)', textDecoration:'none', fontSize: 'var(--ow-fs-meta)', fontWeight:600, marginRight:'16px' }}>My Account</a>
+                        <div className="ow-hide-sm" style={{ width:'1px', height:'20px', background:'rgba(51,65,85,0.7)', marginRight:'20px' }} />
+                        <a className="ow-hide-sm" href='/pricing' style={{ color:'var(--ow-muted-dim)', textDecoration:'none', fontSize: 'var(--ow-fs-meta)', fontWeight:600, marginRight:'16px' }}>Pricing</a>
+                                                <a className="ow-hide-sm" href='/settings' style={{ color:'var(--ow-muted-dim)', textDecoration:'none', fontSize: 'var(--ow-fs-meta)', fontWeight:600, marginRight:'16px' }}>My Account</a>
                         <button onClick={() => checkCreditsAndStartAnalysis()} style={{ color:'#60a5fa', background:'none', border:'none', cursor:'pointer', fontSize: 'var(--ow-fs-meta)', fontWeight:600, fontFamily:'inherit', marginRight:'16px', padding:0 }}>New Analysis</button>
                       </div>
 
-                      {/* CENTER: Analysis metrics */}
-                      <div style={{ display:'flex', alignItems:'center', gap:'4px', flex:1, justifyContent:'center', flexWrap:'wrap' }}>
+                      {/* CENTER: Analysis metrics (hidden on phones: the hero shows the same numbers) */}
+                      <div className="ow-hide-sm" style={{ display:'flex', alignItems:'center', gap:'4px', flex:1, justifyContent:'center', flexWrap:'wrap' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'5px' }}>
                           <span style={{ color:'var(--ow-text-faint)', fontSize: 'var(--ow-fs-micro)', fontWeight:600 }}>OfferScore™</span>
                           <span style={{ color: osColor, fontSize: 'var(--ow-fs-card-title)', fontWeight:900 }}>{offerScoreValue}</span>
@@ -4411,9 +4474,9 @@
 
                       {/* RIGHT: Actions + logout */}
                       <div style={{ display:'flex', alignItems:'center', gap:'8px', flexShrink:0 }}>
-                        <button onClick={() => window.scrollTo({top:0,behavior:'smooth'})} style={{ padding:'5px 10px', background:'rgba(51,65,85,0.4)', border:'1px solid rgba(51,65,85,0.6)', borderRadius:'6px', color:'var(--ow-muted-dim)', fontSize: 'var(--ow-fs-eyebrow)', fontWeight:600, cursor:'pointer', fontFamily:'inherit' }}>↑ Top</button>
+                        <button className="ow-hide-sm" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} style={{ padding:'5px 10px', background:'rgba(51,65,85,0.4)', border:'1px solid rgba(51,65,85,0.6)', borderRadius:'6px', color:'var(--ow-muted-dim)', fontSize: 'var(--ow-fs-eyebrow)', fontWeight:600, cursor:'pointer', fontFamily:'inherit' }}>↑ Top</button>
                         <button onClick={() => userHasPaid ? window.generatePrintReport() : window.location.href='/pricing?message=Upgrade+to+download+your+full+report+as+PDF'} style={{ padding:'5px 12px', background: userHasPaid ? 'linear-gradient(135deg,#3b82f6,#2563eb)' : 'rgba(51,65,85,0.6)', border: userHasPaid ? 'none' : '1px solid var(--ow-line-2)', borderRadius:'6px', color: userHasPaid ? 'white' : 'var(--ow-line-strong)', fontSize: 'var(--ow-fs-eyebrow)', fontWeight:600, cursor:'pointer', fontFamily:'inherit' }}>{userHasPaid ? '📄 PDF' : '🔒 PDF'}</button>
-                        <a href='/logout' style={{ padding:'5px 12px', background:'linear-gradient(135deg,#ef4444,#dc2626)', borderRadius:'6px', color:'white', fontSize: 'var(--ow-fs-eyebrow)', fontWeight:700, textDecoration:'none' }}>Logout</a>
+                        <a href='/logout' className="ow-logout" style={{ padding:'5px 12px', background:'linear-gradient(135deg,#ef4444,#dc2626)', borderRadius:'6px', color:'white', fontSize: 'var(--ow-fs-eyebrow)', fontWeight:700, textDecoration:'none' }}>Logout</a>
                       </div>
                     </div>
                   </div>
@@ -5402,7 +5465,7 @@
                   ) : (
                     <div>
                       {/* FREE TIER: Option B — all content in 680px column */}
-                      <div style={{ maxWidth:'680px', margin:'0 auto', width:'100%', padding:'0 24px' }}>
+                      <div style={{ maxWidth:'680px', margin:'0 auto', width:'100%', padding:'0 24px', boxSizing:'border-box' }}>
 
                       {/* Eyebrow */}
                       <div style={{ padding:'16px 0 0' }}>
@@ -7478,32 +7541,26 @@
           // Nearby Listings on dashboard (v5.62.83+)
 
           const Navigation = () => (
-            <div style={{
+            <div className="ow-app-nav" style={{
               background: 'rgba(30, 41, 59, 0.8)',
               borderBottom: '1px solid rgba(96, 165, 250, 0.2)',
               padding: '20px 40px',
               display: 'flex',
+              gap: '16px',
               justifyContent: 'space-between',
               alignItems: 'center',
               backdropFilter: 'blur(10px)',
+              /* v5.89.365: phone padding/links handled by .ow-app-nav CSS */
               position: 'sticky',
               top: 0,
               zIndex: 1000
             }}>
               <a href="/settings" style={{ textDecoration: 'none' }}>
-                <div style={{
-                  fontSize: '24px',
-                  fontWeight: '800',
-                  background: 'linear-gradient(90deg, #f97316 0%, #f59e0b 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  cursor: 'pointer'
-                }}>OfferWise AI™</div>
+                <div className="ow-logo" style={{ fontSize: '24px', cursor: 'pointer' }}>Offer<span className="ow-logo-wise">Wise</span></div>
               </a>
               <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-                <a id="nav-pricing-link" href="/pricing" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: '600' }}>Pricing</a>
-                <a href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: '600' }}>Dashboard</a>
-                <a href="/settings" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: '600' }}>My Account</a>
+                <a id="nav-pricing-link" className="ow-hide-sm" href="/pricing" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: '600' }}>Pricing</a>
+                <a href="/settings" className="ow-hide-sm" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>My Account</a>
                 <button 
                   onClick={() => checkCreditsAndStartAnalysis()} 
                   style={{ 
@@ -7515,12 +7572,13 @@
                     cursor: 'pointer',
                     fontSize: 'inherit',
                     fontFamily: 'inherit',
-                    padding: 0
+                    padding: 0,
+                    whiteSpace: 'nowrap'
                   }}
                 >
                   New Analysis
                 </button>
-                <a href="/logout" style={{ 
+                <a href="/logout" className="ow-logout" style={{ 
                   background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', 
                   color: 'white', 
                   padding: '10px 20px', 
@@ -12031,7 +12089,7 @@
     </script>
     
     <!-- Async Upload Manager - Handles PDF uploads with real-time progress -->
-    <script src="/static/async-upload-manager.js?v=5.89.364"></script>
+    <script src="/static/async-upload-manager.js?v=5.89.365"></script>
     
     <!-- Floating Support Button -->
     <style>
@@ -12039,7 +12097,15 @@
          ask-widget.js). Sits to its left; when the launcher is on the page the
          pill also lifts above it so a wide launcher label can never cover it. */
       #support-button { bottom: 24px; right: 88px; }
-      body:has(.owsr-launch) #support-button { bottom: 88px !important; right: 24px !important; }
+      /* v5.89.365: three floating widgets (Help, Ask Scout, Feedback) covered
+         the report, worst on phones. Scout is the single help entry point;
+         the Help pill only shows where Scout is not loaded. Feedback is a
+         quiet grey tab on desktop and hidden on phones. */
+      body:has(.owsr-launch) #support-button { display: none !important; }
+      @media (max-width: 640px) {
+        #support-button { bottom: 16px !important; right: 16px !important; }
+        .ow-feedback-tab { display: none !important; }
+      }
     </style>
     <a href="/contact" id="support-button" aria-label="Help and support" style="
         position: fixed;
@@ -12063,8 +12129,8 @@
         <span style="font-size: 16px;">💬</span>
         Help
     </a>
-<script src="/static/js/compliance.js?v=5.89.364"></script>
-<script src="/static/js/analytics.js?v=5.89.364" defer></script>
+<script src="/static/js/compliance.js?v=5.89.365"></script>
+<script src="/static/js/analytics.js?v=5.89.365" defer></script>
 <script>
 // Scroll reveal for premium results animations
 (function() {
@@ -12151,7 +12217,7 @@ if ('serviceWorker' in navigator) {
 
 <!-- Scout: docked, summon-on-demand "Ask your report" assistant (v5.89.157) -->
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
-<script src="/static/ask-widget.js?v=5.89.364"></script>
+<script src="/static/ask-widget.js?v=5.89.365"></script>
 <script>
 (function(){
   if (window.__scoutInit) { return; } window.__scoutInit = true;

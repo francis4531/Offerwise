@@ -1,3 +1,29 @@
+## v5.89.365 - Email report links fixed; phone layouts, paywall buttons, pricing copy and logo cleaned up
+
+ 1. OfferWatch alert emails linked /app?analysis=<analysis id>, but app.html
+    matched that value against property_id, so alerts opened the wrong report
+    or none. Alerts now use ?analysis_id=, and legacy alert links (alert
+    utm_source) are matched by analysis id. The analysis-complete email keeps
+    ?analysis=<property id>.
+ 2. Reports reopened from a link had no property_price, so the Price tab
+    ("The math", market) rendered nothing and "View the math" went nowhere.
+    The loader now injects the asking price. Same free-tier fallback as the
+    account-page loader.
+ 3. Phone layouts: homepage header no longer collides with Login; homepage
+    footer, account page, pricing page and free-tier results no longer run
+    off the right edge; app headers hide secondary links and the metrics
+    strip below 640px.
+ 4. Results: .ow-btn base styles are global, so the free-tier "Unlock" and
+    "See all plans" links render as buttons. Help pill hides when Scout is
+    present; Feedback tab is grey and hidden on phones; Logout is neutral;
+    the theme toggle names its action.
+ 5. Pricing copy matches the real plans (free 1/month; $9, $19, $49 monthly):
+    removed "No subscriptions", "10 analyses included", "$12-19 per analysis".
+    Homepage hero grammar fixed.
+ 6. One logo treatment: white "Offer", orange "Wise", no "AI"/"TM" in headers
+    (guides, ZIP risk pages, sample report, /analyze, portals and others).
+ 7. New test_email_report_links.py.
+
 ## v5.89.364 - Inspector Pro checkout works; broken guide and admin links fixed
 
  1. app.py /api/create-checkout-session (plan 'inspector_pro'): the cancel URL
