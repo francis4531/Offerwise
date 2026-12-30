@@ -14,22 +14,22 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg: #060d1a;
-  --surface: #0f1e35;
-  --surface2: #162032;
+  --bg: #09090b;
+  --surface: #111113;
+  --surface2: #17171a;
   --border: rgba(255,255,255,0.08);
   --border2: rgba(255,255,255,0.05);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --dim: #64748b;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --dim: #8a8a93;
   --fire1: #f97316;
   --fire2: #f59e0b;
   --green: #22c55e;
-  --blue: #60a5fa;
+  --blue: #fb923c;
   --red: #ef4444;
 }
 html, body { min-height: 100%; }
-body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; }
 
 /* ── NAV ── */
 .top-nav {
@@ -40,9 +40,9 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
   position: sticky; top: 0; z-index: 200;
 }
 .nav-logo { font-size: 1.2rem; font-weight: 900; color: var(--text); text-decoration: none; }
-.nav-logo .wise { background: linear-gradient(90deg,#f97316,#f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.nav-logo .wise { background: #f97316; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .nav-right { display: flex; align-items: center; gap: 12px; }
-.nav-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; color: #60a5fa; background: rgba(96,165,250,.1); border: 1px solid rgba(96,165,250,.25); }
+.nav-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; color: #fb923c; background: rgba(251,146,60,.1); border: 1px solid rgba(251,146,60,.25); }
 .nav-link { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 600; }
 .nav-link:hover { color: var(--text); }
 
@@ -81,7 +81,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 .user-profile-dropdown { position: relative; }
 .user-profile-button { display:flex;align-items:center;gap:8px;background:transparent;border:none;cursor:pointer;padding:4px;border-radius:8px;color:var(--text); }
 .user-profile-button:hover { background:rgba(255,255,255,.05); }
-.user-avatar { width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f97316,#f59e0b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;flex-shrink:0; }
+.user-avatar { width:32px;height:32px;border-radius:50%;background:#f97316;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;flex-shrink:0; }
 .oauth-badge { position:absolute;bottom:-2px;right:16px;width:14px;height:14px;border-radius:50%;background:#4285f4;border:2px solid var(--bg);font-size:8px;display:none;align-items:center;justify-content:center; }
 .user-dropdown-menu { position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:200px;box-shadow:0 10px 40px rgba(0,0,0,.4);z-index:9999;display:none;padding:6px; }
 .user-dropdown-menu.open { display:block; }
@@ -365,15 +365,15 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
         <div style="display:flex;gap:8px;">
           <button id="filter-all" onclick="setHistoryFilter('all')"
-            style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,#3b82f6,#2563eb);color:white;font-family:inherit;">
+            style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,#f97316,#ea580c);color:white;font-family:inherit;">
             🏘️ All Properties
           </button>
           <button id="filter-favorites" onclick="setHistoryFilter('favorites')"
-            style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:transparent;color:#94a3b8;font-family:inherit;">
+            style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:transparent;color:#a1a1aa;font-family:inherit;">
             ⭐ Favorites
           </button>
         </div>
-        <a href="/app" style="padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;text-decoration:none;">
+        <a href="/app" style="padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;background:#f97316;color:white;text-decoration:none;">
           ✨ New Analysis
         </a>
       </div>
@@ -414,7 +414,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 <div id="plan-progress-bar" style="height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);width:0%;transition:width .5s;"></div>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <a href="/pricing" style="display:inline-block;padding:7px 16px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;">Upgrade Plan</a>
+                <a href="/pricing" style="display:inline-block;padding:7px 16px;background:#f97316;color:white;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;">Upgrade Plan</a>
                 <span id="referral-credits-pill" style="display:none;font-size:11px;color:#22c55e;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);border-radius:6px;padding:3px 8px;font-weight:600;"></span>
               </div>
             </div>
@@ -460,7 +460,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 </select>
               </div>
               <button type="submit"
-                style="padding:10px 24px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">
+                style="padding:10px 24px;background:#f97316;color:white;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">
                 Save Preferences
               </button>
             </form>
@@ -508,7 +508,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                   style="flex:1;padding:9px 13px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;font-family:inherit;"
                   onkeydown="if(event.key==='Enter') shareViaEmailDirect()">
                 <button onclick="shareViaEmailDirect()"
-                  style="padding:9px 18px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">
+                  style="padding:9px 18px;background:#f97316;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">
                   ✉️ Send
                 </button>
               </div>
@@ -523,7 +523,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 <span id="tier-progress-text">Progress</span>
               </div>
               <div style="background:rgba(255,255,255,.05);border-radius:8px;height:8px;overflow:hidden;">
-                <div id="tier-progress-bar" style="height:100%;background:linear-gradient(90deg,#f97316,#f59e0b);width:0%;transition:width .5s;"></div>
+                <div id="tier-progress-bar" style="height:100%;background:#f97316;width:0%;transition:width .5s;"></div>
               </div>
             </div>
             <div id="referral-tier-badge" style="display:none;margin-bottom:16px;"></div>
@@ -629,7 +629,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               <span id="consent-progress-text">0 of 3 complete</span>
             </div>
             <div style="background:rgba(255,255,255,.06);border-radius:8px;height:6px;overflow:hidden;">
-              <div id="consent-progress-bar" style="height:100%;background:linear-gradient(90deg,#f97316,#f59e0b);width:0%;transition:width .5s;"></div>
+              <div id="consent-progress-bar" style="height:100%;background:#f97316;width:0%;transition:width .5s;"></div>
             </div>
           </div>
 
@@ -650,10 +650,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               <span id="disclaimer-status" style="font-size:11px;color:var(--dim);flex-shrink:0;">Required</span>
             </div>
             <button onclick="toggleFullText('disclaimer')"
-              style="margin-top:10px;padding:6px 12px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
+              style="margin-top:10px;padding:6px 12px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
               📄 Read Full Legal Text
             </button>
-            <div id="disclaimer-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#cbd5e1;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
+            <div id="disclaimer-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#d4d4d8;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
             <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;">
               <input type="checkbox" id="accept-disclaimer" style="width:18px;height:18px;accent-color:#f97316;cursor:pointer;">
               <span>I have read and accept the Analysis Disclaimer</span>
@@ -673,10 +673,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               <span id="terms-status" style="font-size:11px;color:var(--dim);flex-shrink:0;">Required</span>
             </div>
             <button onclick="toggleFullText('terms')"
-              style="margin-top:10px;padding:6px 12px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
+              style="margin-top:10px;padding:6px 12px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
               📄 Read Full Legal Text
             </button>
-            <div id="terms-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#cbd5e1;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
+            <div id="terms-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#d4d4d8;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
             <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;">
               <input type="checkbox" id="accept-terms" style="width:18px;height:18px;accent-color:#f97316;cursor:pointer;">
               <span>I have read and accept the Terms of Service</span>
@@ -696,10 +696,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               <span id="privacy-status" style="font-size:11px;color:var(--dim);flex-shrink:0;">Required</span>
             </div>
             <button onclick="toggleFullText('privacy')"
-              style="margin-top:10px;padding:6px 12px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
+              style="margin-top:10px;padding:6px 12px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;">
               📄 Read Full Legal Text
             </button>
-            <div id="privacy-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#cbd5e1;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
+            <div id="privacy-full-text" style="display:none;margin-top:12px;padding:14px;background:rgba(0,0,0,.25);border-radius:8px;font-size:12px;line-height:1.65;color:#d4d4d8;max-height:280px;overflow-y:auto;white-space:pre-wrap;">Loading…</div>
             <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;">
               <input type="checkbox" id="accept-privacy" style="width:18px;height:18px;accent-color:#f97316;cursor:pointer;">
               <span>I have read and accept the Privacy Policy</span>
@@ -708,7 +708,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 
           <button id="accept-all-consents-btn"
             onclick="acceptAllConsents()"
-            style="padding:11px 28px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:10px;">
+            style="padding:11px 28px;background:#f97316;color:white;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:10px;">
             Accept All Documents
           </button>
           <div id="consent-error" style="color:#ef4444;font-size:13px;margin-top:8px;display:none;"></div>
@@ -932,7 +932,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 
       var STATUS_CONFIG = {
         'available':  { label: 'Finding contractors',  color: '#f59e0b', icon: '🔍' },
-        'claimed':    { label: 'Contractor interested', color: '#60a5fa', icon: '✋' },
+        'claimed':    { label: 'Contractor interested', color: '#fb923c', icon: '✋' },
         'closed':     { label: 'Job closed',            color: '#22c55e', icon: '✅' },
         'expired':    { label: 'No contractors found',  color: '#6b7280', icon: '⏰' },
         'new':        { label: 'Going live shortly',    color: '#a78bfa', icon: '🚀' },
@@ -1181,7 +1181,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 const used = data.analyses_this_month || 0;
                 const credits = data.credits || 0; // reward credits from referrals
                 const planLabels = {
-                  free: {name:'Free', limit:1, color:'#94a3b8'},
+                  free: {name:'Free', limit:1, color:'#a1a1aa'},
                   buyer_starter: {name:'Starter', limit:10, color:'#f97316'},
                   buyer_pro: {name:'Pro', limit:30, color:'#22c55e'},
                   buyer_unlimited: {name:'Unlimited', limit:-1, color:'#a78bfa'},
@@ -1263,7 +1263,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 if (upgradeCTA) {
                   const atLimit = !isUnlimited && used >= pi.limit && credits === 0;
                   upgradeCTA.style.display = atLimit ? 'block' : 'none';
-                  if (atLimit) upgradeCTA.innerHTML = `<a href="/pricing" style="display:block;padding:10px 16px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">You've used all your analyses this month — upgrade for more →</a>`;
+                  if (atLimit) upgradeCTA.innerHTML = `<a href="/pricing" style="display:block;padding:10px 16px;background:#f97316;color:white;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">You've used all your analyses this month — upgrade for more →</a>`;
                 }
 
                 // Stats row
@@ -1514,7 +1514,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                               </div>
                               <div style="display:flex;align-items:center;gap:10px;">
                                 <button onclick="viewConsentDocument('${consent.consent_type}', '${names[consent.consent_type] || consent.consent_type}')"
-                                  style="padding:6px 14px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.3);border-radius:7px;cursor:pointer;font-weight:600;font-size:12px;font-family:inherit;">
+                                  style="padding:6px 14px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.3);border-radius:7px;cursor:pointer;font-weight:600;font-size:12px;font-family:inherit;">
                                   View ↗
                                 </button>
                                 <span style="color:#22c55e;font-size:12px;font-weight:700;">✓</span>
@@ -1627,13 +1627,13 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 // Expand
                 content.style.display = 'block';
                 status.textContent = '🔽';
-                section.style.borderColor = '#60a5fa';
-                section.style.boxShadow = '0 0 0 2px rgba(96, 165, 250, 0.2)';
+                section.style.borderColor = '#fb923c';
+                section.style.boxShadow = '0 0 0 2px rgba(251,146,60, 0.2)';
             } else {
                 // Collapse
                 content.style.display = 'none';
                 status.textContent = '▶️';
-                section.style.borderColor = '#334155';
+                section.style.borderColor = '#2a2a2f';
                 section.style.boxShadow = 'none';
             }
         }
@@ -1646,11 +1646,11 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             if (fullText.style.display === 'none') {
                 fullText.style.display = 'block';
                 button.textContent = '🔼 Hide Full Legal Text';
-                button.style.background = 'rgba(96, 165, 250, 0.3)';
+                button.style.background = 'rgba(251,146,60, 0.3)';
             } else {
                 fullText.style.display = 'none';
                 button.textContent = '📄 Read Full Legal Text';
-                button.style.background = 'rgba(96, 165, 250, 0.2)';
+                button.style.background = 'rgba(251,146,60, 0.2)';
             }
         }
         
@@ -1729,12 +1729,12 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px;';
             
             modal.innerHTML = `
-                <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; border: 1px solid rgba(96, 165, 250, 0.3);">
+                <div style="background: linear-gradient(135deg, #17171a 0%, #09090b 100%); border-radius: 16px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; border: 1px solid rgba(251,146,60, 0.3);">
                     <!-- Header -->
-                    <div style="padding: 24px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="padding: 24px; border-bottom: 1px solid #2a2a2f; display: flex; justify-content: space-between; align-items: center;">
                         <div>
-                            <h2 style="margin: 0; color: #f1f5f9; font-size: var(--text-h2); font-weight: 700;">${documentName}</h2>
-                            <p style="margin: 8px 0 0 0; color: #94a3b8; font-size: var(--text-body-sm);">Read-only view of accepted document</p>
+                            <h2 style="margin: 0; color: #f4f4f5; font-size: var(--text-h2); font-weight: 700;">${documentName}</h2>
+                            <p style="margin: 8px 0 0 0; color: #a1a1aa; font-size: var(--text-body-sm);">Read-only view of accepted document</p>
                         </div>
                         <button onclick="document.getElementById('consent-view-modal').remove()" 
                                 style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; border-radius: 8px; width: 40px; height: 40px; cursor: pointer; font-size: var(--text-h3); font-weight: 700; transition: all 0.2s;"
@@ -1745,19 +1745,19 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     </div>
                     
                     <!-- Content -->
-                    <div id="consent-modal-content" style="padding: 32px; overflow-y: auto; flex: 1; color: #e2e8f0; line-height: 1.8;">
+                    <div id="consent-modal-content" style="padding: 32px; overflow-y: auto; flex: 1; color: #e4e4e7; line-height: 1.8;">
                         <div style="text-align: center; padding: 40px;">
-                            <div style="width: 40px; height: 40px; border: 3px solid rgba(96, 165, 250, 0.2); border-top-color: #60a5fa; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-                            <p style="margin-top: 16px; color: #94a3b8;">Loading document...</p>
+                            <div style="width: 40px; height: 40px; border: 3px solid rgba(251,146,60, 0.2); border-top-color: #fb923c; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                            <p style="margin-top: 16px; color: #a1a1aa;">Loading document...</p>
                         </div>
                     </div>
                     
                     <!-- Footer -->
-                    <div style="padding: 20px 24px; border-top: 1px solid #334155; background: rgba(15, 23, 42, 0.6); border-radius: 0 0 16px 16px;">
+                    <div style="padding: 20px 24px; border-top: 1px solid #2a2a2f; background: rgba(9,9,11, 0.6); border-radius: 0 0 16px 16px;">
                         <button onclick="document.getElementById('consent-view-modal').remove()" 
-                                style="width: 100%; padding: 12px; background: rgba(96, 165, 250, 0.1); color: #60a5fa; border: 1px solid #60a5fa; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: var(--text-body); transition: all 0.2s;"
-                                onmouseover="this.style.background='rgba(96, 165, 250, 0.2)'"
-                                onmouseout="this.style.background='rgba(96, 165, 250, 0.1)'">
+                                style="width: 100%; padding: 12px; background: rgba(251,146,60, 0.1); color: #fb923c; border: 1px solid #fb923c; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: var(--text-body); transition: all 0.2s;"
+                                onmouseover="this.style.background='rgba(251,146,60, 0.2)'"
+                                onmouseout="this.style.background='rgba(251,146,60, 0.1)'">
                             Close
                         </button>
                     </div>
@@ -1802,7 +1802,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     <div style="text-align: center; padding: 40px; color: #ef4444;">
                         <p style="font-size: 48px; margin-bottom: 16px;">⚠️</p>
                         <p style="font-size: var(--text-body-lg); font-weight: 600; margin-bottom: 8px;">Failed to Load Document</p>
-                        <p style="color: #94a3b8;">Please try again or contact support if the issue persists.</p>
+                        <p style="color: #a1a1aa;">Please try again or contact support if the issue persists.</p>
                     </div>
                 `;
             }
@@ -1881,14 +1881,14 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     <div style="padding: 60px 40px; text-align: center;">
                         <div style="font-size: 80px; margin-bottom: 24px; animation: bounce 0.6s ease;">🎉</div>
                         <h2 style="font-size: var(--text-h1); font-weight: 700; color: #22c55e; margin-bottom: 12px;">You're All Set!</h2>
-                        <p style="font-size: var(--text-body-lg); color: #cbd5e1; margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                        <p style="font-size: var(--text-body-lg); color: #d4d4d8; margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto;">
                             All legal agreements accepted. You're ready to analyze your first property!
                         </p>
                         <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
-                            <a href="/app" style="display: inline-block; padding: 16px 32px; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: var(--text-body); transition: transform 0.2s; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                            <a href="/app" style="display: inline-block; padding: 16px 32px; background: linear-gradient(135deg, #f97316 0%, #8b5cf6 100%); color: white; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: var(--text-body); transition: transform 0.2s; box-shadow: 0 4px 12px rgba(249,115,22, 0.3);">
                                 🏡 Analyze Your First Property
                             </a>
-                            <button onclick="location.reload()" style="padding: 16px 32px; background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 2px solid #60a5fa; border-radius: 12px; font-weight: 600; font-size: var(--text-body); cursor: pointer; transition: all 0.2s;">
+                            <button onclick="location.reload()" style="padding: 16px 32px; background: rgba(251,146,60, 0.2); color: #fb923c; border: 2px solid #fb923c; border-radius: 12px; font-weight: 600; font-size: var(--text-body); cursor: pointer; transition: all 0.2s;">
                                 ✅ View Accepted Agreements
                             </button>
                         </div>
@@ -1929,7 +1929,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
 .risk-critical { background: rgba(239,68,68,.2);   color: #ef4444; border: 1px solid rgba(239,68,68,.3); }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; text-decoration: none; transition: opacity .15s; }
 .btn:hover { opacity: .85; }
-.btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+.btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
 .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
 
 /* ── MOBILE RESPONSIVE PATCH ── */
@@ -2028,7 +2028,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             const el = document.getElementById('inspector-tab-content');
             if (!el) return;
             if (_inspectorDataCache) { renderInspectorTab(_inspectorDataCache); return; }
-            el.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;">Loading...</div>';
+            el.innerHTML = '<div style="padding:24px;text-align:center;color:#8a8a93;">Loading...</div>';
             try {
                 const [profRes, repsRes, impactRes] = await Promise.all([
                     fetch('/api/inspector/profile', { credentials: 'include' }),
@@ -2053,10 +2053,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             const pct   = d.monthly_quota === -1 ? 100 : Math.min(100, Math.round(used / (d.monthly_quota||5) * 100));
             const planBadge = d.plan === 'inspector_pro'
                 ? '<span style="padding:2px 10px;background:rgba(249,115,22,.15);color:#f97316;border-radius:20px;font-size:12px;font-weight:700;">PRO ⭐</span>'
-                : '<span style="padding:2px 10px;background:rgba(255,255,255,.08);color:#94a3b8;border-radius:20px;font-size:12px;">Free</span>';
+                : '<span style="padding:2px 10px;background:rgba(255,255,255,.08);color:#a1a1aa;border-radius:20px;font-size:12px;">Free</span>';
             const barColor = d.monthly_quota === -1 ? '#22c55e' : pct > 80 ? '#ef4444' : '#f97316';
             const upgradeBtn = d.plan !== 'inspector_pro'
-                ? `<button onclick="window.location.href='/for-inspectors#pricing'" style="padding:8px 18px;background:linear-gradient(90deg,#f97316,#f59e0b);border:none;border-radius:8px;color:white;font-weight:700;font-size:13px;cursor:pointer;margin-top:12px;">Upgrade to Pro — $49/mo →</button>`
+                ? `<button onclick="window.location.href='/for-inspectors#pricing'" style="padding:8px 18px;background:#f97316;border:none;border-radius:8px;color:white;font-weight:700;font-size:13px;cursor:pointer;margin-top:12px;">Upgrade to Pro — $49/mo →</button>`
                 : '';
 
             // Impact stats from /api/inspector/impact
@@ -2075,15 +2075,15 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
                         <div style="text-align:center;">
                             <div style="font-size:26px;font-weight:800;color:#34d399;">${totalAnalyses}</div>
-                            <div style="font-size:11px;color:#475569;margin-top:2px;">Analyses run<br>from your reports</div>
+                            <div style="font-size:11px;color:#52525b;margin-top:2px;">Analyses run<br>from your reports</div>
                         </div>
                         <div style="text-align:center;">
                             <div style="font-size:26px;font-weight:800;color:#4ade80;">${savingsFmt}</div>
-                            <div style="font-size:11px;color:#475569;margin-top:2px;">Buyer savings<br>attributed to you</div>
+                            <div style="font-size:11px;color:#52525b;margin-top:2px;">Buyer savings<br>attributed to you</div>
                         </div>
                         <div style="text-align:center;">
-                            <div style="font-size:26px;font-weight:800;color:#60a5fa;">${d.total_reports||0}</div>
-                            <div style="font-size:11px;color:#475569;margin-top:2px;">Total reports<br>sent</div>
+                            <div style="font-size:26px;font-weight:800;color:#fb923c;">${d.total_reports||0}</div>
+                            <div style="font-size:11px;color:#52525b;margin-top:2px;">Total reports<br>sent</div>
                         </div>
                     </div>
                 </div>` : '';
@@ -2093,18 +2093,18 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             const reportsHtml = impactReports.length
                 ? impactReports.slice(0,6).map(r => {
                     const sav = r.savings >= 1000 ? '$' + Math.round(r.savings/1000) + 'K saved' : r.analyses_run > 0 ? 'Analyzed' : 'No analysis yet';
-                    const savColor = r.savings > 0 ? '#4ade80' : r.analyses_run > 0 ? '#60a5fa' : '#475569';
-                    const dotColor = r.analyses_run > 0 ? '#34d399' : '#475569';
+                    const savColor = r.savings > 0 ? '#4ade80' : r.analyses_run > 0 ? '#fb923c' : '#52525b';
+                    const dotColor = r.analyses_run > 0 ? '#34d399' : '#52525b';
                     return `
                     <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);">
                         <div style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;${r.analyses_run > 0 ? 'box-shadow:0 0 0 3px rgba(52,211,153,0.15);' : ''}"></div>
                         <div style="flex:1;min-width:0;">
-                            <div style="font-size:13px;font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.property_address || '—'}</div>
-                            <div style="font-size:11px;color:#64748b;margin-top:1px;">${r.buyer_name || 'Buyer'} · ${r.analyses_run > 0 ? r.analyses_run + ' analysis run' : 'No analysis yet'}</div>
+                            <div style="font-size:13px;font-weight:600;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.property_address || '—'}</div>
+                            <div style="font-size:11px;color:#8a8a93;margin-top:1px;">${r.buyer_name || 'Buyer'} · ${r.analyses_run > 0 ? r.analyses_run + ' analysis run' : 'No analysis yet'}</div>
                         </div>
                         <div style="text-align:right;flex-shrink:0;">
                             <div style="font-size:13px;font-weight:700;color:${savColor};">${sav}</div>
-                            ${r.findings_used > 0 ? `<div style="font-size:10px;color:#475569;">${r.findings_used} findings used</div>` : ''}
+                            ${r.findings_used > 0 ? `<div style="font-size:10px;color:#52525b;">${r.findings_used} findings used</div>` : ''}
                         </div>
                     </div>`;
                 }).join('')
@@ -2112,38 +2112,38 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     ? d.reports.slice(0,5).map(r => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);">
                         <div>
-                            <div style="font-size:13px;font-weight:600;color:#f1f5f9;">${r.property_address || '—'}</div>
-                            <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.buyer_name || 'Buyer'} · ${r.view_count||0} views</div>
+                            <div style="font-size:13px;font-weight:600;color:#f4f4f5;">${r.property_address || '—'}</div>
+                            <div style="font-size:11px;color:#8a8a93;margin-top:2px;">${r.buyer_name || 'Buyer'} · ${r.view_count||0} views</div>
                         </div>
                         <a href="/inspector-report/${r.share_token}" target="_blank" style="font-size:11px;color:#f97316;text-decoration:none;font-weight:600;">View →</a>
                     </div>`).join('')
-                    : '<div style="color:#64748b;font-size:13px;padding:12px 0;">No reports sent yet. <a href="/inspector-portal" style="color:#f97316;">Go to portal →</a></div>';
+                    : '<div style="color:#8a8a93;font-size:13px;padding:12px 0;">No reports sent yet. <a href="/inspector-portal" style="color:#f97316;">Go to portal →</a></div>';
 
             el.innerHTML = `
                 ${impactBanner}
                 <div style="padding:${totalAnalyses > 0 ? '4px' : '20px'} 0 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
-                    <div style="background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);border-radius:10px;padding:14px;text-align:center;">
-                        <div style="font-size:22px;font-weight:800;color:#60a5fa;">${used} / ${quota}</div>
-                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Analyses Used</div>
+                    <div style="background:rgba(251,146,60,.06);border:1px solid rgba(251,146,60,.15);border-radius:10px;padding:14px;text-align:center;">
+                        <div style="font-size:22px;font-weight:800;color:#fb923c;">${used} / ${quota}</div>
+                        <div style="font-size:11px;color:#8a8a93;margin-top:2px;">Analyses Used</div>
                     </div>
                     <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);border-radius:10px;padding:14px;text-align:center;">
                         <div style="font-size:22px;font-weight:800;color:#22c55e;">${d.total_buyers_converted||0}</div>
-                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Buyers Converted</div>
+                        <div style="font-size:11px;color:#8a8a93;margin-top:2px;">Buyers Converted</div>
                     </div>
                     <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;">
                         <div style="font-size:14px;font-weight:700;margin-bottom:4px;">${planBadge}</div>
-                        <div style="font-size:11px;color:#64748b;">Current Plan</div>
+                        <div style="font-size:11px;color:#8a8a93;">Current Plan</div>
                     </div>
                 </div>
                 <div style="margin-bottom:18px;">
-                    <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Monthly quota: ${used} of ${quota} used</div>
+                    <div style="font-size:12px;color:#8a8a93;margin-bottom:6px;">Monthly quota: ${used} of ${quota} used</div>
                     <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;">
                         <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;transition:width .4s;"></div>
                     </div>
                     ${upgradeBtn}
                 </div>
                 <div>
-                    <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Reports & Impact</div>
+                    <div style="font-size:12px;font-weight:700;color:#8a8a93;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Reports & Impact</div>
                     ${reportsHtml}
                     <a href="/inspector-portal" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:#f97316;font-weight:600;">Full Inspector Portal →</a>
                 </div>`;
@@ -2154,7 +2154,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             const el = document.getElementById('contractor-tab-content');
             if (!el) return;
             if (_contractorDataCache) { renderContractorTab(_contractorDataCache); return; }
-            el.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;">Loading...</div>';
+            el.innerHTML = '<div style="padding:24px;text-align:center;color:#8a8a93;">Loading...</div>';
             try {
                 const [meRes, leadsRes] = await Promise.all([
                     fetch('/api/contractor/me', { credentials: 'include' }),
@@ -2208,74 +2208,74 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             if (!el) return;
             if (!d.registered) {
                 el.innerHTML = `<div style="padding:24px;text-align:center;">
-                    <div style="font-size:14px;color:#94a3b8;margin-bottom:16px;">You don't have a contractor account yet.</div>
-                    <a href="/for-contractors" style="padding:10px 24px;background:linear-gradient(90deg,#f97316,#f59e0b);color:white;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;">Join the Contractor Network →</a>
+                    <div style="font-size:14px;color:#a1a1aa;margin-bottom:16px;">You don't have a contractor account yet.</div>
+                    <a href="/for-contractors" style="padding:10px 24px;background:#f97316;color:white;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;">Join the Contractor Network →</a>
                 </div>`;
                 return;
             }
-            const planColors = { contractor_starter:'#f97316', contractor_pro:'#22c55e', contractor_enterprise:'#a78bfa', free:'#64748b' };
-            const col = planColors[d.plan] || '#64748b';
-            const statusColors = { active:'#22c55e', pending:'#f59e0b', paused:'#94a3b8', inactive:'#ef4444' };
+            const planColors = { contractor_starter:'#f97316', contractor_pro:'#22c55e', contractor_enterprise:'#a78bfa', free:'#8a8a93' };
+            const col = planColors[d.plan] || '#8a8a93';
+            const statusColors = { active:'#22c55e', pending:'#f59e0b', paused:'#a1a1aa', inactive:'#ef4444' };
             const statusTips = {
               active:   'Your account is active and receiving leads.',
               pending:  'Application under review — activation within 24 hours.',
               paused:   'Lead delivery paused. Contact support to resume.',
               inactive: 'Account inactive. Contact support.'
             };
-            const sc = statusColors[d.status] || '#64748b';
+            const sc = statusColors[d.status] || '#8a8a93';
 
             const timingLabels = { asap:'🔴 ASAP', this_week:'This week', just_exploring:'Exploring' };
             const leadsHtml = (d.recent_leads||[]).length
                 ? (d.recent_leads||[]).map(l => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);">
                         <div>
-                            <div style="font-size:13px;font-weight:600;color:#f1f5f9;text-transform:capitalize;">${l.repair_system||'Repair'}</div>
-                            <div style="font-size:11px;color:#64748b;margin-top:2px;">${(l.property_address||'').slice(0,45)} · ${timingLabels[l.contact_timing]||l.contact_timing||'—'}</div>
+                            <div style="font-size:13px;font-weight:600;color:#f4f4f5;text-transform:capitalize;">${l.repair_system||'Repair'}</div>
+                            <div style="font-size:11px;color:#8a8a93;margin-top:2px;">${(l.property_address||'').slice(0,45)} · ${timingLabels[l.contact_timing]||l.contact_timing||'—'}</div>
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:12px;color:#f59e0b;font-weight:600;">${l.cost_estimate||'—'}</div>
-                            <div style="font-size:10px;color:#475569;">${l.sent_at ? new Date(l.sent_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—'}</div>
+                            <div style="font-size:10px;color:#52525b;">${l.sent_at ? new Date(l.sent_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—'}</div>
                         </div>
                     </div>`).join('')
-                : '<div style="color:#64748b;font-size:13px;padding:12px 0;">No leads received yet. Leads are sent once your account is activated.</div>';
+                : '<div style="color:#8a8a93;font-size:13px;padding:12px 0;">No leads received yet. Leads are sent once your account is activated.</div>';
 
             el.innerHTML = `
                 <div style="padding:20px 0 4px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
                     <div style="background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.15);border-radius:10px;padding:14px;text-align:center;">
                         <div style="font-size:24px;font-weight:800;color:#f97316;">${d.leads_this_month||0}</div>
-                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Leads This Month</div>
+                        <div style="font-size:11px;color:#8a8a93;margin-top:2px;">Leads This Month</div>
                     </div>
-                    <div style="background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);border-radius:10px;padding:14px;text-align:center;">
-                        <div style="font-size:24px;font-weight:800;color:#60a5fa;">${d.leads_all_time||0}</div>
-                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Total Leads</div>
+                    <div style="background:rgba(251,146,60,.06);border:1px solid rgba(251,146,60,.15);border-radius:10px;padding:14px;text-align:center;">
+                        <div style="font-size:24px;font-weight:800;color:#fb923c;">${d.leads_all_time||0}</div>
+                        <div style="font-size:11px;color:#8a8a93;margin-top:2px;">Total Leads</div>
                     </div>
                     <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;">
                         <div style="font-size:13px;font-weight:700;color:${col};margin-bottom:4px;">${d.plan_label||'—'}</div>
-                        <div style="font-size:11px;color:#64748b;">${d.plan_lead_limit||'—'} leads</div>
+                        <div style="font-size:11px;color:#8a8a93;">${d.plan_lead_limit||'—'} leads</div>
                     </div>
                     <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;">
                         <div style="font-size:13px;font-weight:700;color:${sc};margin-bottom:4px;text-transform:uppercase;">${d.status||'—'}</div>
-                        <div style="font-size:11px;color:#64748b;">Account status</div>
+                        <div style="font-size:11px;color:#8a8a93;">Account status</div>
                     </div>
                 </div>
                 <div style="margin-bottom:20px;padding:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;">
-                    <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Service Profile</div>
+                    <div style="font-size:12px;font-weight:700;color:#8a8a93;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Service Profile</div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
-                        <div><span style="color:#64748b;">Business: </span><span style="color:#f1f5f9;font-weight:600;">${d.business_name||d.name||'—'}</span></div>
-                        <div><span style="color:#64748b;">Phone: </span><span style="color:#f1f5f9;">${d.phone||'—'}</span></div>
-                        <div><span style="color:#64748b;">Trades: </span><span style="color:#f59e0b;">${(d.trades||[]).join(', ')||'—'}</span></div>
-                        <div><span style="color:#64748b;">License: </span><span style="color:#f1f5f9;">${d.license_number||'—'} ${d.license_state||''}</span></div>
-                        <div style="grid-column:1/-1;"><span style="color:#64748b;">Service area: </span><span style="color:#f1f5f9;">${d.service_cities||d.service_zips||'—'}</span></div>
+                        <div><span style="color:#8a8a93;">Business: </span><span style="color:#f4f4f5;font-weight:600;">${d.business_name||d.name||'—'}</span></div>
+                        <div><span style="color:#8a8a93;">Phone: </span><span style="color:#f4f4f5;">${d.phone||'—'}</span></div>
+                        <div><span style="color:#8a8a93;">Trades: </span><span style="color:#f59e0b;">${(d.trades||[]).join(', ')||'—'}</span></div>
+                        <div><span style="color:#8a8a93;">License: </span><span style="color:#f4f4f5;">${d.license_number||'—'} ${d.license_state||''}</span></div>
+                        <div style="grid-column:1/-1;"><span style="color:#8a8a93;">Service area: </span><span style="color:#f4f4f5;">${d.service_cities||d.service_zips||'—'}</span></div>
                     </div>
                 </div>
                 <div>
-                    <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Recent Leads</div>
+                    <div style="font-size:12px;font-weight:700;color:#8a8a93;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Recent Leads</div>
                     ${leadsHtml}
                 </div>
 
                 ${(d._active_leads||[]).length > 0 ? `
                 <div style="margin-top:20px;">
-                    <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">
+                    <div style="font-size:12px;font-weight:700;color:#8a8a93;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">
                         Job Completion — Close the Loop
                     </div>
                     ${(d._active_leads||[]).map(lead => `
@@ -2283,36 +2283,36 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
                             <div>
                                 <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#e879f9;margin-bottom:4px;">Active Lead</div>
-                                <div style="font-size:14px;font-weight:700;color:#f1f5f9;">${(lead.property_address||'Property').slice(0,45)}</div>
-                                <div style="font-size:11px;color:#64748b;margin-top:2px;">${lead.trade||lead.repair_system||'Repair'} · Claimed ${lead.claimed_at ? new Date(lead.claimed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : 'recently'}</div>
+                                <div style="font-size:14px;font-weight:700;color:#f4f4f5;">${(lead.property_address||'Property').slice(0,45)}</div>
+                                <div style="font-size:11px;color:#8a8a93;margin-top:2px;">${lead.trade||lead.repair_system||'Repair'} · Claimed ${lead.claimed_at ? new Date(lead.claimed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : 'recently'}</div>
                             </div>
                             <div style="font-size:12px;color:#e879f9;font-weight:700;flex-shrink:0;">${lead.cost_estimate||''}</div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
                             <div>
-                                <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b;margin-bottom:5px;">Final Price Charged</label>
-                                <input id="completion-price-${lead.id}" type="text" placeholder="e.g. $11,400" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-size:13px;font-family:inherit;box-sizing:border-box;">
+                                <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#8a8a93;margin-bottom:5px;">Final Price Charged</label>
+                                <input id="completion-price-${lead.id}" type="text" placeholder="e.g. $11,400" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f4f4f5;font-size:13px;font-family:inherit;box-sizing:border-box;">
                             </div>
                             <div>
-                                <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b;margin-bottom:5px;">Permit # (optional)</label>
-                                <input id="completion-permit-${lead.id}" type="text" placeholder="e.g. 2026-EL-4821" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-size:13px;font-family:inherit;box-sizing:border-box;">
+                                <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#8a8a93;margin-bottom:5px;">Permit # (optional)</label>
+                                <input id="completion-permit-${lead.id}" type="text" placeholder="e.g. 2026-EL-4821" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f4f4f5;font-size:13px;font-family:inherit;box-sizing:border-box;">
                             </div>
                         </div>
                         <div style="margin-bottom:12px;">
-                            <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b;margin-bottom:5px;">Work Completed</label>
-                            <input id="completion-work-${lead.id}" type="text" placeholder="e.g. Electrical panel replacement, 200A upgrade" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-size:13px;font-family:inherit;box-sizing:border-box;">
+                            <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#8a8a93;margin-bottom:5px;">Work Completed</label>
+                            <input id="completion-work-${lead.id}" type="text" placeholder="e.g. Electrical panel replacement, 200A upgrade" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f4f4f5;font-size:13px;font-family:inherit;box-sizing:border-box;">
                         </div>
                         <div style="display:flex;gap:8px;align-items:center;">
                             <button id="completion-submit-${lead.id}" onclick="submitLeadCompletion(${lead.id}, true)" style="padding:9px 20px;background:linear-gradient(135deg,#9333ea,#e879f9);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">✓ Won — Submit</button>
-                            <button onclick="submitLeadCompletion(${lead.id}, false)" style="padding:9px 16px;background:transparent;color:#64748b;border:1px solid rgba(51,65,85,0.6);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">✗ Didn't win</button>
-                            <span style="font-size:11px;color:#475569;">30 sec · helps calibrate future estimates</span>
+                            <button onclick="submitLeadCompletion(${lead.id}, false)" style="padding:9px 16px;background:transparent;color:#8a8a93;border:1px solid rgba(42,42,47,0.6);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">✗ Didn't win</button>
+                            <span style="font-size:11px;color:#52525b;">30 sec · helps calibrate future estimates</span>
                         </div>
                     </div>`).join('')}
                 </div>` : ''}
                 ${d.plan === 'free' || d.plan === 'contractor_starter' ? `
                 <div style="margin-top:20px;padding:14px 16px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                    <div style="font-size:13px;color:#f1f5f9;font-weight:600;">Upgrade for more leads and ZIPs →</div>
-                    <a href="/for-contractors#pricing" style="padding:8px 18px;background:linear-gradient(90deg,#f97316,#f59e0b);color:white;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">View Plans</a>
+                    <div style="font-size:13px;color:#f4f4f5;font-weight:600;">Upgrade for more leads and ZIPs →</div>
+                    <a href="/for-contractors#pricing" style="padding:8px 18px;background:#f97316;color:white;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">View Plans</a>
                 </div>` : ''}`;
         }
         
@@ -2461,17 +2461,17 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             if (!allBtn || !favBtn) return;
             
             if (filter === 'all') {
-                allBtn.style.background = 'linear-gradient(135deg, #3b82f6, #2563eb)';
+                allBtn.style.background = 'linear-gradient(135deg, #f97316, #ea580c)';
                 allBtn.style.color = 'white';
                 allBtn.style.border = 'none';
                 
-                favBtn.style.background = 'rgba(96, 165, 250, 0.2)';
-                favBtn.style.color = '#60a5fa';
-                favBtn.style.border = '2px solid #60a5fa';
+                favBtn.style.background = 'rgba(251,146,60, 0.2)';
+                favBtn.style.color = '#fb923c';
+                favBtn.style.border = '2px solid #fb923c';
             } else {
-                allBtn.style.background = 'rgba(96, 165, 250, 0.2)';
-                allBtn.style.color = '#60a5fa';
-                allBtn.style.border = '2px solid #60a5fa';
+                allBtn.style.background = 'rgba(251,146,60, 0.2)';
+                allBtn.style.color = '#fb923c';
+                allBtn.style.border = '2px solid #fb923c';
                 
                 favBtn.style.background = 'linear-gradient(135deg, #fbbf24, #f59e0b)';
                 favBtn.style.color = 'white';
@@ -2576,10 +2576,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     container.innerHTML = `
                         <div class="empty-state">
                             <div style="font-size: var(--text-display-xl); margin-bottom: 20px;">⭐</div>
-                            <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f1f5f9; margin-bottom: 12px;">
+                            <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f4f4f5; margin-bottom: 12px;">
                                 No Favorites Yet
                             </h3>
-                            <p style="font-size: var(--text-body); color: #94a3b8; margin-bottom: 24px;">
+                            <p style="font-size: var(--text-body); color: #a1a1aa; margin-bottom: 24px;">
                                 Click the star icon on any property to add it to your favorites!
                             </p>
                             <button onclick="setHistoryFilter('all')" class="btn btn-primary">
@@ -2595,10 +2595,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 container.innerHTML = `
                     <div class="empty-state">
                         <div style="font-size: var(--text-display-xl); margin-bottom: 20px;">🏠</div>
-                        <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f1f5f9; margin-bottom: 12px;">
+                        <h3 style="font-size: var(--text-h2); font-weight: 700; color: #f4f4f5; margin-bottom: 12px;">
                             No Analyses Yet
                         </h3>
-                        <p style="font-size: var(--text-body); color: #94a3b8; margin-bottom: 24px;">
+                        <p style="font-size: var(--text-body); color: #a1a1aa; margin-bottom: 24px;">
                             Start analyzing properties to see your history here
                         </p>
                         <a href="/app" class="btn btn-primary">
@@ -2661,10 +2661,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                 
                 const offerScoreColor = offerScore >= 75 ? '#22c55e' : offerScore >= 50 ? '#f59e0b' : '#ef4444';
                 return `
-                    <div style="background:#0f1e35;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 20px;margin-bottom:10px;">
+                    <div style="background:#111113;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 20px;margin-bottom:10px;">
                       <!-- Row 1: address + date + OfferScore badge -->
                       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-                        <button onclick="toggleFavorite('${analysis.id}')" style="background:none;border:none;font-size:1rem;cursor:pointer;color:${isFavorite ? '#fbbf24' : '#64748b'};padding:0;flex-shrink:0;" title="Favorite">
+                        <button onclick="toggleFavorite('${analysis.id}')" style="background:none;border:none;font-size:1rem;cursor:pointer;color:${isFavorite ? '#fbbf24' : '#8a8a93'};padding:0;flex-shrink:0;" title="Favorite">
                           ${isFavorite ? '⭐' : '☆'}
                         </button>
                         <div style="flex:1;min-width:0;">
@@ -2681,7 +2681,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                       <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;row-gap:8px;">
                         <div style="display:flex;gap:24px;margin-right:auto;">
                           <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:2px;">Asking</div>
-                            <div style="font-size:1rem;font-weight:800;color:#60a5fa;">$${(askingPrice/1000).toFixed(0)}K</div></div>
+                            <div style="font-size:1rem;font-weight:800;color:#fb923c;">$${(askingPrice/1000).toFixed(0)}K</div></div>
                           <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:2px;">Rec. Offer</div>
                             <div style="font-size:1rem;font-weight:800;color:#22c55e;">$${(recommendedOffer/1000).toFixed(0)}K</div></div>
                           <div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:2px;">Savings</div>
@@ -2689,7 +2689,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                         </div>
                         <div style="display:flex;gap:8px;flex-shrink:0;">
                           <button onclick="viewAnalysis('${analysis.id}')" class="btn btn-primary" style="padding:7px 14px;font-size:12px;">View Analysis →</button>
-                          <button onclick="showShareModal('${analysis.id}', '${analysis.property_address}', ${savings})" class="btn" style="padding:7px 12px;font-size:12px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.3);">📣 Share</button>
+                          <button onclick="showShareModal('${analysis.id}', '${analysis.property_address}', ${savings})" class="btn" style="padding:7px 12px;font-size:12px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.3);">📣 Share</button>
                           <button onclick="deleteAnalysis('${analysis.id}', '${analysis.property_address}')" class="btn" style="padding:7px 12px;font-size:12px;background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.25);">🗑️ Delete</button>
                         </div>
                       </div>
@@ -2885,9 +2885,9 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             const savingsText = savingsFormatted.toLocaleString();
             
             modal.innerHTML = `
-                <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: 24px; padding: 0; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); border: 1px solid rgba(96, 165, 250, 0.3); overflow: hidden;">
+                <div style="background: linear-gradient(135deg, #17171a 0%, #09090b 100%); border-radius: 24px; padding: 0; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); border: 1px solid rgba(251,146,60, 0.3); overflow: hidden;">
                     <!-- Header -->
-                    <div style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); padding: 32px; text-align: center; position: relative;">
+                    <div style="background: linear-gradient(135deg, #f97316 0%, #8b5cf6 100%); padding: 32px; text-align: center; position: relative;">
                         <div style="font-size: 48px; margin-bottom: 12px;">🎉</div>
                         <h2 style="font-size: var(--text-h2); font-weight: 700; color: white; margin: 0 0 8px 0;">Share Your Win!</h2>
                         <p style="color: rgba(255, 255, 255, 0.9); font-size: var(--text-body-sm); margin: 0;">
@@ -2898,23 +2898,23 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                     
                     <!-- Body -->
                     <div style="padding: 32px;">
-                        <p style="font-size: var(--text-body-sm); color: #cbd5e1; margin-bottom: 20px; line-height: 1.6; text-align: center;">
+                        <p style="font-size: var(--text-body-sm); color: #d4d4d8; margin-bottom: 20px; line-height: 1.6; text-align: center;">
                             Send directly to a friend or share on social media.
                         </p>
 
                         <!-- Email share -->
                         <div style="display:flex;gap:8px;margin-bottom:20px;">
                           <input type="email" id="share-email-input" placeholder="friend@email.com"
-                            style="flex:1;padding:10px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#f1f5f9;font-size:13px;outline:none;font-family:inherit;"
+                            style="flex:1;padding:10px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#f4f4f5;font-size:13px;outline:none;font-family:inherit;"
                             onkeydown="if(event.key==='Enter') shareByEmail()">
                           <button onclick="shareByEmail()"
-                            style="padding:10px 18px;background:linear-gradient(135deg,#f97316,#f59e0b);color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">
+                            style="padding:10px 18px;background:#f97316;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">
                             ✉️ Send
                           </button>
                         </div>
                         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
                           <div style="flex:1;height:1px;background:rgba(255,255,255,.1);"></div>
-                          <span style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;">or share on</span>
+                          <span style="font-size:11px;color:#8a8a93;text-transform:uppercase;letter-spacing:.08em;">or share on</span>
                           <div style="flex:1;height:1px;background:rgba(255,255,255,.1);"></div>
                         </div>
 
@@ -2936,13 +2936,13 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
                         
                         <!-- Tip -->
                         <div style="padding: 12px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.3);">
-                            <div style="font-size: var(--text-caption); color: #cbd5e1; line-height: 1.5;">
+                            <div style="font-size: var(--text-caption); color: #d4d4d8; line-height: 1.5;">
                                 💡 <strong>Tip:</strong> Tag the property address or real estate agent for maximum impact!
                             </div>
                         </div>
                         
                         <!-- Close Button -->
-                        <button onclick="document.getElementById('share-modal').remove()" style="width: 100%; margin-top: 20px; padding: 12px; background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid #475569; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s;" onmouseover="this.style.background='rgba(100, 116, 139, 0.3)'" onmouseout="this.style.background='rgba(100, 116, 139, 0.2)'">
+                        <button onclick="document.getElementById('share-modal').remove()" style="width: 100%; margin-top: 20px; padding: 12px; background: rgba(100, 116, 139, 0.2); color: #a1a1aa; border: 1px solid #52525b; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s;" onmouseover="this.style.background='rgba(100, 116, 139, 0.3)'" onmouseout="this.style.background='rgba(100, 116, 139, 0.2)'">
                             Maybe Later
                         </button>
                     </div>
@@ -3113,7 +3113,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
     if (badgeEl) {
       badgeEl.textContent = isPaid ? 'Active' : 'Free';
       badgeEl.style.background = isPaid ? 'rgba(34,197,94,.12)' : 'rgba(255,255,255,.06)';
-      badgeEl.style.color = isPaid ? '#22c55e' : '#94a3b8';
+      badgeEl.style.color = isPaid ? '#22c55e' : '#a1a1aa';
       badgeEl.style.border = isPaid ? '1px solid rgba(34,197,94,.25)' : '1px solid rgba(255,255,255,.08)';
     }
 
@@ -3136,7 +3136,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
     if (isPaid) {
       upEl.innerHTML =
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">' +
-          '<button onclick="buyerOpenBillingPortal()" style="padding:11px 20px;background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.25);border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">⚙️ Manage Billing</button>' +
+          '<button onclick="buyerOpenBillingPortal()" style="padding:11px 20px;background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.25);border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">⚙️ Manage Billing</button>' +
         '</div>';
     } else {
       upEl.innerHTML =
@@ -3147,7 +3147,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
             '<div style="display:flex;align-items:baseline;gap:4px;margin-bottom:6px;">' +
               '<span style="font-size:24px;font-weight:900;">$9</span>' +
               '<span style="font-size:13px;font-weight:500;color:var(--muted);">/mo</span>' +
-              '<span style="margin-left:8px;font-size:12px;font-weight:700;color:#60a5fa;">Starter</span>' +
+              '<span style="margin-left:8px;font-size:12px;font-weight:700;color:#fb923c;">Starter</span>' +
             '</div>' +
             '<ul style="list-style:none;padding:0;margin:0 0 16px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px;">' +
               '<li>✓ <strong style="color:var(--text);">10 analyses</strong> per month</li>' +
@@ -3155,11 +3155,11 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               '<li>✓ Repair cost estimates</li>' +
               '<li>✓ Negotiation checklist</li>' +
             '</ul>' +
-            '<button data-plan="buyer_starter" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.3);border-radius:9px;color:#60a5fa;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Get Starter \u2192</button>' +
+            '<button data-plan="buyer_starter" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.3);border-radius:9px;color:#fb923c;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Get Starter \u2192</button>' +
           '</div>' +
           // Pro
           '<div style="background:var(--surface);border:1px solid rgba(249,115,22,.35);border-radius:14px;padding:20px;position:relative;">' +
-            '<div style="position:absolute;top:-10px;left:16px;background:linear-gradient(90deg,#f97316,#f59e0b);color:white;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.06em;">MOST POPULAR</div>' +
+            '<div style="position:absolute;top:-10px;left:16px;background:#f97316;color:white;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.06em;">MOST POPULAR</div>' +
             '<div style="display:flex;align-items:baseline;gap:4px;margin-bottom:6px;">' +
               '<span style="font-size:24px;font-weight:900;">$19</span>' +
               '<span style="font-size:13px;font-weight:500;color:var(--muted);">/mo</span>' +
@@ -3172,7 +3172,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               '<li>✓ Repair addendum drafting</li>' +
               '<li>✓ Priority support</li>' +
             '</ul>' +
-            '<button data-plan="buyer_pro" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:linear-gradient(90deg,#f97316,#f59e0b);border:none;border-radius:9px;color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Upgrade to Pro \u2192</button>' +
+            '<button data-plan="buyer_pro" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:#f97316;border:none;border-radius:9px;color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Upgrade to Pro \u2192</button>' +
           '</div>' +
           // Unlimited
           '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">' +
@@ -3187,7 +3187,7 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
               '<li>\u2713 Investor-grade reports</li>' +
               '<li>\u2713 Dedicated support</li>' +
             '</ul>' +
-            '<button data-plan="buyer_unlimited" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:9px;color:#a78bfa;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Get Unlimited \u2192</button>' +
+            '<button data-plan="buyer_unlimited" onclick="startBuyerCheckout(this.dataset.plan)" style="width:100%;padding:11px;background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.3);border-radius:9px;color:#a78bfa;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Get Unlimited \u2192</button>' +
           '</div>' +
         '</div>';
     }
@@ -3311,10 +3311,10 @@ body { background: var(--bg); color: var(--text); font-family: -apple-system, Bl
         if (!ad.alerts || !ad.alerts.length) {
           ac.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">No alerts yet. OfferWatch scans your watched properties every morning at 7am PT and emails you when something actionable happens. Alerts will appear here alongside those emails.</div>';
         } else {
-          var sev = { critical:'#ef4444', warning:'#f59e0b', info:'#60a5fa' };
+          var sev = { critical:'#ef4444', warning:'#f59e0b', info:'#a1a1aa' };  // v5.89.368: info is neutral, not accent
           var icons = { new_comp:'📊', price_drop:'💰', earthquake:'🌍', new_permit:'🔨', buyer_concern:'👁️', deadline_alert:'📅' };
           ac.innerHTML = ad.alerts.map(function(a) {
-            var color = sev[a.severity] || '#94a3b8';
+            var color = sev[a.severity] || '#a1a1aa';
             var icon = icons[a.alert_type] || '🔔';
             var timeAgo = a.created_at ? new Date(a.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
             return '<div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ' + color + ';border-radius:10px;padding:14px 16px;margin-bottom:8px;">' +

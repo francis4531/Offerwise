@@ -3,8 +3,7 @@
  * ============================
  * Premium visual treatment for the analysis results page.
  * Based on the sample-analysis.html design language:
- *   - DM Serif Display for headlines/numbers
- *   - DM Sans for body text
+ *   - Inter throughout (design system v4: one font)
  *   - Refined spacing, subtle glows, editorial feel
  *
  * Applied via `.ow-results` wrapper class on the results container.
@@ -16,22 +15,22 @@
    Design Tokens
    ────────────────────────────────────────────── */
 :root {
-  --ow-navy:        #0a0e1a;
-  --ow-navy-light:  #131928;
-  --ow-navy-card:   #161d2e;
-  --ow-slate:       #94a3b8;
-  --ow-slate-light: #cbd5e1;
-  --ow-white:       #f1f5f9;
-  --ow-blue:        #3b82f6;
-  --ow-blue-glow:   rgba(59, 130, 246, 0.15);
-  --ow-purple:      #7c3aed;
-  --ow-purple-glow: rgba(124, 58, 237, 0.12);
-  --ow-green:       #10b981;
-  --ow-green-glow:  rgba(16, 185, 129, 0.12);
-  --ow-amber:       #f59e0b;
-  --ow-red:         #ef4444;
-  --ow-serif:       'DM Serif Display', Georgia, 'Times New Roman', serif;
-  --ow-sans:        'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ow-navy:        #09090b;
+  --ow-navy-light:  #111113;
+  --ow-navy-card:   #17171a;
+  --ow-slate:       #a1a1aa;
+  --ow-slate-light: #d4d4d8;
+  --ow-white:       #f4f4f5;
+  --ow-blue:        #f97316;
+  --ow-blue-glow:   rgba(249,115,22, 0.15);
+  --ow-purple:      #fb923c;
+  --ow-purple-glow: rgba(249,115,22,0.08);
+  --ow-green:       #4ade80;
+  --ow-green-glow:  rgba(74,222,128,0.10);
+  --ow-amber:       #fbbf24;
+  --ow-red:         #f87171;
+  --ow-serif:       'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;  /* name kept; v4 has one font */
+  --ow-sans:        'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 /* ──────────────────────────────────────────────
@@ -53,7 +52,7 @@
   height: 700px;
   top: -200px;
   right: -200px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.06) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(249,115,22, 0.06) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
   animation: ow-float1 22s ease-in-out infinite;
@@ -94,8 +93,8 @@
 
 /* The property header bar */
 .ow-results > div:first-child > div:nth-child(2) {
-  background: linear-gradient(180deg, #131928 0%, #0a0e1a 100%) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08) !important;
+  background: linear-gradient(180deg, #111113 0%, #09090b 100%) !important;
+  border-bottom: 1px solid rgba(161,161,170, 0.08) !important;
 }
 
 /* ──────────────────────────────────────────────
@@ -143,7 +142,7 @@
 }
 
 .ow-results .collapsible-header:hover {
-  background: rgba(148, 163, 184, 0.04) !important;
+  background: rgba(161,161,170, 0.04) !important;
 }
 
 /* ──────────────────────────────────────────────
@@ -151,7 +150,7 @@
    ────────────────────────────────────────────── */
 .ow-results .section-nav {
   background: rgba(19, 25, 40, 0.6) !important;
-  border: 1px solid rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(161,161,170, 0.06);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -165,18 +164,18 @@
 }
 
 .ow-results .section-nav-pill.active {
-  background: linear-gradient(135deg, var(--ow-blue), #1d4ed8) !important;
-  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, var(--ow-blue), #c2410c) !important;
+  box-shadow: 0 4px 16px rgba(249,115,22, 0.3);
 }
 
 /* ──────────────────────────────────────────────
    Sticky Summary Bar — Polish
    ────────────────────────────────────────────── */
 .ow-results .sticky-summary-bar {
-  background: rgba(10, 14, 26, 0.92) !important;
+  background: rgba(9,9,11, 0.92) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.06) !important;
+  border-bottom: 1px solid rgba(161,161,170, 0.06) !important;
 }
 
 /* ──────────────────────────────────────────────
@@ -188,7 +187,7 @@
 .ow-results div[style*="border-radius: 20px"],
 .ow-results div[style*="borderRadius: '24px'"],
 .ow-results div[style*="border-radius: 24px"] {
-  border: 1px solid rgba(148, 163, 184, 0.08) !important;
+  border: 1px solid rgba(161,161,170, 0.08) !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.03) inset !important;
 }
 
@@ -214,7 +213,7 @@
 .ow-results .tooltip-content {
   font-family: var(--ow-sans) !important;
   background: var(--ow-navy-card) !important;
-  border: 1px solid rgba(148, 163, 184, 0.1) !important;
+  border: 1px solid rgba(161,161,170, 0.1) !important;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.03) inset !important;
 }
 
@@ -261,7 +260,7 @@
 
 .ow-results a[href="/pricing"]:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 14px 40px rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 14px 40px rgba(249,115,22, 0.35) !important;
 }
 
 /* ──────────────────────────────────────────────
@@ -274,7 +273,7 @@
   margin: 48px auto;
   max-width: 1200px;
   padding: 0 24px;
-  color: rgba(148, 163, 184, 0.25);
+  color: rgba(161,161,170, 0.25);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
@@ -287,7 +286,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.1), transparent);
+  background: linear-gradient(90deg, transparent, rgba(161,161,170, 0.1), transparent);
 }
 
 /* ──────────────────────────────────────────────
@@ -299,7 +298,7 @@
   right: 24px;
   font-family: var(--ow-sans);
   font-size: 10px;
-  color: rgba(148, 163, 184, 0.15);
+  color: rgba(161,161,170, 0.15);
   letter-spacing: 0.5px;
   pointer-events: none;
   z-index: 1;
@@ -344,7 +343,7 @@
   
   .ow-results {
     background: white !important;
-    color: #1e293b !important;
+    color: #17171a !important;
   }
 }
 
@@ -360,15 +359,15 @@
    ────────────────────────────────────────────── */
 .ow-results[data-theme="light"] {
   --ow-navy:        #ffffff;
-  --ow-navy-light:  #f8fafc;
-  --ow-navy-card:   #f1f5f9;
-  --ow-slate:       #64748b;
-  --ow-slate-light: #475569;
-  --ow-white:       #1e293b;
+  --ow-navy-light:  #fafafa;
+  --ow-navy-card:   #f4f4f5;
+  --ow-slate:       #8a8a93;
+  --ow-slate-light: #52525b;
+  --ow-white:       #17171a;
 }
 /* Property header bar — hardcoded dark gradient → light */
 .ow-results[data-theme="light"] > div:first-child > div:nth-child(2) {
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%) !important;
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%) !important;
   border-bottom: 1px solid rgba(100, 116, 139, 0.18) !important;
 }
 /* Section nav pills — hardcoded dark fill → light */

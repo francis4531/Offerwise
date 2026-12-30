@@ -86,3 +86,52 @@ def test_landing_pages_keep_their_own_header_cta():
     for name, href in want.items():
         txt = (STATIC / name).read_text()
         assert 'href="%s" class="ow-btn ow-btn-light"' % href in txt, name
+
+
+# ── Stage 3 (v5.89.368): signed-in app, account, auth and checkout pages ──
+STAGE3 = [STATIC / n for n in (
+    "app.html", "settings.html", "dashboard.html", "login.html", "onboarding.html",
+    "contact.html", "404.html", "500.html", "compare.html", "payment-success.html",
+    "payment-cancel.html", "checkout.html", "post-close-survey.html")] + [
+    STATIC / "results-theme.css", STATIC / "ow-system.css",
+    STATIC / "js" / "compliance.js", STATIC / "ask-widget.js", STATIC / "exit-feedback.js"]
+LEGACY_BLUE = re.compile(r"#(?:3b82f6|2563eb|60a5fa)\b|rgba\(\s*59\s*,\s*130\s*,\s*246", re.I)
+
+
+def test_stage3_has_no_legacy_blue_or_slate():
+    for f in STAGE3:
+        txt = f.read_text()
+        assert not LEGACY_BLUE.search(txt), "%s still uses legacy blue" % f.name
+        low = txt.lower()
+        hits = [c for c in ("#0f172a", "#1e293b", "#334155") if c in low]
+        assert not hits, "%s still uses %s" % (f.name, hits)
+
+
+def test_stage3_retheme_is_idempotent():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from ds_retheme import retheme
+    for f in STAGE3:
+        txt = f.read_text()
+        assert retheme(txt) == txt, "%s drifts from scripts/ds_retheme.py" % f.name
+
+
+def test_stage3_one_font():
+    for f in STAGE3:
+        txt = f.read_text()
+        assert "DM Serif Display'," not in txt and "'DM Sans'," not in txt, f.name
+        assert "family=DM+" not in txt, f.name
+
+
+def test_ow_system_tokens_match_v4():
+    css = (STATIC / "ow-system.css").read_text()
+    assert re.search(r"--accent:\s*#f97316", css)
+    assert re.search(r"--text-3:\s*#8a8a93", css), "v3 --text-3 #666 failed AA"
+
+
+def test_report_light_theme_overrides_present():
+    app = (STATIC / "app.html").read_text()
+    for needle in ('.ow-results[data-theme="light"] .ow-logo',
+                   '.ow-results[data-theme="light"] .ow-report-tab.is-active',
+                   '[style*="background: rgba(9, 9, 11"]',
+                   '--ow-muted:      #71717a;'):
+        assert needle in app, needle

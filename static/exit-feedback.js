@@ -41,7 +41,7 @@
       + '.ow-exit-opt:hover{background:#eef2ff;border-color:#c7d2fe}'
       + '.ow-exit-ta{width:100%;box-sizing:border-box;margin-top:6px;padding:8px 10px;border:1px solid #e4e7ec;border-radius:9px;'
       + 'font:inherit;resize:vertical;min-height:52px}'
-      + '.ow-exit-send{margin-top:8px;padding:8px 14px;border:0;border-radius:9px;background:#2563eb;color:#fff;'
+      + '.ow-exit-send{margin-top:8px;padding:8px 14px;border:0;border-radius:9px;background:#ea580c;color:#fff;'
       + 'font:inherit;font-weight:600;cursor:pointer}'
       + '.ow-exit-thanks{padding:6px 0 2px;font-weight:600}'
       + '@media (max-width:520px){.ow-exit{right:10px;left:10px;bottom:10px;width:auto;max-width:none}}';

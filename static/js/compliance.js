@@ -18,7 +18,7 @@
   if (!consent) {
     var banner = document.createElement('div');
     banner.id = 'cookieConsent';
-    banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#e2e8f0;' +
+    banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#17171a;color:#e4e4e7;' +
       'padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;' +
       'z-index:99999;font-size:14px;line-height:1.5;box-shadow:0 -4px 20px rgba(0,0,0,0.3);' +
       'flex-wrap:wrap;font-family:Inter,system-ui,sans-serif;';
@@ -26,13 +26,13 @@
     banner.innerHTML =
       '<div style="flex:1;min-width:200px;">' +
         'We use cookies for analytics and to improve your experience. ' +
-        '<a href="/privacy" style="color:#60a5fa;text-decoration:underline;">Privacy Policy</a>' +
+        '<a href="/privacy" style="color:#fb923c;text-decoration:underline;">Privacy Policy</a>' +
       '</div>' +
       '<div style="display:flex;gap:8px;flex-shrink:0;">' +
-        '<button id="cookieDecline" style="padding:8px 16px;border-radius:6px;border:1px solid #475569;' +
-          'background:transparent;color:#e2e8f0;cursor:pointer;font-size:13px;">Decline</button>' +
+        '<button id="cookieDecline" style="padding:8px 16px;border-radius:6px;border:1px solid #52525b;' +
+          'background:transparent;color:#e4e4e7;cursor:pointer;font-size:13px;">Decline</button>' +
         '<button id="cookieAccept" style="padding:8px 16px;border-radius:6px;border:none;' +
-          'background:#3b82f6;color:white;cursor:pointer;font-size:13px;font-weight:500;">Accept</button>' +
+          'background:#f97316;color:white;cursor:pointer;font-size:13px;font-weight:500;">Accept</button>' +
       '</div>';
 
     document.body.appendChild(banner);
@@ -140,20 +140,20 @@
       if (sessionStorage.getItem('ow_ai_disclaimer_seen')) return;
 
       var disclaimer = document.createElement('div');
-      disclaimer.style.cssText = 'background:#1e293b;border:1px solid #334155;border-radius:8px;' +
+      disclaimer.style.cssText = 'background:#17171a;border:1px solid #2a2a2f;border-radius:8px;' +
         'padding:12px 16px;margin:0 0 16px 0;display:flex;align-items:flex-start;gap:10px;' +
-        'font-size:13px;line-height:1.5;color:#94a3b8;font-family:Inter,system-ui,sans-serif;';
+        'font-size:13px;line-height:1.5;color:#a1a1aa;font-family:Inter,system-ui,sans-serif;';
 
       disclaimer.innerHTML =
         '<span style="font-size:16px;flex-shrink:0;margin-top:1px;">⚠️</span>' +
         '<div style="flex:1;">' +
-          '<strong style="color:#e2e8f0;">AI-Generated Analysis.</strong> ' +
+          '<strong style="color:#e4e4e7;">AI-Generated Analysis.</strong> ' +
           'This analysis is produced by AI and is for informational purposes only. ' +
           'It is not legal, financial, or professional advice. Always verify findings independently ' +
           'and consult qualified professionals before making real estate decisions.' +
         '</div>' +
         '<button onclick="this.parentElement.remove();sessionStorage.setItem(\'ow_ai_disclaimer_seen\',\'1\')" ' +
-          'style="background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;padding:0 4px;' +
+          'style="background:none;border:none;color:#8a8a93;cursor:pointer;font-size:18px;padding:0 4px;' +
           'flex-shrink:0;line-height:1;" aria-label="Dismiss">×</button>';
 
       if (container) {

@@ -10,8 +10,8 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #09090b 0%, #17171a 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -22,8 +22,8 @@
         
         .container {
             max-width: 600px;
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(96, 165, 250, 0.2);
+            background: rgba(23,23,26, 0.8);
+            border: 1px solid rgba(251,146,60, 0.2);
             border-radius: 20px;
             padding: 60px 40px;
             text-align: center;
@@ -51,14 +51,14 @@
         
         p {
             font-size: var(--text-body-lg);
-            color: #cbd5e1;
+            color: #d4d4d8;
             line-height: 1.6;
             margin-bottom: 40px;
         }
         
         .button {
             display: inline-block;
-            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            background: linear-gradient(135deg, #fb923c 0%, #a78bfa 100%);
             color: white;
             padding: 16px 40px;
             border-radius: 10px;
@@ -70,7 +70,7 @@
         
         .button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(96, 165, 250, 0.3);
+            box-shadow: 0 8px 20px rgba(251,146,60, 0.3);
         }
         
         .credits-box {
@@ -140,6 +140,8 @@
     rdt('track','PageVisit');
     </script>
     <!-- End Reddit Pixel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="container">
@@ -153,7 +155,7 @@
         </p>
         
         <div class="credits-box">
-            <p style="margin-bottom: 10px; color: #94a3b8;">
+            <p style="margin-bottom: 10px; color: #a1a1aa;">
                 Your analysis credits are now available
             </p>
             <strong>Start Analyzing Properties</strong>
@@ -166,7 +168,7 @@
         
         <a href="/settings?tab=analyses" class="button">Go to Dashboard</a>
         <div style="margin-top: 20px;">
-            <a href="/app" style="color: #60a5fa; text-decoration: none; font-weight: 600;">
+            <a href="/app" style="color: #fb923c; text-decoration: none; font-weight: 600;">
                 Or start analyzing →
             </a>
         </div>
