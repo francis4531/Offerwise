@@ -79,6 +79,31 @@ class AIJsonResult:
 # JSON extraction + repair
 # ---------------------------------------------------------------------------
 
+_HSPACE_RE = None
+
+
+def compact_text(text: str) -> str:
+    """Strip layout padding from extracted document text before it goes to a model.
+
+    pdfplumber's layout mode pads every line with runs of spaces to keep columns
+    aligned: a 44-page inspection report is ~104K characters of words but ~260K
+    characters as extracted. Sent as-is, that padding costs ~2.5x the input tokens
+    and splits one report into 5 chunks instead of 2. Collapsing horizontal
+    whitespace keeps every word, line break and page marker. Idempotent."""
+    global _HSPACE_RE
+    if not text:
+        return text or ''
+    import re
+    if _HSPACE_RE is None:
+        _HSPACE_RE = (re.compile(r'[ \t\u00a0\f\v]+'), re.compile(r' ?\n ?'),
+                      re.compile(r'\n{3,}'))
+    hs, edge, blank = _HSPACE_RE
+    text = hs.sub(' ', text)
+    text = edge.sub('\n', text)
+    text = blank.sub('\n\n', text)
+    return text.strip()
+
+
 def extract_json_text(text: str) -> str:
     """Pull the JSON payload out of a model response.
 

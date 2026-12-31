@@ -109,7 +109,7 @@ class TestReaderAndVerification(unittest.TestCase):
 
     def test_external_verification_sees_whole_disclosure_and_quotes(self):
         src = _src('analysis_ai_helper.py')
-        self.assertIn('seller_disclosure_text[:60000]', src)
+        self.assertIn('_compact(seller_disclosure_text)[:60000]', src)
         self.assertIn('"seller_quote"', src)
         self.assertIn('Do NOT report omissions', src)
         v = _src('ai_output_validator.py')

@@ -1,3 +1,12 @@
+## v5.89.369 - Faster reports: no regex freeze, parallel report read, research overlap, read-ahead
+
+1. Disclosure checkbox parsing ran in quadratic time on browser-extracted text (a whole page per line): ~3-4s of CPU on a real disclosure, 10s+ on long documents, while holding the interpreter lock so the single-process server stopped answering every other request. A run-start scan now returns identical matches in linear time (2.8s -> 0.01s on the Edgemont disclosure).
+2. The model reads the chunks of a long inspection report in parallel instead of one after another. Long reports are split on page boundaries for both page-marker styles (previously server-extracted reports were cut mid-page).
+3. Layout padding is stripped before document text goes to a model (fewer tokens, fewer chunks for server-extracted text).
+4. The property research agent no longer blocks the start of document work: it runs alongside parsing and is collected after the cross-reference, within the same 25s budget measured from when it started.
+5. New `POST /api/analyze/prefetch`: when the buyer attaches an inspection report, the server starts reading it (credit-gated, same rule as Analyze). `/api/analyze` reuses that read when the text is unchanged.
+6. Simulated end-to-end timing (realistic model latency): analyze step 120s -> 61s, and ~16s when the read-ahead has run. New `test_report_latency.py`.
+
 ## v5.89.368 - Design system v4, stage 3: the signed-in app and account pages
 
 1. The app, results report, account/settings, dashboard, login, onboarding, contact, compare, checkout, payment and error pages move onto the v4 palette: legacy blue links, buttons, spinners and focus rings become the orange accent; navy/slate surfaces become near-black; dim greys are lifted to pass WCAG AA on dark backgrounds.
