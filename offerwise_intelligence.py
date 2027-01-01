@@ -523,6 +523,7 @@ class OfferWiseIntelligence:
         property_address: Optional[str] = None,
         research_data: Optional[dict] = None,
         research_resolver: Optional[Callable[[], Optional[dict]]] = None,
+        progress_callback: Optional[Callable[[str, str, int], None]] = None,
     ) -> PropertyAnalysis:
         """
         Complete end-to-end property analysis.
@@ -539,6 +540,8 @@ class OfferWiseIntelligence:
                 first steps that need it), so the research agent runs in parallel
                 with the document work instead of before it. Overrides
                 research_data when it returns a value.
+            progress_callback: Optional fn(stage, message, pct) called as each
+                real stage starts, for the buyer's progress bar. Never raises.
 
         Returns:
             PropertyAnalysis with all insights
@@ -554,6 +557,15 @@ class OfferWiseIntelligence:
         
         # 🎯 PHASE 0: DETECT BUYER CONCERNS
         # Analyze buyer's free-text input to understand their priorities
+        def _progress(stage, message, pct):
+            if progress_callback is None:
+                return
+            try:
+                progress_callback(stage, message, pct)
+            except Exception:
+                pass
+
+        _progress('parsing', 'Reading the seller disclosure...', 10)
         logger.info("🎯 Analyzing buyer concerns...")
         t0 = time.time()
         # v5.89.355: keyword detection only. The Sonnet call that used to run
@@ -620,6 +632,7 @@ class OfferWiseIntelligence:
         timing['parse_disclosure'] = time.time() - t0
         
         logger.info("Parsing inspection report...")
+        _progress('reading_report', 'Reading the inspection report...', 20)
         t0 = time.time()
         inspection_doc = self.parser.parse_inspection_report(
             inspection_report_text,
@@ -838,26 +851,77 @@ class OfferWiseIntelligence:
                     _f.evidence = [getattr(_f, 'raw_text', '') or getattr(_f, 'description', '')]
         timing['confidence_scoring'] = 0
 
-        # Step 2: Cross-reference disclosures vs inspection
+        # Step 2: Cross-reference disclosures vs inspection.
+        # v5.89.370: runs in a background thread. It is one output-bound Sonnet
+        # call (up to 8,000 tokens), and the public-records check below (another
+        # Sonnet call) needs only the research and the raw texts, not its
+        # result -- so the two model calls now overlap instead of queueing.
         logger.info("Cross-referencing documents...")
+        _progress('crossref', 'Comparing disclosure and inspection, checking public records...', 50)
         t0 = time.time()
-        cross_ref = self.cross_ref_engine.cross_reference(
-            disclosure_doc,
-            inspection_doc
-        )
-        timing['cross_reference'] = time.time() - t0
+        from concurrent.futures import ThreadPoolExecutor as _XrefPool
+        _xref_app = None
+        try:
+            from flask import current_app as _ca, has_app_context as _hac
+            if _hac():
+                _xref_app = _ca._get_current_object()
+        except Exception:
+            pass
 
-        # Research is first needed below (shadow run, public-records check,
+        def _run_cross_reference():
+            if _xref_app is None:
+                return self.cross_ref_engine.cross_reference(disclosure_doc, inspection_doc)
+            with _xref_app.app_context():   # keeps per-call telemetry recording
+                return self.cross_ref_engine.cross_reference(disclosure_doc, inspection_doc)
+
+        _xref_pool = _XrefPool(max_workers=1, thread_name_prefix='cross_ref')
+        _xref_future = _xref_pool.submit(_run_cross_reference)
+        _xref_pool.shutdown(wait=False)
+
+        # Research is first needed below (public-records check, shadow run,
         # market intel). Resolve it now: it has been running in parallel.
         if research_resolver is not None:
-            t0 = time.time()
+            _rw0 = time.time()
             try:
                 _resolved = research_resolver()
                 if _resolved is not None:
                     research_data = _resolved
             except Exception as _rr_e:
                 logger.warning(f"research resolver failed (continuing without): {_rr_e}")
-            timing['research_wait'] = time.time() - t0
+            timing['research_wait'] = time.time() - _rw0
+
+        # 🤖 Step 2b: External Verification — AI cross-references documents against public records
+        # PATENT-WORTHY: Claude reasons about what the seller said vs what government data shows
+        external_verifications = []
+        research_profile = research_data.get('profile', {}) if research_data else {}
+        
+        if research_profile and self.ai_helper.enabled:
+            logger.info("🤖 AI cross-referencing seller claims against government records...")
+            _ev0 = time.time()
+            
+            external_verifications = self.ai_helper.cross_reference_against_public_records(
+                research_profile=research_profile,
+                seller_disclosure_text=seller_disclosure_text,
+                inspection_report_text=inspection_report_text,
+                property_price=property_price
+            )
+            
+            if external_verifications:
+                logger.info(f"   🔍 AI found {len(external_verifications)} external verification findings")
+                for ev in external_verifications:
+                    icon = '🔴' if ev['severity'] == 'high' else '🟡' if ev['severity'] == 'medium' else 'ℹ️'
+                    logger.info(f"      {icon} [{ev['type']}] {ev['title'][:70]}")
+            else:
+                logger.info("   ✅ AI found no contradictions between seller claims and public records")
+            
+            timing['external_verification'] = time.time() - _ev0
+        elif research_profile:
+            logger.info("🤖 AI unavailable — skipping external verification")
+            timing['external_verification'] = 0
+        
+        # Join the cross-reference (raises here exactly as the inline call did).
+        cross_ref = _xref_future.result()
+        timing['cross_reference'] = time.time() - t0
 
         # Shadow-run the reasoning/ engine (flag OFFERWISE_REASONING_SHADOW, off by
         # default). Measures reasoning vs the live engine on real traffic — Layer A
@@ -881,36 +945,8 @@ class OfferWiseIntelligence:
             except Exception as _shadow_e:
                 logger.warning(f"[SHADOW] wire failed (non-fatal): {_shadow_e}")
         
-        # 🤖 Step 2b: External Verification — AI cross-references documents against public records
-        # PATENT-WORTHY: Claude reasons about what the seller said vs what government data shows
-        external_verifications = []
-        research_profile = research_data.get('profile', {}) if research_data else {}
-        
-        if research_profile and self.ai_helper.enabled:
-            logger.info("🤖 AI cross-referencing seller claims against government records...")
-            t0 = time.time()
-            
-            external_verifications = self.ai_helper.cross_reference_against_public_records(
-                research_profile=research_profile,
-                seller_disclosure_text=seller_disclosure_text,
-                inspection_report_text=inspection_report_text,
-                property_price=property_price
-            )
-            
-            if external_verifications:
-                logger.info(f"   🔍 AI found {len(external_verifications)} external verification findings")
-                for ev in external_verifications:
-                    icon = '🔴' if ev['severity'] == 'high' else '🟡' if ev['severity'] == 'medium' else 'ℹ️'
-                    logger.info(f"      {icon} [{ev['type']}] {ev['title'][:70]}")
-            else:
-                logger.info("   ✅ AI found no contradictions between seller claims and public records")
-            
-            timing['external_verification'] = time.time() - t0
-        elif research_profile:
-            logger.info("🤖 AI unavailable — skipping external verification")
-            timing['external_verification'] = 0
-        
         # Step 3: Calculate risk scores
+        _progress('risk', 'Scoring risks and repair costs...', 75)
         logger.info("Calculating risk scores...")
         t0 = time.time()
         from address_utils import extract_zip as _xz_risk
@@ -1032,6 +1068,7 @@ class OfferWiseIntelligence:
             property_price, risk_score, cross_ref, buyer_profile, offer_strategy
         )
         timing['strategy_generation'] = time.time() - t0
+        _progress('offer', 'Building your offer strategy...', 85)
         
         # Step 5: Generate strategic options (property-specific buyer actions)
         logger.info("Generating strategic options...")

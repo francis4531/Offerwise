@@ -1051,6 +1051,60 @@ def is_tds_complete(text):
     return is_complete, overall, missing
 
 
+VISION_PAGES_PER_PART = int(os.environ.get('VISION_PAGES_PER_PART', '6'))
+VISION_PARALLEL = int(os.environ.get('VISION_PARALLEL', '4'))
+
+
+def _split_pdf_pages(pdf_base64, pages_per_part):
+    """[(first_page, last_page, base64_pdf), ...] in page order, or None when the
+    PDF cannot be split (encrypted, malformed) -- the caller then sends it whole."""
+    try:
+        reader = PyPDF2.PdfReader(BytesIO(base64.b64decode(pdf_base64)))
+        n = len(reader.pages)
+        if n <= pages_per_part:
+            return [(1, n, pdf_base64)]
+        out = []
+        for first in range(0, n, pages_per_part):
+            writer = PyPDF2.PdfWriter()
+            for i in range(first, min(first + pages_per_part, n)):
+                writer.add_page(reader.pages[i])
+            buf = BytesIO()
+            writer.write(buf)
+            out.append((first + 1, min(first + pages_per_part, n),
+                        base64.b64encode(buf.getvalue()).decode('ascii')))
+        return out
+    except Exception as e:
+        logger.info(f"Vision extraction: could not split PDF ({str(e)[:80]}); sending whole")
+        return None
+
+
+def _vision_transcribe(client, pdf_base64, prompt, max_tokens):
+    """One streamed document-vision call. Returns the text; raises on API error."""
+    _t0 = time.time()
+    payload = [{
+        "role": "user",
+        "content": [
+            {"type": "document",
+             "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_base64}},
+            {"type": "text", "text": prompt},
+        ],
+    }]
+    # Streaming: large max_tokens values require it.
+    with client.messages.stream(model=SONNET, max_tokens=max_tokens, messages=payload) as _stream:
+        text = _stream.get_final_text()
+        response = _stream.get_final_message()
+    try:
+        try:
+            from app import app as _ow_app, db as _ow_db
+        except Exception:
+            _ow_app, _ow_db = None, None
+        from ai_cost_tracker import track_ai_call as _track
+        _track(response, "pdf-ocr", (time.time() - _t0) * 1000, db=_ow_db, app=_ow_app)
+    except Exception:
+        pass
+    return text or ''
+
+
 def extract_text_via_vision(pdf_base64, api_key=None, document_type=None):
     """
     Use Anthropic's document vision API to extract text from a PDF.
@@ -1134,43 +1188,42 @@ INTEGRITY RULES:
         else:
             extraction_prompt = """Extract ALL text content from this document exactly as written. Be 100% faithful to what appears on the page. Preserve the structure, including section headers, checkboxes (mark checked boxes as [X] and unchecked as [ ]), form fields and their values, handwritten entries, and all printed text. Do not summarize, interpret, paraphrase, or add any text that does not appear in the document. Include every piece of text visible on every page. If text is unclear or illegible, write [illegible] rather than guessing."""
         
-        _t0 = time.time()
-        # Use streaming for large responses (max_tokens=32000 requires streaming)
-        # client.messages.stream() yields chunks and returns a final Message on exit.
-        _messages_payload = [{
-            "role": "user",
-            "content": [
-                {
-                    "type": "document",
-                    "source": {
-                        "type": "base64",
-                        "media_type": "application/pdf",
-                        "data": pdf_base64
-                    }
-                },
-                {
-                    "type": "text",
-                    "text": extraction_prompt
-                }
-            ]
-        }]
-        with client.messages.stream(
-            model=SONNET,
-            max_tokens=32000,
-            messages=_messages_payload,
-        ) as _stream:
-            extracted_text_raw = _stream.get_final_text()
-            response = _stream.get_final_message()
-        try:
-            try:
-                from app import app as _ow_app, db as _ow_db
-            except Exception:
-                _ow_app, _ow_db = None, None
-            from ai_cost_tracker import track_ai_call as _track
-            _track(response, "pdf-ocr", (time.time() - _t0) * 1000, db=_ow_db, app=_ow_app)
-        except Exception:
-            pass
-        
+        # v5.89.370: long scans are transcribed in page ranges, in parallel.
+        # One call over a 44-page scan generates its whole transcript token by
+        # token (up to 32,000 output tokens: several minutes). Parts of
+        # VISION_PAGES_PER_PART pages run VISION_PARALLEL at a time, so the wait
+        # is roughly one part's. Short documents keep the single call.
+        parts = _split_pdf_pages(pdf_base64, VISION_PAGES_PER_PART)
+        if not parts or len(parts) == 1:
+            extracted_text_raw = _vision_transcribe(client, pdf_base64, extraction_prompt, 32000)
+        else:
+            total_pages = parts[-1][1]
+            logger.info(f"Vision extraction: {total_pages} pages in {len(parts)} parallel parts")
+
+            def _one(part):
+                first, last, b64 = part
+                note = (f"\n\nThis PDF contains pages {first}-{last} of a {total_pages}-page document. "
+                        f"Transcribe only these pages.")
+                for attempt in (1, 2):                 # one retry per part
+                    try:
+                        return _vision_transcribe(client, b64, extraction_prompt + note, 16000)
+                    except Exception as e:
+                        logger.warning(f"Vision part {first}-{last} attempt {attempt} failed: {str(e)[:120]}")
+                return None
+
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=min(VISION_PARALLEL, len(parts)),
+                                    thread_name_prefix='vision_part') as ex:
+                texts = list(ex.map(_one, parts))
+            if any(t is None for t in texts):
+                # All-or-nothing, as before: a transcript with missing pages could
+                # silently drop seller answers. The caller keeps its original text.
+                logger.warning("Vision extraction: a page range could not be read; not using a partial transcript")
+                return None
+            extracted_text_raw = ''.join(
+                f"\n\n=== Page {first} ===\n{(t or '').strip()}"
+                for (first, _last, _b), t in zip(parts, texts))
+
         extracted_text = extracted_text_raw.strip()
         
         if extracted_text and len(extracted_text) > 100:

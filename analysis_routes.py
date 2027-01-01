@@ -251,6 +251,21 @@ def _analysis_cleanup():
             _ANALYSIS_JOBS.pop(k, None)
 
 
+def _report_stage(job_id, user_id, stage, message, pct):
+    """Record the real stage of a running analysis on its async job, so the
+    buyer's progress bar shows what is actually happening (v5.89.370). Only the
+    job's own user can move it; unknown/finished jobs are ignored."""
+    if not job_id:
+        return
+    with _ANALYSIS_LOCK:
+        j = _ANALYSIS_JOBS.get(job_id)
+        if not j or j.get('user_id') != user_id or j.get('status') != 'running':
+            return
+        if int(pct) < int(j.get('pct') or 0):
+            return                      # never move the bar backwards
+        j.update(stage=stage, message=message, pct=int(pct))
+
+
 @analysis_bp.route('/api/analyze/prefetch', methods=['POST'])
 @_api_login_required
 @validate_origin
@@ -303,7 +318,8 @@ def analyze_async_start():
                                                       # the shared internal test-client IP.
     with _ANALYSIS_LOCK:
         _ANALYSIS_JOBS[job_id] = {'status': 'running', 'started': time.time(),
-                                  'idem': idem, 'user_id': uid}
+                                  'idem': idem, 'user_id': uid,
+                                  'stage': 'queued', 'message': 'Starting analysis...', 'pct': 3}
     app_obj = current_app._get_current_object()
 
     def _bg():
@@ -321,7 +337,8 @@ def analyze_async_start():
                 # limiter (keyed on remote_addr) counts against the USER, not the
                 # shared internal test-client IP — otherwise 20/hr becomes global.
                 resp = client.post('/api/analyze', json=data,
-                                   headers={'X-Requested-With': 'XMLHttpRequest'},
+                                   headers={'X-Requested-With': 'XMLHttpRequest',
+                                            'X-OW-Analysis-Job': job_id},
                                    environ_base={'REMOTE_ADDR': client_ip})
                 body = resp.get_json(silent=True)
                 ok = resp.status_code == 200
@@ -442,7 +459,14 @@ def analyze_property():
         _reasoning_disclosure_readings = None  # disclosure findings (format-general, any state)
 
         data = request.get_json(silent=True) or {}
-        
+        _stage_job = request.headers.get('X-OW-Analysis-Job') or ''
+        _stage_uid = current_user.id
+
+        def _stage(stage, message, pct):
+            _report_stage(_stage_job, _stage_uid, stage, message, pct)
+
+        _stage('start', 'Starting analysis...', 5)
+
         # Log incoming analysis request
         logging.info(f"📊 Analysis request - Address: {data.get('property_address', 'N/A')[:50]}")
         
@@ -913,6 +937,7 @@ def analyze_property():
                 # No documents — build result dict from research data only.
                 # No Anthropic API calls, no document parsing, no offer strategy.
                 logging.info("📍 Address-only analysis — skipping intelligence engine")
+                _stage('research', 'Checking public records and market data...', 40)
                 _effective_research = _resolve_research()
                 research_data = _rs['raw']
                 _sp(sse_job_id, 'research', 'Querying public records...', 40)
@@ -1024,7 +1049,9 @@ def analyze_property():
                     buyer_profile=buyer_profile,
                     property_address=property_address,
                     research_resolver=_resolve_research,
+                    progress_callback=_stage,
                 )
+                _stage('finishing', 'Estimating repairs and permits, finishing your report...', 92)
                 _resolve_research()          # no-op unless the engine never needed it
                 research_data = _rs['raw']
 
@@ -1607,16 +1634,24 @@ def analyze_property():
             
             # Only send if we have meaningful data (skip for address_only)
             if recommended_offer and property_price and analysis_depth != 'address_only':
-                send_analysis_complete(
-                    current_user.email,
-                    current_user.name or 'there',
-                    property_address,
-                    offer_score,
-                    recommended_offer,
-                    property_price,
-                    property_id=property.id
-                )
-                logging.info(f"📧 Analysis complete email sent to {current_user.email}")
+                # v5.89.370: sent from a background thread -- the buyer's result
+                # no longer waits on the email provider's round trip.
+                _mail_args = (current_user.email, current_user.name or 'there', property_address,
+                              offer_score, recommended_offer, property_price)
+                _mail_pid = property.id
+                _mail_app = current_app._get_current_object()
+
+                def _send_complete_mail():
+                    try:
+                        with _mail_app.app_context():
+                            send_analysis_complete(*_mail_args, property_id=_mail_pid)
+                    except Exception as _me:
+                        logging.warning(f"📧 Could not send analysis complete email: {_me}")
+
+                import threading as _mail_threading
+                _mail_threading.Thread(target=_send_complete_mail, daemon=True,
+                                       name='analysis_mail').start()
+                logging.info("📧 Analysis complete email queued")
         except Exception as email_error:
             # Don't fail the analysis if email fails
             logging.warning(f"📧 Could not send analysis complete email: {email_error}")

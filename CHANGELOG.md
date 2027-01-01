@@ -1,3 +1,11 @@
+## v5.89.370 - Faster reports, part 2: overlapping AI calls, a real progress bar, parallel scan transcription
+
+1. The disclosure-vs-inspection comparison (one Sonnet call, up to 8,000 output tokens) now runs in a background thread while the research results are collected and the public-records check runs. The two model calls overlap instead of queueing; they are joined before risk scoring.
+2. Real progress: the engine reports each stage as it starts (reading the disclosure, reading the report, comparing and checking public records, scoring, offer strategy, finishing). The async analysis job records it (own user only, never backwards) and `/api/analyze/status` returns it. The app's progress bar follows the real stage instead of a timer that parked at 95%, and the button no longer promises "10-30s".
+3. The "analysis complete" email is sent from a background thread, so the result no longer waits on the email provider.
+4. Scanned PDFs longer than 6 pages are transcribed in 6-page ranges, 4 at a time, and joined in page order (`VISION_PAGES_PER_PART`, `VISION_PARALLEL`). A failed range is retried once; a partial transcript is never used. Short documents keep the single call.
+5. `test_report_latency.py` extended to 19 tests: call overlap, stage order and safety, stage recording rules, page-range transcription, retry and all-or-nothing behaviour.
+
 ## v5.89.369 - Faster reports: no regex freeze, parallel report read, research overlap, read-ahead
 
 1. Disclosure checkbox parsing ran in quadratic time on browser-extracted text (a whole page per line): ~3-4s of CPU on a real disclosure, 10s+ on long documents, while holding the interpreter lock so the single-process server stopped answering every other request. A run-start scan now returns identical matches in linear time (2.8s -> 0.01s on the Edgemont disclosure).
