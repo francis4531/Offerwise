@@ -3617,19 +3617,29 @@
                 // "Analysis failed: Failed to fetch" on analyses that actually completed.
                 // The start is idempotent server-side, so a retry/refresh returns the
                 // same job instead of launching a duplicate run.
+                // v5.89.370: the bar follows the REAL stage the server reports on
+                // each poll (reading the report, comparing documents, scoring...).
+                // Between reports it creeps at most 9 points past the current stage,
+                // so it never races ahead of the work or parks at 95% for minutes.
+                const stageTips = {
+                  start: '📄 Reading your documents',
+                  parsing: '🔍 Extracting what the seller revealed',
+                  reading_report: '🔧 Identifying every issue the inspector found',
+                  crossref: '⚡ Finding gaps between what the seller said and reality',
+                  risk: '🧬 Building your Property Risk DNA™',
+                  offer: '🎯 Calculating your optimal offer price',
+                  finishing: '✨ Almost ready!',
+                  research: '🤖 Querying public data sources',
+                };
+                let liveStage = { pct: 3, message: 'Starting analysis...', tip: stageTips.start };
+                let shownPct = 3;
                 clearInterval(progressInterval);
                 progressInterval = setInterval(() => {
-                  setAnalysisProgress(p => {
-                    const msgs = (window.__owProgressMessages || progressMessages);
-                    const cur = Math.min((p.current || 0) + 1, 95);
-                    // v5.89.300: msgs[...] is a {at,text,tip} OBJECT. Rendering the object
-                    // directly as .message threw React #31 ("object with keys {at,text,tip}").
-                    // Pull the string fields out — matches the other setter (line ~4084).
-                    const _m = msgs[Math.floor(cur / 12) % msgs.length];
-                    return { current: cur, total: 100,
-                             message: (_m && _m.text) || 'Analyzing...',
-                             tip: (_m && _m.tip) || '🤖 AI analysis running' };
-                  });
+                  const cap = Math.min(95, liveStage.pct + 9);
+                  if (shownPct < liveStage.pct) shownPct = liveStage.pct;
+                  else if (shownPct < cap) shownPct = Math.min(cap, shownPct + 0.3);
+                  setAnalysisProgress({ current: Math.floor(shownPct), total: 100,
+                                        message: liveStage.message, tip: liveStage.tip });
                 }, 1200);
 
                 const startResp = await fetch('/api/analyze/async', {
@@ -3664,7 +3674,13 @@
                   catch (e) { continue; }
                   if (!st.ok) { if (st.status === 404) throw new Error('Analysis job expired. Please try again.'); continue; }
                   const sd = await st.json();
-                  if (sd.status === 'running') continue;
+                  if (sd.status === 'running') {
+                    if (typeof sd.pct === 'number' && sd.pct >= liveStage.pct) {
+                      liveStage = { pct: sd.pct, message: sd.message || liveStage.message,
+                                    tip: stageTips[sd.stage] || liveStage.tip };
+                    }
+                    continue;
+                  }
                   if (sd.status === 'failed') {
                     const em = sd.error || 'Analysis failed';
                     if (sd.status_code === 402 || sd.status_code === 403 || /credit/i.test(em)) {
@@ -3894,7 +3910,7 @@
                     opacity: loading ? 0.7 : 1
                   }}
                 >
-                  {loading ? 'Analyzing (10-30s)...' : 'Generate Analysis →'}
+                  {loading ? 'Analyzing...' : 'Generate Analysis →'}
                 </button>
                 
                 {loading && (
